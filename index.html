@@ -1620,6 +1620,53 @@
       border-color: var(--cyan); background: rgba(0, 229, 255, 0.14); color: var(--cyan);
     }
 
+
+    /* Pestañas internas del modal Mi VGA (Mi Servicio | Beneficios) */
+    .mv-tabs {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      margin-bottom: 14px;
+    }
+    .mv-tab-btn {
+      min-height: 40px; padding: 8px 12px; border-radius: var(--radius-md);
+      border: 1px solid var(--line); background: var(--well);
+      color: var(--text2); font-size: 13px; font-weight: 800;
+      cursor: pointer; transition: all 0.18s ease;
+    }
+    .mv-tab-btn:hover { color: var(--text); border-color: var(--line-strong); }
+    .mv-tab-btn.active {
+      background: rgba(0, 229, 255, 0.14);
+      border-color: var(--cyan); color: var(--cyan);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.18);
+    }
+    .mv-benefit-hero {
+      padding: 15px; border-radius: var(--radius-md); margin-bottom: 12px;
+      background: linear-gradient(135deg, rgba(155, 92, 255, 0.2) 0%, rgba(0, 229, 255, 0.12) 60%, rgba(16, 185, 129, 0.12) 100%);
+      border: 1px solid rgba(155, 92, 255, 0.42);
+    }
+    .mv-benefit-tag {
+      display: inline-block; font-size: 10.5px; font-weight: 900;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      padding: 3px 9px; border-radius: var(--radius-pill);
+      background: rgba(0, 229, 255, 0.15); color: var(--cyan);
+      border: 1px solid rgba(0, 229, 255, 0.35); margin-bottom: 8px;
+    }
+    .mv-benefit-hero h4 { font-size: 16.5px; font-weight: 900; line-height: 1.25; margin-bottom: 5px; }
+    .mv-benefit-hero p { font-size: 12.8px; color: var(--text2); line-height: 1.45; }
+    .mv-dl-list { display: grid; gap: 10px; margin-bottom: 12px; }
+    .mv-dl-item {
+      padding: 13px; border-radius: var(--radius-md);
+      background: var(--well); border: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .mv-dl-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .mv-dl-item h5 { font-size: 15px; font-weight: 800; color: var(--text); }
+    .mv-dl-item p { font-size: 12.5px; color: var(--text2); line-height: 1.45; }
+    .mv-dl-note {
+      padding: 10px 12px; border-radius: var(--radius-sm);
+      background: rgba(148, 163, 184, 0.08); border: 1px solid var(--line);
+      font-size: 12.2px; color: var(--text2); line-height: 1.45; margin-bottom: 12px;
+    }
+
     .mv-local-bar {
       padding-top: 12px; border-top: 1px solid var(--line);
       display: flex; flex-wrap: wrap; align-items: center;
@@ -2543,6 +2590,13 @@
           </div>
         </div>
 
+        <!-- Pestañas del panel cliente -->
+        <div class="mv-tabs" role="tablist" aria-label="Secciones de Mi VGA">
+          <button type="button" class="mv-tab-btn active" role="tab" aria-selected="true" data-mv-tab="service">Mi Servicio</button>
+          <button type="button" class="mv-tab-btn" role="tab" aria-selected="false" data-mv-tab="benefits">🎵 Beneficios VGA</button>
+        </div>
+
+        <div id="mv-panel-service">
         <!-- Alerta dinámica (reducido, suspendido o nota personalizada) -->
         <div class="mv-alert" id="mv-alert-box" role="note"></div>
 
@@ -2591,6 +2645,40 @@
             <button type="button" class="mv-diag-opt" data-diag="Luz PWR apagada (convertidor sin corriente)">PWR apagada (sin corriente)</button>
           </div>
           <button type="button" class="btn btn-cyan btn-sm" id="mv-send-fault" style="width:100%">Enviar reporte por WhatsApp</button>
+        </div>
+
+        </div>
+
+        <div id="mv-panel-benefits" class="mv-hidden">
+          <div class="mv-benefit-hero">
+            <span class="mv-benefit-tag">★ Otro beneficio de ser VGA</span>
+            <h4>Disfruta de YouTube Music Premium sin comerciales y sin interrupciones</h4>
+            <p>Instala ambas apps en tu Android siguiendo el orden para escuchar música sin anuncios y con la pantalla apagada.</p>
+          </div>
+
+          <div class="mv-dl-list">
+            <div class="mv-dl-item">
+              <div class="mv-dl-item-top">
+                <h5>1. MicroGo</h5>
+                <span class="tag t-cyan" style="margin:0;">Instalar primero</span>
+              </div>
+              <p>Complemento necesario para iniciar sesión con tu cuenta en YouTube Music Premium.</p>
+              <a class="btn btn-cyan btn-sm" href="https://drive.google.com/file/d/1RZGf2JN6FpnTxlG3IBrRkkejc_MJbkP2/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Descargar MicroGo</a>
+            </div>
+
+            <div class="mv-dl-item">
+              <div class="mv-dl-item-top">
+                <h5>2. YouTube Music Premium</h5>
+                <span class="tag t-purple" style="margin:0;">Instalar después</span>
+              </div>
+              <p>Tu música favorita sin comerciales, sin interrupciones y en segundo plano.</p>
+              <a class="btn btn-purple btn-sm" href="https://drive.google.com/file/d/1O9gDlKGeMooULb3Q2El-B-ftquF-jtrW/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Descargar YouTube Music Premium</a>
+            </div>
+          </div>
+
+          <div class="mv-dl-note">
+            <b>Solo para Android:</b> Instala primero <b>MicroGo</b> y después <b>YouTube Music Premium</b>. Si tu celular pide permiso para instalar aplicaciones desconocidas, actívalo para continuar.
+          </div>
         </div>
 
         <!-- Acceso local para clientes dentro del Wi-Fi VGA -->
@@ -3138,6 +3226,25 @@
       var mvReportBox = document.getElementById("mv-report-box");
       var mvSendFault = document.getElementById("mv-send-fault");
       var mvDiagBtns = document.querySelectorAll(".mv-diag-opt");
+      var mvTabBtns = document.querySelectorAll("[data-mv-tab]");
+      var mvPanelService = document.getElementById("mv-panel-service");
+      var mvPanelBenefits = document.getElementById("mv-panel-benefits");
+
+      function setMvTab(tabName) {
+        var isBenefits = tabName === "benefits";
+        if (mvPanelService) mvPanelService.classList.toggle("mv-hidden", isBenefits);
+        if (mvPanelBenefits) mvPanelBenefits.classList.toggle("mv-hidden", !isBenefits);
+        mvTabBtns.forEach(function (b) {
+          var active = b.getAttribute("data-mv-tab") === tabName;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+      }
+      mvTabBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setMvTab(btn.getAttribute("data-mv-tab"));
+        });
+      });
 
       var mvCurrentAuth = null;
       var mvSelectedDiag = "Todas las luces normales, pero sin internet";
@@ -3335,6 +3442,7 @@
         if (mvLoginView) mvLoginView.classList.add("mv-hidden");
         if (mvDashView) mvDashView.classList.remove("mv-hidden");
         if (mvReportBox) mvReportBox.classList.remove("open");
+        setMvTab("service");
       }
 
       function queryClient(id, pin, isRefresh) {

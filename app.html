@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#070b14">
   <meta name="color-scheme" content="dark">
   <meta name="format-detection" content="telephone=no">
+  <meta name="robots" content="noindex, nofollow">
 
   <!-- PWA Android & iPhone (iOS Safari) -->
   <link rel="manifest" href="./manifest.json">
@@ -408,15 +409,56 @@
       border-top: 1px solid var(--line);
       padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px));
     }
+    /* Beneficios VGA */
+    .benefit-hero {
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, rgba(155, 92, 255, 0.2) 0%, rgba(0, 229, 255, 0.13) 55%, rgba(16, 185, 129, 0.13) 100%);
+      border: 1px solid rgba(155, 92, 255, 0.45);
+      border-radius: var(--radius-lg); padding: 18px 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+    }
+    .benefit-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: var(--radius-pill);
+      background: rgba(0, 229, 255, 0.14); border: 1px solid rgba(0, 229, 255, 0.36);
+      color: var(--cyan); font-size: 11px; font-weight: 900;
+      letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px;
+    }
+    .benefit-hero h2 { font-size: 20px; font-weight: 900; line-height: 1.22; margin-bottom: 6px; }
+    .benefit-hero p { font-size: 13.5px; color: var(--text2); line-height: 1.48; }
+
+    .app-dl-card { display: flex; flex-direction: column; gap: 10px; }
+    .app-dl-head { display: flex; align-items: center; gap: 12px; }
+    .app-dl-ic {
+      width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0, 229, 255, 0.14); border: 1px solid rgba(0, 229, 255, 0.34);
+      color: var(--cyan);
+    }
+    .app-dl-ic.music {
+      background: rgba(155, 92, 255, 0.18); border-color: rgba(155, 92, 255, 0.45);
+      color: var(--purple2);
+    }
+    .app-dl-ic svg { width: 22px; height: 22px; }
+    .app-dl-meta h3 { font-size: 16.5px; font-weight: 900; line-height: 1.2; margin-top: 3px; }
+    .app-dl-desc { font-size: 13px; color: var(--text2); line-height: 1.48; }
+
+    .android-note {
+      padding: 12px 14px; border-radius: var(--radius-md);
+      background: var(--well); border: 1px solid var(--line);
+      font-size: 12.6px; color: var(--text2); line-height: 1.5;
+    }
+    .android-note b { color: var(--text); }
+
     .bottom-nav-inner {
       max-width: 560px; margin: 0 auto;
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
     }
     .tab-btn {
       background: transparent; border: 1px solid transparent; border-radius: 12px;
-      color: var(--muted); padding: 7px 6px;
+      color: var(--muted); padding: 7px 4px;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-      font-size: 11.5px; font-weight: 800; cursor: pointer;
+      font-size: 10.8px; font-weight: 800; cursor: pointer;
       transition: all 0.18s ease; -webkit-tap-highlight-color: transparent;
     }
     .tab-btn svg { width: 21px; height: 21px; }
@@ -594,6 +636,7 @@
             <button type="button" class="btn btn-ghost btn-sm" data-go-tab="pagar">Ver CLABEs</button>
             <button type="button" class="btn btn-ghost btn-sm" data-go-tab="soporte">Reportar falla</button>
           </div>
+          <button type="button" class="btn btn-purple btn-sm" data-go-tab="beneficios">🎵 Beneficio VGA: YouTube Music Premium</button>
         </div>
 
         <div class="local-link">
@@ -652,7 +695,61 @@
         </div>
       </section>
 
-      <!-- TAB 3: SOPORTE -->
+      <!-- TAB 3: BENEFICIOS -->
+      <section class="tab-panel hidden" id="tab-beneficios" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="benefit-hero">
+          <span class="benefit-pill">★ Otro beneficio de ser VGA</span>
+          <h2>Disfruta de YouTube Music Premium sin comerciales y sin interrupciones</h2>
+          <p>Descarga e instala estas dos apps en tu celular Android en el orden indicado para escuchar tu música sin anuncios y con la pantalla apagada.</p>
+        </div>
+
+        <article class="card app-dl-card">
+          <div class="app-dl-head">
+            <div class="app-dl-ic" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="M9 12l2 2 4-4"/>
+              </svg>
+            </div>
+            <div class="app-dl-meta">
+              <span class="bank-tag t-cyan">Paso 1 · Instalar primero</span>
+              <h3>MicroGo</h3>
+            </div>
+          </div>
+          <p class="app-dl-desc">Complemento necesario para que YouTube Music Premium funcione correctamente y puedas iniciar sesión con tu cuenta.</p>
+          <a class="btn btn-cyan btn-sm" href="https://drive.google.com/file/d/1RZGf2JN6FpnTxlG3IBrRkkejc_MJbkP2/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Descargar MicroGo
+          </a>
+        </article>
+
+        <article class="card app-dl-card">
+          <div class="app-dl-head">
+            <div class="app-dl-ic music" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"/>
+                <circle cx="6" cy="18" r="3"/>
+                <circle cx="18" cy="16" r="3"/>
+              </svg>
+            </div>
+            <div class="app-dl-meta">
+              <span class="bank-tag t-purple">Paso 2 · Instalar después</span>
+              <h3>YouTube Music Premium</h3>
+            </div>
+          </div>
+          <p class="app-dl-desc">Escucha millones de canciones, playlists y álbumes sin comerciales, sin interrupciones y en segundo plano.</p>
+          <a class="btn btn-purple btn-sm" href="https://drive.google.com/file/d/1O9gDlKGeMooULb3Q2El-B-ftquF-jtrW/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Descargar YouTube Music Premium
+          </a>
+        </article>
+
+        <div class="android-note">
+          <b>Guía rápida (Android):</b> Instala primero <b>MicroGo</b> y luego <b>YouTube Music Premium</b>. Si tu teléfono muestra un aviso de permiso para instalar aplicaciones externas, actívalo y continúa. ¿Necesitas ayuda para instalarlas? Escríbenos desde la pestaña <b>Soporte</b>.
+        </div>
+      </section>
+
+      <!-- TAB 4: SOPORTE -->
       <section class="tab-panel hidden" id="tab-soporte" style="display:flex;flex-direction:column;gap:14px;">
         <div class="card">
           <div class="card-title">Diagnóstico rápido del convertidor</div>
@@ -707,6 +804,10 @@
       <button type="button" class="tab-btn" data-tab="pagar">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
         <span>Pagar</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="beneficios">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span>Beneficios</span>
       </button>
       <button type="button" class="tab-btn" data-tab="soporte">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>
@@ -1074,6 +1175,7 @@
       var tabPanels = {
         red: document.getElementById("tab-red"),
         pagar: document.getElementById("tab-pagar"),
+        beneficios: document.getElementById("tab-beneficios"),
         soporte: document.getElementById("tab-soporte")
       };
 
