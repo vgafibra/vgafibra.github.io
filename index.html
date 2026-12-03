@@ -6,6 +6,11 @@
   <title>VGA Fibra | Internet de fibra óptica en La Vega, El Zapote y El Granero</title>
   <meta name="description" content="Internet de fibra óptica simétrica en La Vega, El Zapote y El Granero. Planes desde $300 al mes sin plazos forzosos. Instalación en 24–72 h. Contrata por WhatsApp.">
   <meta name="theme-color" content="#070b14">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Mi VGA">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <meta name="color-scheme" content="dark">
   <meta name="format-detection" content="telephone=no">
   <meta name="author" content="VGA Fibra">
@@ -2508,6 +2513,8 @@
 
           <button type="submit" class="btn btn-cyan" id="mv-submit">Ingresar a Mi VGA</button>
 
+          <a class="btn btn-ghost btn-sm" href="./app.html" style="width:100%;">📲 Instalar App Mi VGA (Android y iPhone)</a>
+
           <p class="mv-help-row">
             ¿No recuerdas tu número de red o cambiaste de WhatsApp?
             <a href="https://wa.me/527218891530?text=Hola%20VGA%20Fibra%2C%20necesito%20ayuda%20para%20entrar%20a%20Mi%20VGA" target="_blank" rel="noopener">Escríbenos aquí</a>
@@ -2571,6 +2578,7 @@
           <button type="button" class="btn btn-ghost" id="mv-btn-pay">Ver CLABEs / Pagar</button>
           <button type="button" class="btn btn-ghost" id="mv-btn-fault">Reportar falla</button>
           <a class="btn btn-ghost span-2" id="mv-btn-plan" href="#" target="_blank" rel="noopener">Solicitar cambio de plan o soporte</a>
+          <a class="btn btn-ghost span-2" href="./app.html">📲 Instalar App Mi VGA en mi celular</a>
         </div>
 
         <!-- Diagnóstico rápido de falla (luces del convertidor) -->
@@ -3075,6 +3083,12 @@
 
       updateBusinessHoursBadge();
       setInterval(updateBusinessHoursBadge, 60000);
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js").catch(function () {});
+        });
+      }
+
 
       /* -------------------- 10. MODAL PRIVADO "MI VGA" (APPS SCRIPT + MIKROTIK) -------------------- */
       // IMPORTANTE: Reemplaza este valor por la URL de tu Web App de Google Apps Script (/exec)
