@@ -107,7 +107,15 @@ for (var i = 1; i <= 40; i++) {
 function api(datos) {
   datos.clave = CLAVE;
   return fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(datos)})
-    .then(function (r) { return r.json(); });
+    .then(function (r) {
+      return r.text().then(function (t) {
+        try { return JSON.parse(t); }
+        catch (e) {
+          var limpio = t.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 220);
+          throw new Error('Respuesta no válida (HTTP ' + r.status + '): ' + (limpio || 'vacía'));
+        }
+      });
+    });
 }
 
 function mostrarPanel(v) {
@@ -145,10 +153,10 @@ function llamar(datos, okMsg) {
     pintar(res.ordenes || []);
     if (okMsg) { $('msg').className = 'msg ok'; $('msg').textContent = okMsg; }
     return true;
-  }).catch(function () {
+  }).catch(function (err) {
     bloquear(false);
     var m = $('vPanel').classList.contains('hidden') ? $('msgLogin') : $('msg');
-    m.className = 'msg err'; m.textContent = 'Sin conexión con el servidor. Intenta de nuevo.';
+    m.className = 'msg err'; m.textContent = 'Sin conexión con el servidor. Detalle: ' + (err && err.message ? err.message : err);
     return false;
   });
 }
