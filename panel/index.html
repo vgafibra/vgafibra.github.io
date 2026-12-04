@@ -178,6 +178,10 @@ select{
 .g-foot div{background:var(--well);border:1px solid var(--line);border-radius:11px;padding:8px;text-align:center}
 .g-foot span{display:block;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 .g-foot b{font-size:18px}.g-dn{color:var(--cyan)}.g-up{color:var(--violet)}
+.g-foot div{transition:border-color .3s,box-shadow .3s}
+.g-foot div.on{border-color:rgba(0,229,255,.55);box-shadow:0 0 0 1px rgba(0,229,255,.25)}
+.g-foot div.on.sube{border-color:rgba(167,139,250,.6);box-shadow:0 0 0 1px rgba(167,139,250,.3)}
+.g-num b{transition:color .3s}.g-num b.sube{color:var(--violet)}
 .v-est{font-size:13px;color:var(--text2);text-align:center;margin:10px 0 12px;min-height:20px}
 .v-est i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;animation:pl 1.3s infinite;vertical-align:middle}
 @keyframes pl{50%{opacity:.3}}
@@ -290,11 +294,11 @@ textarea.inp{height:auto;min-height:74px;padding:10px 14px;font-family:inherit;f
           <text x="30" y="150" fill="#94a3b8" font-size="10" font-weight="700" text-anchor="middle">0</text>
           <text x="170" y="150" fill="#94a3b8" font-size="10" font-weight="700" text-anchor="middle" id="gMax">50</text>
         </svg>
-        <div class="g-num"><b id="gNum">0</b><span>Mbps de bajada</span></div>
+        <div class="g-num"><b id="gNum">0</b><span id="gLbl">Mbps de bajada</span></div>
       </div>
       <div class="g-foot">
-        <div><span>Bajada</span><b class="g-dn" id="gDn">0.0</b> <small>Mbps</small></div>
-        <div><span>Subida</span><b class="g-up" id="gUp">0.0</b> <small>Mbps</small></div>
+        <div id="gBoxDn"><span>Bajada</span><b class="g-dn" id="gDn">0.0</b> <small>Mbps</small></div>
+        <div id="gBoxUp" class="sube"><span>Subida</span><b class="g-up" id="gUp">0.0</b> <small>Mbps</small></div>
       </div>
       <p class="v-est" id="vivoEst"></p>
       <button class="btn ghost hidden" id="vivoOtra" type="button">↻ Medir otra vez</button>
@@ -566,8 +570,15 @@ textarea.inp{height:auto;min-height:74px;padding:10px 14px;font-family:inherit;f
     vivo.max = Math.max(vivo.max, bm, sm);
     var escala = Math.max(vivo.escala, Math.ceil(vivo.max * 1.1));
     $('gMax').textContent = escala;
-    $('gArc').style.strokeDashoffset = (100 - Math.min(1, bm / escala) * 100).toFixed(1);
-    $('gNum').textContent = bm < 10 ? bm.toFixed(1) : Math.round(bm);
+    // La aguja sigue lo que vaya más alto en ese momento: bajada o subida.
+    var sube = sm > bm;
+    var v = sube ? sm : bm;
+    $('gArc').style.strokeDashoffset = (100 - Math.min(1, v / escala) * 100).toFixed(1);
+    $('gNum').textContent = v < 10 ? v.toFixed(1) : Math.round(v);
+    $('gNum').classList.toggle('sube', sube);
+    $('gLbl').textContent = sube ? 'Mbps de subida' : 'Mbps de bajada';
+    $('gBoxDn').classList.toggle('on', !sube && v > 0);
+    $('gBoxUp').classList.toggle('on', sube);
     $('gDn').textContent = bm.toFixed(1);
     $('gUp').textContent = sm.toFixed(1);
   }
