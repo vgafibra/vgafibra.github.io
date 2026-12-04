@@ -21,12 +21,13 @@
 
   <style>
     :root {
-      --bg: #070b14;
+      --bg: #060912;
       --bg-elevated: #0b1120;
-      --card: rgba(13, 19, 36, 0.92);
-      --well: rgba(7, 11, 20, 0.86);
-      --line: rgba(148, 163, 184, 0.18);
-      --line-strong: rgba(148, 163, 184, 0.34);
+      --card: rgba(13, 19, 36, 0.82);
+      --card-hover: rgba(18, 27, 50, 0.92);
+      --well: rgba(7, 11, 20, 0.78);
+      --line: rgba(148, 163, 184, 0.16);
+      --line-strong: rgba(148, 163, 184, 0.30);
       --text: #f8fafc;
       --text2: #cbd5e1;
       --muted: #94a3b8;
@@ -37,13 +38,14 @@
       --green-soft: #6ee7b7;
       --amber: #fbbf24;
       --red: #f87171;
-      --radius-xl: 22px;
-      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --radius-lg: 18px;
       --radius-md: 12px;
       --radius-sm: 10px;
       --radius-pill: 9999px;
-      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -54,21 +56,73 @@
       -webkit-text-size-adjust: 100%;
     }
 
+    ::selection { background: rgba(0, 229, 255, 0.35); color: #f8fafc; }
+
     body {
+      position: relative;
       min-height: 100vh;
       min-height: 100dvh;
       font-family: var(--sans);
       color: var(--text);
       background-color: var(--bg);
       background-image:
-        radial-gradient(circle at 12% 0%, rgba(0, 229, 255, 0.14) 0%, transparent 40%),
-        radial-gradient(circle at 90% 10%, rgba(155, 92, 255, 0.16) 0%, transparent 44%),
-        radial-gradient(circle at 80% 96%, rgba(16, 185, 129, 0.1) 0%, transparent 40%);
+        radial-gradient(circle at 10% 0%, rgba(0, 229, 255, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 92% 8%, rgba(155, 92, 255, 0.16) 0%, transparent 44%),
+        radial-gradient(circle at 80% 96%, rgba(16, 185, 129, 0.09) 0%, transparent 40%);
       background-repeat: no-repeat;
       line-height: 1.52;
       -webkit-font-smoothing: antialiased;
-      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      overflow-x: hidden;
+      padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
     }
+
+    /* Fondo futurista v2.0: partículas de fibra + cuadrícula sutil + aurora */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.52;
+      mix-blend-mode: screen;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0, 229, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.035) 1px, transparent 1px);
+      background-size: 52px 52px;
+      mask-image: radial-gradient(ellipse 80% 65% at 50% 18%, #000 18%, transparent 78%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 18%, #000 18%, transparent 78%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: -30%;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 42% 30% at 18% 20%, rgba(0, 229, 255, 0.10), transparent 60%),
+        radial-gradient(ellipse 36% 26% at 82% 28%, rgba(155, 92, 255, 0.12), transparent 60%),
+        radial-gradient(ellipse 46% 30% at 60% 82%, rgba(16, 185, 129, 0.07), transparent 65%);
+      filter: blur(22px);
+      animation: auroraDrift 22s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraDrift {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      50%  { transform: translate3d(-3%, 2%, 0) scale(1.06); }
+      100% { transform: translate3d(3%, -2%, 0) scale(0.96); }
+    }
+
+    .fiber-bar, .app-header, .app-shell, .bottom-nav, .toast { position: relative; z-index: 1; }
 
     body.is-login-only { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
     a { color: inherit; }
@@ -472,9 +526,139 @@
       max-width: calc(100vw - 32px); white-space: nowrap;
     }
     .toast.on { transform: translate(-50%, 0); opacity: 1; }
+
+    /* ============ PULIDO VISUAL v2.0 (GLASS + GLOW + MICRO-ANIMACIONES) ============ */
+    .fiber-bar { height: 3px; z-index: 50; }
+
+    .app-header {
+      background: rgba(6, 9, 18, 0.78);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      z-index: 30;
+    }
+    .brand-row img {
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.25);
+      transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease;
+    }
+    .brand-row:hover img {
+      transform: scale(1.04);
+      box-shadow: 0 0 20px rgba(0, 229, 255, 0.45);
+    }
+
+    .card {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.28s var(--ease-out), border-color 0.22s ease, box-shadow 0.28s ease, background-color 0.22s ease;
+    }
+    .card:hover {
+      border-color: var(--line-strong);
+      background: var(--card-hover);
+    }
+
+    .login-hero h1 {
+      font-size: 24px;
+      background: linear-gradient(90deg, #ffffff 0%, #67e8f9 55%, #c4b5fd 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .id-hero {
+      position: relative;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45), 0 0 28px rgba(0, 229, 255, 0.12);
+    }
+    .id-hero::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.4), transparent 45%, transparent 60%, rgba(155, 92, 255, 0.4));
+      opacity: 0.45;
+      z-index: -1;
+      filter: blur(5px);
+      pointer-events: none;
+    }
+    .id-hero h2 {
+      background: linear-gradient(90deg, #ffffff 0%, #e2e8f0 70%, #67e8f9 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .live-dot:not(.off), .net-banner:not(.is-warn):not(.is-danger) .net-dot {
+      animation: dotPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes dotPulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2), 0 0 10px rgba(16, 185, 129, 0.85); }
+      50%      { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.08), 0 0 16px rgba(16, 185, 129, 1); }
+    }
+
+    .btn { transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.22s ease, border-color 0.2s ease; }
+    .btn:hover { filter: brightness(1.07); }
+    .btn-wa { box-shadow: 0 8px 22px rgba(16, 185, 129, 0.24); }
+    .btn-wa:hover { box-shadow: 0 10px 28px rgba(16, 185, 129, 0.4); }
+    .btn-cyan { box-shadow: 0 8px 20px rgba(0, 229, 255, 0.2); }
+    .btn-purple { box-shadow: 0 8px 20px rgba(155, 92, 255, 0.24); }
+
+    .benefit-hero {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.44), 0 0 30px rgba(155, 92, 255, 0.14);
+    }
+
+    .tab-panel:not(.hidden) {
+      animation: tabFadeIn 0.32s var(--ease-out);
+    }
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .bottom-nav {
+      position: fixed;
+      z-index: 40;
+      background: rgba(6, 9, 18, 0.88);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.48);
+    }
+    .tab-btn { position: relative; overflow: hidden; }
+    .tab-btn.active {
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.16);
+    }
+    .tab-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 22%; right: 22%;
+      height: 2px; border-radius: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      box-shadow: 0 0 8px rgba(0, 229, 255, 0.8);
+    }
+
+    .clabe, #c-uptime, #c-sync, #c-price { font-variant-numeric: tabular-nums; }
+
+    .toast {
+      position: fixed;
+      z-index: 60;
+      transition: transform 0.26s var(--ease-out), opacity 0.26s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      #bg-canvas { display: none; }
+      body::after { animation: none; }
+    }
+
   </style>
 </head>
 <body class="is-login-only">
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
   <div class="fiber-bar" aria-hidden="true"></div>
 
   <!-- Barra superior de la App -->
@@ -1301,6 +1485,99 @@
       }
       updateHours();
       setInterval(updateHours, 60000);
+
+      /* -------------------- CANVAS PARTÍCULAS DE FIBRA (v2.0) -------------------- */
+      (function initBgCanvas() {
+        var canvas = document.getElementById("bg-canvas");
+        if (!canvas) return;
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        var w = 0, h = 0, dpr = 1, particles = [], rafId = null, isVisible = true;
+
+        function spawn() {
+          var count = Math.min(30, Math.max(14, Math.floor((w * h) / 26000)));
+          particles = [];
+          for (var i = 0; i < count; i++) {
+            particles.push({
+              x: Math.random() * w,
+              y: Math.random() * h,
+              vx: (Math.random() - 0.5) * 0.3,
+              vy: (Math.random() - 0.5) * 0.3,
+              r: Math.random() * 1.7 + 0.6,
+              hue: Math.random() < 0.5 ? 190 : (Math.random() < 0.5 ? 160 : 265),
+              alpha: Math.random() * 0.48 + 0.28
+            });
+          }
+        }
+
+        function resize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          w = window.innerWidth;
+          h = window.innerHeight;
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+          canvas.style.width = w + "px";
+          canvas.style.height = h + "px";
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          spawn();
+        }
+
+        function draw() {
+          if (!isVisible) { rafId = null; return; }
+          ctx.clearRect(0, 0, w, h);
+
+          for (var i = 0; i < particles.length; i++) {
+            for (var j = i + 1; j < particles.length; j++) {
+              var a = particles[i], b = particles[j];
+              var dx = a.x - b.x, dy = a.y - b.y;
+              var d2 = dx * dx + dy * dy;
+              if (d2 < 12500) {
+                var alpha = (1 - d2 / 12500) * 0.16;
+                ctx.strokeStyle = "rgba(0, 229, 255," + alpha + ")";
+                ctx.lineWidth = 0.5;
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.stroke();
+              }
+            }
+          }
+
+          for (var k = 0; k < particles.length; k++) {
+            var p = particles[k];
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0 || p.x > w) p.vx *= -1;
+            if (p.y < 0 || p.y > h) p.vy *= -1;
+            ctx.beginPath();
+            ctx.fillStyle = "hsla(" + p.hue + ", 100%, 65%," + p.alpha + ")";
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          rafId = window.requestAnimationFrame(draw);
+        }
+
+        function start() { if (rafId === null) rafId = window.requestAnimationFrame(draw); }
+        function stop() { if (rafId !== null) { window.cancelAnimationFrame(rafId); rafId = null; } }
+
+        resize();
+        start();
+
+        var rTimer = null;
+        window.addEventListener("resize", function () {
+          clearTimeout(rTimer);
+          rTimer = setTimeout(resize, 220);
+        }, { passive: true });
+
+        document.addEventListener("visibilitychange", function () {
+          isVisible = !document.hidden;
+          if (isVisible) start(); else stop();
+        });
+      })();
+
     })();
   </script>
 </body>
