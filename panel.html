@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#070b14">
+<meta name="referrer" content="no-referrer">
+<title>Panel VGA</title>
+<style>
+:root{--bg:#070b14;--card:rgba(15,22,42,.94);--well:rgba(7,11,20,.85);--line:rgba(148,163,184,.18);--text:#f8fafc;--text2:#cbd5e1;--muted:#94a3b8;--cyan:#00e5ff;--green:#10b981}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh;
+background-image:radial-gradient(circle at 10% 0,rgba(0,229,255,.12) 0,transparent 40%),radial-gradient(circle at 90% 10%,rgba(155,92,255,.15) 0,transparent 44%);background-repeat:no-repeat}
+.bar{height:4px;background:linear-gradient(90deg,#10b981,#00e5ff 48%,#9b5cff)}
+.wrap{max-width:520px;margin:0 auto;padding:18px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:22px;font-weight:900}h1 span{color:var(--cyan)}
+.sub{color:var(--muted);font-size:13px;margin:2px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+select,input{width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--well);color:var(--text);font-size:17px;font-weight:700;padding:0 12px;font-family:ui-monospace,Menlo,Consolas,monospace}
+input:focus,select:focus{outline:none;border-color:var(--cyan)}
+.chk{display:flex;align-items:center;gap:8px;margin:12px 0;font-size:14px;color:var(--text2);text-transform:none;letter-spacing:0;font-weight:600}
+.chk input{width:18px;height:18px;min-height:0}
+.acts{display:grid;gap:10px;margin-top:14px}
+button{min-height:48px;border:0;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit}
+button:disabled{opacity:.5;cursor:wait}
+.b-in{width:100%;background:linear-gradient(135deg,#00e5ff,#38bdf8);color:#031018}
+.b-pago{background:linear-gradient(135deg,#10b981,#059669);color:#02140b}
+.b-red{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1f1300}
+.b-sus{background:linear-gradient(135deg,#f87171,#dc2626);color:#fff}
+.salir{background:none;border:1px solid var(--line);color:var(--muted);min-height:34px;padding:0 12px;font-size:12.5px;border-radius:8px}
+.msg{margin-top:10px;font-size:13.5px;min-height:20px}.msg.ok{color:#6ee7b7}.msg.err{color:#fecaca}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.hdr h2{font-size:16px}
+.ref{background:none;border:1px solid var(--line);color:var(--cyan);min-height:32px;padding:0 12px;font-size:12.5px;border-radius:8px}
+.ord{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.ord:first-child{border-top:0}
+.ord b{font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--cyan)}
+.ord small{display:block;color:var(--muted);font-size:12px}
+.chip{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;white-space:nowrap;align-self:flex-start}
+.pendiente{background:rgba(251,191,36,.15);color:#fde68a;border:1px solid rgba(251,191,36,.45)}
+.enviada{background:rgba(0,229,255,.12);color:var(--cyan);border:1px solid rgba(0,229,255,.4)}
+.ejecutada{background:rgba(16,185,129,.14);color:#6ee7b7;border:1px solid rgba(16,185,129,.42)}
+.error,.vencida{background:rgba(248,113,113,.14);color:#fecaca;border:1px solid rgba(248,113,113,.45)}
+.cancelada{background:rgba(148,163,184,.12);color:var(--muted);border:1px solid var(--line)}
+.cx{background:none;border:0;color:var(--muted);font-size:12px;text-decoration:underline;min-height:0;padding:0;margin-top:4px}
+.nota{font-size:12.5px;color:var(--muted);text-align:center}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<main class="wrap">
+  <div class="top">
+    <div><h1>Panel <span>VGA Fibra</span></h1><p class="sub">Uso interno · el router ejecuta en menos de 1 minuto</p></div>
+    <button class="salir hidden" id="salir">Salir</button>
+  </div>
+
+  <section class="card" id="vLogin">
+    <label for="clave">Clave de administrador</label>
+    <input id="clave" type="password" autocomplete="current-password" spellcheck="false">
+    <label class="chk"><input type="checkbox" id="recordar" checked> Recordar en este teléfono</label>
+    <button class="b-in" id="entrar">Entrar</button>
+    <p class="msg" id="msgLogin"></p>
+  </section>
+
+  <div id="vPanel" class="hidden">
+    <section class="card">
+      <label for="red">Red del cliente</label>
+      <select id="red"></select>
+      <div class="acts">
+        <button class="b-pago" data-acc="pago">✅ Registrar pago / reactivar</button>
+        <button class="b-red" data-acc="reducir">🐢 Reducir a 1 Mbps</button>
+        <button class="b-sus" data-acc="suspender">⛔ Suspender (portal de pago)</button>
+      </div>
+      <p class="msg" id="msg"></p>
+    </section>
+    <section class="card">
+      <div class="hdr"><h2>Últimas órdenes</h2><button class="ref" id="ref">Actualizar</button></div>
+      <div id="lista"><p class="nota">Cargando…</p></div>
+    </section>
+    <p class="nota">VGA00 y VGA24 no aparecen: nunca se marcan.</p>
+  </div>
+</main>
+
+<script>
+/* Pega aquí la URL /exec de tu "VGA Router API" (no es secreta). */
+var API = "https://script.google.com/macros/s/AKfycby3ucfa6AtTNH5fj8Dedg55wzEY_Dy9YRXzEOrjDt95MoYcSge177fLEbktqZSeKW-I/exec";
+
+var NOMBRES = {pago: 'Pago / reactivar', reducir: 'Reducir', suspender: 'Suspender'};
+var EXCLUIR = {VGA00: 1, VGA24: 1};
+var CLAVE = '';
+var $ = function (id) { return document.getElementById(id); };
+
+function guardar(k) { try { localStorage.setItem('vgaPanelClave', k); } catch (e) {} }
+function leer() { try { return localStorage.getItem('vgaPanelClave') || ''; } catch (e) { return ''; } }
+function borrar() { try { localStorage.removeItem('vgaPanelClave'); } catch (e) {} }
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+for (var i = 1; i <= 40; i++) {
+  var r = 'VGA' + (i < 10 ? '0' : '') + i;
+  if (EXCLUIR[r]) continue;
+  var o = document.createElement('option'); o.value = r; o.textContent = r; $('red').appendChild(o);
+}
+
+function api(datos) {
+  datos.clave = CLAVE;
+  return fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(datos)})
+    .then(function (r) { return r.json(); });
+}
+
+function mostrarPanel(v) {
+  $('vLogin').classList.toggle('hidden', v);
+  $('vPanel').classList.toggle('hidden', !v);
+  $('salir').classList.toggle('hidden', !v);
+}
+
+function pintar(lista) {
+  var el = $('lista');
+  if (!lista.length) { el.innerHTML = '<p class="nota">Todavía no hay órdenes.</p>'; return; }
+  el.innerHTML = lista.map(function (o) {
+    var extra = o.resultado ? ' · ' + esc(o.resultado) : '';
+    var cx = o.estado === 'pendiente' ? '<button class="cx" data-id="' + esc(o.id) + '">cancelar</button>' : '';
+    return '<div class="ord"><div><b>' + esc(o.red) + '</b> ' + esc(NOMBRES[o.accion] || o.accion) +
+      '<small>' + esc(o.creada) + (o.ejecutada ? ' → ' + esc(o.ejecutada) : '') + extra + '</small>' + cx + '</div>' +
+      '<span class="chip ' + esc(o.estado) + '">' + esc(o.estado) + '</span></div>';
+  }).join('');
+  Array.prototype.forEach.call(el.querySelectorAll('.cx'), function (b) {
+    b.onclick = function () { llamar({accion: 'cancelar', id: b.getAttribute('data-id')}); };
+  });
+}
+
+function bloquear(v) { Array.prototype.forEach.call(document.querySelectorAll('button'), function (b) { b.disabled = v; }); }
+
+function llamar(datos, okMsg) {
+  bloquear(true);
+  return api(datos).then(function (res) {
+    bloquear(false);
+    if (!res.ok) {
+      if (res.auth) { borrar(); CLAVE = ''; mostrarPanel(false); $('msgLogin').className = 'msg err'; $('msgLogin').textContent = res.error; return false; }
+      $('msg').className = 'msg err'; $('msg').textContent = res.error || 'Error';
+      return false;
+    }
+    pintar(res.ordenes || []);
+    if (okMsg) { $('msg').className = 'msg ok'; $('msg').textContent = okMsg; }
+    return true;
+  }).catch(function () {
+    bloquear(false);
+    var m = $('vPanel').classList.contains('hidden') ? $('msgLogin') : $('msg');
+    m.className = 'msg err'; m.textContent = 'Sin conexión con el servidor. Intenta de nuevo.';
+    return false;
+  });
+}
+
+$('entrar').onclick = function () {
+  CLAVE = $('clave').value.trim();
+  if (!CLAVE) return;
+  $('msgLogin').className = 'msg'; $('msgLogin').textContent = 'Entrando…';
+  llamar({accion: 'listar'}).then(function (ok) {
+    if (!ok) return;
+    if ($('recordar').checked) guardar(CLAVE);
+    $('clave').value = ''; $('msgLogin').textContent = '';
+    mostrarPanel(true);
+  });
+};
+$('clave').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('entrar').click(); });
+
+$('salir').onclick = function () { borrar(); CLAVE = ''; mostrarPanel(false); };
+$('ref').onclick = function () { llamar({accion: 'listar'}); };
+
+Array.prototype.forEach.call(document.querySelectorAll('[data-acc]'), function (b) {
+  b.onclick = function () {
+    var red = $('red').value, acc = b.getAttribute('data-acc');
+    if (!confirm('¿' + NOMBRES[acc] + ' a ' + red + '?')) return;
+    $('msg').className = 'msg'; $('msg').textContent = 'Enviando orden…';
+    llamar({accion: 'crear', red: red, tipo: acc}, 'Orden enviada: ' + NOMBRES[acc] + ' a ' + red + '.');
+  };
+});
+
+CLAVE = leer();
+if (CLAVE) { mostrarPanel(true); llamar({accion: 'listar'}); }
+setInterval(function () { if (CLAVE && !document.hidden) llamar({accion: 'listar'}); }, 20000);
+</script>
+</body>
+</html>
