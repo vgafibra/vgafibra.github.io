@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Mi VGA | App de Clientes · VGA Fibra</title>
   <meta name="description" content="App privada de clientes VGA Fibra. Consulta tu conexión en vivo, fechas de pago, CLABEs SPEI y soporte directo.">
-  <meta name="theme-color" content="#070b14">
+  <meta name="theme-color" content="#060912">
   <meta name="color-scheme" content="dark">
   <meta name="format-detection" content="telephone=no">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
 
   <!-- PWA Android & iPhone (iOS Safari) -->
   <link rel="manifest" href="./manifest.json">
@@ -20,6 +21,10 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 
   <style>
+    /* ==========================================================================
+       MI VGA — APP PWA DEFINITIVA v2.1 (Android + iPhone)
+       Diseño futurista v2.0 + Motor robusto y seguro
+       ========================================================================== */
     :root {
       --bg: #060912;
       --bg-elevated: #0b1120;
@@ -76,6 +81,20 @@
       padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
     }
 
+    body.is-login-only { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
+    a { color: inherit; }
+    button { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+    .chip-btn:focus-visible,
+    .btn:focus-visible,
+    .tab-btn:focus-visible,
+    .diag-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
     /* Fondo futurista v2.0: partículas de fibra + cuadrícula sutil + aurora */
     #bg-canvas {
       position: fixed;
@@ -124,22 +143,18 @@
 
     .fiber-bar, .app-header, .app-shell, .bottom-nav, .toast { position: relative; z-index: 1; }
 
-    body.is-login-only { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
-    a { color: inherit; }
-    button { font-family: inherit; }
-
     .fiber-bar {
-      height: 4px; width: 100%;
+      height: 3px; width: 100%; z-index: 50;
       background: linear-gradient(90deg, #10b981 0%, #00e5ff 48%, #9b5cff 100%);
       box-shadow: 0 0 14px rgba(0, 229, 255, 0.5);
     }
 
-    /* Top App Bar con soporte safe-area para iPhone notch */
+    /* Top App Bar con safe-area para notch de iPhone */
     .app-header {
       position: sticky; top: 0; z-index: 30;
-      background: rgba(7, 11, 20, 0.88);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(6, 9, 18, 0.78);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
       border-bottom: 1px solid var(--line);
       padding-top: env(safe-area-inset-top, 0px);
     }
@@ -152,7 +167,13 @@
     .brand-row img {
       width: 36px; height: 36px; border-radius: 9px;
       border: 1px solid rgba(0, 229, 255, 0.3);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.25);
+      transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease;
       display: block; flex-shrink: 0;
+    }
+    .brand-row:hover img {
+      transform: scale(1.04);
+      box-shadow: 0 0 20px rgba(0, 229, 255, 0.45);
     }
     .brand-row strong { display: block; font-size: 16px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.1; }
     .brand-row small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; }
@@ -164,6 +185,7 @@
       color: var(--text2); font-size: 12.5px; font-weight: 700;
       text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
       cursor: pointer; -webkit-tap-highlight-color: transparent;
+      transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
     }
     .chip-btn:hover { color: var(--text); border-color: var(--line-strong); }
     .chip-btn.accent {
@@ -171,6 +193,7 @@
       border-color: rgba(0, 229, 255, 0.42);
       color: var(--cyan);
     }
+    .chip-btn[disabled] { opacity: 0.55; cursor: not-allowed; }
     .chip-btn svg { width: 15px; height: 15px; }
     .chip-btn.spinning svg { animation: spin 0.8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -197,6 +220,8 @@
       background: linear-gradient(135deg, rgba(0, 229, 255, 0.13) 0%, rgba(155, 92, 255, 0.15) 100%);
       border: 1px solid rgba(0, 229, 255, 0.38);
       border-radius: var(--radius-lg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       padding: 13px 14px;
       gap: 10px;
       flex-direction: column;
@@ -226,6 +251,8 @@
       padding: 11px 13px; border-radius: var(--radius-md);
       background: rgba(16, 185, 129, 0.1);
       border: 1px solid rgba(16, 185, 129, 0.34);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       font-size: 13px; color: var(--text2);
     }
     .net-banner.is-warn { background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.44); }
@@ -242,10 +269,17 @@
     /* Tarjetas y botones */
     .card {
       background: var(--card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--line);
       border-radius: var(--radius-lg);
       padding: 16px;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+      transition: transform 0.28s var(--ease-out), border-color 0.22s ease, box-shadow 0.28s ease, background-color 0.22s ease;
+    }
+    .card:hover {
+      border-color: var(--line-strong);
+      background: var(--card-hover);
     }
     .card-title {
       font-size: 11px; font-weight: 800; letter-spacing: 0.1em;
@@ -257,13 +291,16 @@
       min-height: 45px; width: 100%; text-decoration: none; font-weight: 800;
       border-radius: var(--radius-md); padding: 11px 16px; font-size: 14.5px;
       border: 1px solid transparent; cursor: pointer;
-      transition: transform 0.14s ease, filter 0.18s ease;
+      transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.22s ease, border-color 0.2s ease;
       -webkit-tap-highlight-color: transparent; touch-action: manipulation;
     }
     .btn:active { transform: scale(0.98); }
-    .btn-wa { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #02140b; }
-    .btn-cyan { background: linear-gradient(135deg, #00e5ff 0%, #38bdf8 100%); color: #031018; }
-    .btn-purple { background: linear-gradient(135deg, #a855f7 0%, #9b5cff 100%); color: #ffffff; }
+    .btn:hover { filter: brightness(1.07); }
+    .btn[disabled] { opacity: 0.6; cursor: not-allowed; }
+    .btn-wa { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #02140b; box-shadow: 0 8px 22px rgba(16, 185, 129, 0.24); }
+    .btn-wa:hover { box-shadow: 0 10px 28px rgba(16, 185, 129, 0.4); }
+    .btn-cyan { background: linear-gradient(135deg, #00e5ff 0%, #38bdf8 100%); color: #031018; box-shadow: 0 8px 20px rgba(0, 229, 255, 0.2); }
+    .btn-purple { background: linear-gradient(135deg, #a855f7 0%, #9b5cff 100%); color: #ffffff; box-shadow: 0 8px 20px rgba(155, 92, 255, 0.24); }
     .btn-ghost { background: rgba(148, 163, 184, 0.1); border-color: var(--line); color: var(--text); }
     .btn-sm { min-height: 38px; padding: 8px 13px; font-size: 13.2px; border-radius: var(--radius-sm); }
     .btn.copied {
@@ -275,7 +312,11 @@
 
     /* Login */
     .login-hero { text-align: center; margin-bottom: 16px; }
-    .login-hero h1 { font-size: 22px; font-weight: 900; margin-bottom: 4px; }
+    .login-hero h1 {
+      font-size: 24px; font-weight: 900; margin-bottom: 4px;
+      background: linear-gradient(90deg, #ffffff 0%, #67e8f9 55%, #c4b5fd 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
     .login-hero p { font-size: 13.8px; color: var(--text2); }
 
     .form-stack { display: flex; flex-direction: column; gap: 13px; }
@@ -318,13 +359,32 @@
 
     /* Panel Mi Red */
     .id-hero {
+      position: relative;
       background: linear-gradient(135deg, rgba(0, 229, 255, 0.14) 0%, rgba(155, 92, 255, 0.15) 100%);
       border: 1px solid rgba(0, 229, 255, 0.32);
       border-radius: var(--radius-lg); padding: 16px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45), 0 0 28px rgba(0, 229, 255, 0.12);
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
+    .id-hero::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.4), transparent 45%, transparent 60%, rgba(155, 92, 255, 0.4));
+      opacity: 0.45;
+      z-index: -1;
+      filter: blur(5px);
+      pointer-events: none;
+    }
     .id-hero small { display: block; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
-    .id-hero h2 { font-family: var(--mono); font-size: 26px; font-weight: 900; letter-spacing: 0.03em; line-height: 1.15; }
+    .id-hero h2 {
+      font-family: var(--mono); font-size: 26px; font-weight: 900; letter-spacing: 0.03em; line-height: 1.15;
+      background: linear-gradient(90deg, #ffffff 0%, #e2e8f0 70%, #67e8f9 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
 
     .status-pill {
       display: inline-flex; align-items: center; gap: 6px;
@@ -350,6 +410,14 @@
     .live-row { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; margin-bottom: 6px; }
     .live-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); flex-shrink: 0; }
     .live-dot.off { background: #64748b; box-shadow: none; }
+    .live-dot:not(.off), .net-banner:not(.is-warn):not(.is-danger) .net-dot {
+      animation: dotPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes dotPulse {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2), 0 0 10px rgba(16, 185, 129, 0.85); }
+      50%      { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.08), 0 0 16px rgba(16, 185, 129, 1); }
+    }
+
     .kv { font-size: 13px; color: var(--text2); line-height: 1.55; }
     .kv b { color: var(--text); }
     .plan-name { font-size: 18px; font-weight: 900; color: var(--cyan); margin-bottom: 4px; }
@@ -377,6 +445,7 @@
       letter-spacing: 0.03em; user-select: all; -webkit-user-select: all;
     }
     .clabe.purple { color: #d8b4fe; }
+    .clabe, #c-uptime, #c-sync, #c-price { font-variant-numeric: tabular-nums; }
     .lbl { font-size: 10.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
     .val { font-size: 14px; font-weight: 700; color: var(--text); }
 
@@ -392,76 +461,15 @@
     .d-amber b { color: var(--amber); }
     .d-red b { color: var(--red); }
 
-    /* Soporte & Simulador LED */
-    .led-wrap {
-      background: var(--well); border: 1px solid var(--line);
-      border-radius: var(--radius-md); padding: 14px;
-      display: flex; flex-direction: column; gap: 12px;
-    }
-    .converter-box {
-      align-self: center; width: 100%; max-width: 230px;
-      background: linear-gradient(180deg, #1b2234 0%, #111624 100%);
-      border: 1.5px solid #334155; border-radius: 12px; padding: 11px 14px;
-    }
-    .converter-title {
-      font-family: var(--mono); font-size: 9.5px; font-weight: 800; letter-spacing: 0.12em;
-      text-transform: uppercase; color: var(--muted); text-align: center;
-      margin-bottom: 9px; padding-bottom: 6px; border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-    }
-    .led-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px 14px; }
-    .led-cell { display: flex; align-items: center; gap: 7px; }
-    .led-lamp {
-      width: 13px; height: 13px; border-radius: 50%; background: #22c55e;
-      box-shadow: 0 0 8px rgba(34, 197, 94, 0.9); flex-shrink: 0;
-    }
-    .led-lamp.blink { animation: ledBlink 1.1s steps(2, start) infinite; }
-    .led-lamp.off { background: #334155; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7); animation: none; }
-    .led-lamp.alert-ring { outline: 2px solid var(--amber); outline-offset: 2px; }
-    @keyframes ledBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-    .led-name { font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--text2); }
-
-    .diag-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-    .diag-btn {
-      min-height: 40px; padding: 8px 10px; border-radius: 10px; text-align: left;
-      border: 1px solid var(--line); background: rgba(13, 19, 36, 0.9);
-      color: var(--text2); font-size: 12.2px; font-weight: 700; cursor: pointer;
-    }
-    .diag-btn.active { border-color: var(--cyan); background: rgba(0, 229, 255, 0.16); color: var(--cyan); }
-    .led-diag {
-      padding: 11px 12px; border-radius: var(--radius-sm);
-      background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.34);
-      font-size: 13px; color: var(--text); line-height: 1.45;
-    }
-    .led-diag.is-warn { background: rgba(251, 191, 36, 0.11); border-color: rgba(251, 191, 36, 0.44); }
-    .led-diag.is-danger { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.44); }
-
-    .hours-badge {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 5px 11px; border-radius: var(--radius-pill);
-      font-size: 12px; font-weight: 800;
-      background: rgba(148, 163, 184, 0.12); border: 1px solid var(--line); color: var(--text2);
-      margin-bottom: 10px;
-    }
-    .hours-badge.is-open { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.45); color: var(--green-soft); }
-    .hours-badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: block; }
-    .hours-badge.is-open i { background: var(--green); box-shadow: 0 0 8px var(--green); }
-
-    /* Barra de navegación inferior fija tipo App */
-    .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-      background: rgba(9, 14, 27, 0.94);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid var(--line);
-      padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px));
-    }
     /* Beneficios VGA */
     .benefit-hero {
       position: relative; overflow: hidden;
       background: linear-gradient(135deg, rgba(155, 92, 255, 0.2) 0%, rgba(0, 229, 255, 0.13) 55%, rgba(16, 185, 129, 0.13) 100%);
       border: 1px solid rgba(155, 92, 255, 0.45);
       border-radius: var(--radius-lg); padding: 18px 16px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.44), 0 0 30px rgba(155, 92, 255, 0.14);
     }
     .benefit-pill {
       display: inline-flex; align-items: center; gap: 6px;
@@ -496,11 +504,86 @@
     }
     .android-note b { color: var(--text); }
 
+    /* Soporte & Simulador LED */
+    .led-wrap {
+      background: var(--well); border: 1px solid var(--line);
+      border-radius: var(--radius-md); padding: 14px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .converter-box {
+      align-self: center; width: 100%; max-width: 230px;
+      background: linear-gradient(180deg, #1b2234 0%, #111624 100%);
+      border: 1.5px solid #334155; border-radius: 12px; padding: 11px 14px;
+    }
+    .converter-title {
+      font-family: var(--mono); font-size: 9.5px; font-weight: 800; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--muted); text-align: center;
+      margin-bottom: 9px; padding-bottom: 6px; border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .led-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px 14px; }
+    .led-cell { display: flex; align-items: center; gap: 7px; }
+    .led-lamp {
+      width: 13px; height: 13px; border-radius: 50%; background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.9); flex-shrink: 0;
+    }
+    .led-lamp.blink { animation: ledBlink 1.1s steps(2, start) infinite; }
+    .led-lamp.off { background: #334155; box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7); animation: none; }
+    .led-lamp.alert-ring { outline: 2px solid var(--amber); outline-offset: 2px; }
+    @keyframes ledBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .led-name { font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--text2); }
+
+    .diag-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .diag-btn {
+      min-height: 40px; padding: 8px 10px; border-radius: 10px; text-align: left;
+      border: 1px solid var(--line); background: rgba(13, 19, 36, 0.9);
+      color: var(--text2); font-size: 12.2px; font-weight: 700; cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .diag-btn.active { border-color: var(--cyan); background: rgba(0, 229, 255, 0.16); color: var(--cyan); }
+    .led-diag {
+      padding: 11px 12px; border-radius: var(--radius-sm);
+      background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.34);
+      font-size: 13px; color: var(--text); line-height: 1.45;
+    }
+    .led-diag.is-warn { background: rgba(251, 191, 36, 0.11); border-color: rgba(251, 191, 36, 0.44); }
+    .led-diag.is-danger { background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.44); }
+
+    .hours-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 11px; border-radius: var(--radius-pill);
+      font-size: 12px; font-weight: 800;
+      background: rgba(148, 163, 184, 0.12); border: 1px solid var(--line); color: var(--text2);
+      margin-bottom: 10px;
+    }
+    .hours-badge.is-open { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.45); color: var(--green-soft); }
+    .hours-badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); display: block; }
+    .hours-badge.is-open i { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+    /* Transición suave de pestañas */
+    .tab-panel:not(.hidden) {
+      animation: tabFadeIn 0.32s var(--ease-out);
+    }
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Barra de navegación inferior fija tipo App */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      background: rgba(6, 9, 18, 0.88);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.48);
+      padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    }
     .bottom-nav-inner {
       max-width: 560px; margin: 0 auto;
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
     }
     .tab-btn {
+      position: relative; overflow: hidden;
       background: transparent; border: 1px solid transparent; border-radius: 12px;
       color: var(--muted); padding: 7px 4px;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
@@ -512,120 +595,6 @@
       color: var(--cyan);
       background: rgba(0, 229, 255, 0.12);
       border-color: rgba(0, 229, 255, 0.28);
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 60;
-      transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
-      transition: transform 0.2s ease, opacity 0.2s ease;
-      background: #052217; border: 1px solid rgba(16, 185, 129, 0.8);
-      color: #ecfdf5; font-size: 13.5px; font-weight: 700;
-      padding: 10px 16px; border-radius: var(--radius-pill);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
-      max-width: calc(100vw - 32px); white-space: nowrap;
-    }
-    .toast.on { transform: translate(-50%, 0); opacity: 1; }
-
-    /* ============ PULIDO VISUAL v2.0 (GLASS + GLOW + MICRO-ANIMACIONES) ============ */
-    .fiber-bar { height: 3px; z-index: 50; }
-
-    .app-header {
-      background: rgba(6, 9, 18, 0.78);
-      backdrop-filter: blur(18px) saturate(140%);
-      -webkit-backdrop-filter: blur(18px) saturate(140%);
-      z-index: 30;
-    }
-    .brand-row img {
-      box-shadow: 0 0 14px rgba(0, 229, 255, 0.25);
-      transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease;
-    }
-    .brand-row:hover img {
-      transform: scale(1.04);
-      box-shadow: 0 0 20px rgba(0, 229, 255, 0.45);
-    }
-
-    .card {
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      transition: transform 0.28s var(--ease-out), border-color 0.22s ease, box-shadow 0.28s ease, background-color 0.22s ease;
-    }
-    .card:hover {
-      border-color: var(--line-strong);
-      background: var(--card-hover);
-    }
-
-    .login-hero h1 {
-      font-size: 24px;
-      background: linear-gradient(90deg, #ffffff 0%, #67e8f9 55%, #c4b5fd 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .id-hero {
-      position: relative;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45), 0 0 28px rgba(0, 229, 255, 0.12);
-    }
-    .id-hero::before {
-      content: "";
-      position: absolute;
-      inset: -1px;
-      border-radius: var(--radius-lg);
-      background: linear-gradient(135deg, rgba(0, 229, 255, 0.4), transparent 45%, transparent 60%, rgba(155, 92, 255, 0.4));
-      opacity: 0.45;
-      z-index: -1;
-      filter: blur(5px);
-      pointer-events: none;
-    }
-    .id-hero h2 {
-      background: linear-gradient(90deg, #ffffff 0%, #e2e8f0 70%, #67e8f9 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .live-dot:not(.off), .net-banner:not(.is-warn):not(.is-danger) .net-dot {
-      animation: dotPulse 2.4s ease-in-out infinite;
-    }
-    @keyframes dotPulse {
-      0%, 100% { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2), 0 0 10px rgba(16, 185, 129, 0.85); }
-      50%      { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.08), 0 0 16px rgba(16, 185, 129, 1); }
-    }
-
-    .btn { transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.22s ease, border-color 0.2s ease; }
-    .btn:hover { filter: brightness(1.07); }
-    .btn-wa { box-shadow: 0 8px 22px rgba(16, 185, 129, 0.24); }
-    .btn-wa:hover { box-shadow: 0 10px 28px rgba(16, 185, 129, 0.4); }
-    .btn-cyan { box-shadow: 0 8px 20px rgba(0, 229, 255, 0.2); }
-    .btn-purple { box-shadow: 0 8px 20px rgba(155, 92, 255, 0.24); }
-
-    .benefit-hero {
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.44), 0 0 30px rgba(155, 92, 255, 0.14);
-    }
-
-    .tab-panel:not(.hidden) {
-      animation: tabFadeIn 0.32s var(--ease-out);
-    }
-    @keyframes tabFadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .bottom-nav {
-      position: fixed;
-      z-index: 40;
-      background: rgba(6, 9, 18, 0.88);
-      backdrop-filter: blur(18px) saturate(140%);
-      -webkit-backdrop-filter: blur(18px) saturate(140%);
-      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.48);
-    }
-    .tab-btn { position: relative; overflow: hidden; }
-    .tab-btn.active {
       box-shadow: 0 0 16px rgba(0, 229, 255, 0.16);
     }
     .tab-btn.active::before {
@@ -637,31 +606,39 @@
       box-shadow: 0 0 8px rgba(0, 229, 255, 0.8);
     }
 
-    .clabe, #c-uptime, #c-sync, #c-price { font-variant-numeric: tabular-nums; }
-
+    /* Toast */
     .toast {
-      position: fixed;
-      z-index: 60;
+      position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 60;
+      transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
       transition: transform 0.26s var(--ease-out), opacity 0.26s ease;
+      background: #052217; border: 1px solid rgba(16, 185, 129, 0.8);
+      color: #ecfdf5; font-size: 13.5px; font-weight: 700;
+      padding: 10px 16px; border-radius: var(--radius-pill);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+      max-width: calc(100vw - 32px); white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
     }
+    .toast.on { transform: translate(-50%, 0); opacity: 1; }
+    .toast.err { background: #221005; border-color: rgba(248, 113, 113, 0.8); color: #fee2e2; }
+    .toast.info { background: #0a1220; border-color: rgba(0, 229, 255, 0.7); color: #cffafe; }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
+      *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
       #bg-canvas { display: none; }
       body::after { animation: none; }
     }
-
   </style>
 </head>
 <body class="is-login-only">
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
   <div class="fiber-bar" aria-hidden="true"></div>
 
-  <!-- Barra superior de la App -->
+  <noscript>
+    <div style="padding:20px;background:#fef3c7;color:#78350f;text-align:center;font-weight:700;position:relative;z-index:5;">
+      Mi VGA necesita JavaScript para funcionar. Actívalo en tu navegador.
+    </div>
+  </noscript>
+
   <header class="app-header">
     <div class="app-header-inner">
       <a class="brand-row" href="./index.html" aria-label="Volver al sitio principal de VGA Fibra">
@@ -674,11 +651,11 @@
 
       <div class="header-right">
         <button type="button" class="chip-btn accent hidden" id="btn-install-top">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           <span>Instalar</span>
         </button>
-        <button type="button" class="chip-btn hidden" id="btn-refresh-top" title="Actualizar estado">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        <button type="button" class="chip-btn hidden" id="btn-refresh-top" title="Actualizar estado" aria-label="Actualizar estado">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
         </button>
         <button type="button" class="chip-btn hidden" id="btn-logout-top">Salir</button>
         <a class="chip-btn" id="btn-web-top" href="./index.html">Inicio</a>
@@ -687,12 +664,10 @@
   </header>
 
   <main class="app-shell">
-    <!-- Aviso si el teléfono está sin internet -->
     <div class="offline-bar" id="offline-bar" role="status">
       <span>⚠️ Sin conexión a internet. Mostrando datos guardados, CLABEs y guía de soporte.</span>
     </div>
 
-    <!-- Tarjeta inteligente de instalación (Android + iPhone) -->
     <section class="install-card" id="install-card" aria-label="Instalar aplicación Mi VGA">
       <div class="install-top">
         <div class="install-title">
@@ -702,7 +677,7 @@
             <span id="install-subtitle">Acceso rápido en tu pantalla de inicio</span>
           </div>
         </div>
-        <button type="button" class="install-dismiss" id="install-dismiss" aria-label="Ocultar aviso de instalación">✕</button>
+        <button type="button" class="install-dismiss" id="install-dismiss" aria-label="Ocultar aviso de instalación por 7 días">✕</button>
       </div>
       <button type="button" class="btn btn-cyan btn-sm hidden" id="btn-install-native">Instalar App ahora</button>
       <div class="ios-steps" id="ios-steps">
@@ -712,7 +687,6 @@
       </div>
     </section>
 
-    <!-- Semáforo de estado de red -->
     <div class="net-banner" id="net-banner" role="status" aria-live="polite">
       <span class="net-dot" aria-hidden="true"></span>
       <div>
@@ -729,18 +703,18 @@
         <p>Consulta tu servicio en vivo, tus pagos y reporta fallas directo desde tu celular.</p>
       </div>
 
-      <form class="form-stack" id="login-form" novalidate>
+      <form class="form-stack" id="login-form" novalidate autocomplete="on">
         <div class="field">
           <label for="inp-id">Número de red</label>
-          <input type="text" id="inp-id" class="input upper" placeholder="Ej. VGA01" maxlength="12" autocomplete="username" required>
+          <input type="text" id="inp-id" class="input upper" placeholder="Ej. VGA01" maxlength="12" autocomplete="username" autocapitalize="characters" spellcheck="false" required>
         </div>
 
         <div class="field">
           <label for="inp-pin">Últimos 4 dígitos de tu WhatsApp</label>
           <div class="input-wrap">
             <input type="password" id="inp-pin" class="input" placeholder="Ej. 1530" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required>
-            <button type="button" class="eye-btn" id="toggle-pin" aria-label="Mostrar u ocultar dígitos">
-              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <button type="button" class="eye-btn" id="toggle-pin" aria-label="Mostrar u ocultar dígitos" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
             </button>
           </div>
         </div>
@@ -750,22 +724,22 @@
           <span>Mantener mi sesión iniciada en este teléfono</span>
         </label>
 
-        <div class="err-box" id="login-error" role="alert"></div>
+        <div class="err-box" id="login-error" role="alert" aria-live="assertive"></div>
 
         <button type="submit" class="btn btn-cyan" id="btn-submit">Entrar a Mi VGA</button>
 
         <p class="help-link">
           ¿Olvidaste tu número de red o cambiaste de WhatsApp?<br>
-          <a href="https://wa.me/527218891530?text=Hola%20VGA%20Fibra%2C%20necesito%20ayuda%20para%20entrar%20a%20la%20app%20Mi%20VGA" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
+          <a href="https://wa.me/527218891530?text=Hola%20VGA%20Fibra%2C%20necesito%20ayuda%20para%20entrar%20a%20la%20app%20Mi%20VGA" target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a>
         </p>
       </form>
     </section>
 
-    <!-- ==================== APP AUTENTICADA (3 PESTAÑAS) ==================== -->
+    <!-- ==================== APP AUTENTICADA (4 PESTAÑAS) ==================== -->
     <div id="view-app" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
 
       <!-- TAB 1: MI RED -->
-      <section class="tab-panel" id="tab-red" style="display:flex;flex-direction:column;gap:14px;">
+      <section class="tab-panel" id="tab-red" role="tabpanel" aria-labelledby="tab-red-btn" style="display:flex;flex-direction:column;gap:14px;">
         <div class="id-hero">
           <div>
             <small>Sesión privada</small>
@@ -773,7 +747,7 @@
             <span class="status-pill ok" id="c-service-pill">● Servicio activo</span>
           </div>
           <button type="button" class="chip-btn" id="btn-refresh-card">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
             <span>Actualizar</span>
           </button>
         </div>
@@ -807,22 +781,21 @@
 
         <div class="card" style="display:flex;flex-direction:column;gap:10px;">
           <div class="card-title" style="margin-bottom:2px;">Accesos rápidos</div>
-          <a class="btn btn-wa" id="qa-receipt" href="#" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>
+          <a class="btn btn-wa" id="qa-receipt" href="#" target="_blank" rel="noopener noreferrer">Enviar comprobante por WhatsApp</a>
           <div class="quick-pair">
             <button type="button" class="btn btn-ghost btn-sm" data-go-tab="pagar">Ver CLABEs</button>
             <button type="button" class="btn btn-ghost btn-sm" data-go-tab="soporte">Reportar falla</button>
           </div>
           <button type="button" class="btn btn-purple btn-sm" data-go-tab="beneficios">🎵 Beneficio VGA: YouTube Music Premium</button>
         </div>
-
       </section>
 
       <!-- TAB 2: PAGAR -->
-      <section class="tab-panel hidden" id="tab-pagar" style="display:flex;flex-direction:column;gap:14px;">
+      <section class="tab-panel hidden" id="tab-pagar" role="tabpanel" aria-labelledby="tab-pagar-btn" style="display:flex;flex-direction:column;gap:14px;">
         <div class="card" style="display:flex;flex-direction:column;gap:10px;">
           <div class="card-title" style="margin-bottom:0;">Concepto de transferencia</div>
           <p class="kv">Escribe tu número de red <b id="pay-net-code" style="color:var(--cyan);font-family:var(--mono);">VGA01</b> en el concepto y manda tu comprobante por WhatsApp.</p>
-          <a class="btn btn-wa" id="pay-receipt-btn" href="#" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>
+          <a class="btn btn-wa" id="pay-receipt-btn" href="#" target="_blank" rel="noopener noreferrer">Enviar comprobante por WhatsApp</a>
         </div>
 
         <article class="card bank-card">
@@ -868,7 +841,7 @@
       </section>
 
       <!-- TAB 3: BENEFICIOS -->
-      <section class="tab-panel hidden" id="tab-beneficios" style="display:flex;flex-direction:column;gap:14px;">
+      <section class="tab-panel hidden" id="tab-beneficios" role="tabpanel" aria-labelledby="tab-beneficios-btn" style="display:flex;flex-direction:column;gap:14px;">
         <div class="benefit-hero">
           <span class="benefit-pill">★ Otro beneficio de ser VGA</span>
           <h2>Disfruta de YouTube Music Premium sin comerciales y sin interrupciones</h2>
@@ -878,7 +851,7 @@
         <article class="card app-dl-card">
           <div class="app-dl-head">
             <div class="app-dl-ic" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                 <path d="M9 12l2 2 4-4"/>
               </svg>
@@ -898,7 +871,7 @@
         <article class="card app-dl-card">
           <div class="app-dl-head">
             <div class="app-dl-ic music" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9 18V5l12-2v13"/>
                 <circle cx="6" cy="18" r="3"/>
                 <circle cx="18" cy="16" r="3"/>
@@ -922,7 +895,7 @@
       </section>
 
       <!-- TAB 4: SOPORTE -->
-      <section class="tab-panel hidden" id="tab-soporte" style="display:flex;flex-direction:column;gap:14px;">
+      <section class="tab-panel hidden" id="tab-soporte" role="tabpanel" aria-labelledby="tab-soporte-btn" style="display:flex;flex-direction:column;gap:14px;">
         <div class="card">
           <div class="card-title">Diagnóstico rápido del convertidor</div>
           <p class="kv" style="margin-bottom:12px;">Antes de reportar, desconecta tu módem <b>30 segundos</b> y vuelve a conectarlo. Si sigue sin internet, toca cómo ves las luces de tu convertidor:</p>
@@ -959,30 +932,29 @@
           <div class="card-title" style="margin-bottom:0;">Atención directa · 721 889 1530</div>
           <span class="hours-badge" id="hours-badge"><i></i><span id="hours-text">Verificando horario...</span></span>
           <div class="kv">Lunes a viernes: <b>8:00 – 21:00</b> · Sábado y domingo: <b>10:00 – 20:00</b></div>
-          <a class="btn btn-ghost btn-sm" id="btn-change-plan" href="#" target="_blank" rel="noopener">Solicitar cambio de plan</a>
+          <a class="btn btn-ghost btn-sm" id="btn-change-plan" href="#" target="_blank" rel="noopener noreferrer">Solicitar cambio de plan</a>
           <a class="btn btn-ghost btn-sm" href="./index.html#planes">Ver catálogo completo de planes</a>
         </div>
       </section>
     </div>
   </main>
 
-  <!-- Barra de navegación inferior (solo visible al iniciar sesión) -->
-  <nav class="bottom-nav hidden" id="bottom-nav" aria-label="Navegación de Mi VGA">
+  <nav class="bottom-nav hidden" id="bottom-nav" role="tablist" aria-label="Navegación de Mi VGA">
     <div class="bottom-nav-inner">
-      <button type="button" class="tab-btn active" data-tab="red">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+      <button type="button" class="tab-btn active" id="tab-red-btn" role="tab" aria-selected="true" aria-controls="tab-red" data-tab="red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
         <span>Mi Red</span>
       </button>
-      <button type="button" class="tab-btn" data-tab="pagar">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <button type="button" class="tab-btn" id="tab-pagar-btn" role="tab" aria-selected="false" aria-controls="tab-pagar" data-tab="pagar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
         <span>Pagar</span>
       </button>
-      <button type="button" class="tab-btn" data-tab="beneficios">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      <button type="button" class="tab-btn" id="tab-beneficios-btn" role="tab" aria-selected="false" aria-controls="tab-beneficios" data-tab="beneficios">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
         <span>Beneficios</span>
       </button>
-      <button type="button" class="tab-btn" data-tab="soporte">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>
+      <button type="button" class="tab-btn" id="tab-soporte-btn" role="tab" aria-selected="false" aria-controls="tab-soporte" data-tab="soporte">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>
         <span>Soporte</span>
       </button>
     </div>
@@ -994,45 +966,131 @@
     (function () {
       "use strict";
 
+      /* -------------------- CONFIGURACIÓN -------------------- */
       var API_URL = "https://script.google.com/macros/s/AKfycbzhQa3-rTnsdn-SKKOkVDJlLDkPiAcUz7REKhlYhTX9HypuSKy6f-RMnfGqLBHba4sY_w/exec";
       var STORAGE_AUTH = "vgafibra_mivga_auth_v1";
       var STORAGE_CACHE = "vgafibra_mivga_cache_v1";
+      var STORAGE_INSTALL_DISMISS = "vgafibra_mivga_install_dismissed_until_v1";
+      var FETCH_TIMEOUT_MS = 12000;
+      var FETCH_RETRIES = 1;
+      var REFRESH_COOLDOWN_MS = 2500;
+      var STALE_REFRESH_MS = 5 * 60 * 1000;
+
+      /* -------------------- ESTADO -------------------- */
+      var currentAuth = null;
+      var refreshing = false;
+      var lastRefreshAt = 0;
+      var deferredPrompt = null;
+      var selectedMode = "normal";
+      var todayFmt = null;
+
+      /* -------------------- HELPERS -------------------- */
+      function $(id) { return document.getElementById(id); }
+      function on(el, ev, fn, opts) { if (el) el.addEventListener(ev, fn, opts); }
+      function safeParse(raw) {
+        try { return JSON.parse(raw); } catch (e) { return null; }
+      }
+      function storageGet(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+      }
+      function storageSet(key, val) {
+        try { localStorage.setItem(key, val); return true; } catch (e) { return false; }
+      }
+      function storageRemove(key) {
+        try { localStorage.removeItem(key); } catch (e) {}
+      }
 
       /* -------------------- TOAST -------------------- */
-      var toastEl = document.getElementById("toast");
+      var toastEl = $("toast");
       var toastTimer = null;
-      function showToast(msg) {
+      function showToast(msg, tone) {
         if (!toastEl) return;
         toastEl.textContent = msg;
+        toastEl.classList.remove("err", "info");
+        if (tone === "err") toastEl.classList.add("err");
+        else if (tone === "info") toastEl.classList.add("info");
         toastEl.classList.add("on");
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { toastEl.classList.remove("on"); }, 2400);
       }
 
-      /* -------------------- SERVICE WORKER & OFFLINE -------------------- */
+      /* -------------------- FETCH ROBUSTO -------------------- */
+      function fetchJSONOnce(url, timeoutMs) {
+        var ctrl = new AbortController();
+        var timer = setTimeout(function () { ctrl.abort(); }, timeoutMs);
+        return fetch(url, {
+          method: "GET",
+          cache: "no-store",
+          credentials: "omit",
+          referrerPolicy: "no-referrer",
+          signal: ctrl.signal
+        })
+          .then(function (res) {
+            clearTimeout(timer);
+            if (!res.ok) {
+              var e = new Error("HTTP_" + res.status);
+              e.status = res.status;
+              throw e;
+            }
+            return res.text().then(function (txt) {
+              try { return JSON.parse(txt); }
+              catch (err) {
+                var e = new Error("invalid_json");
+                e.code = "parse";
+                throw e;
+              }
+            });
+          })
+          .catch(function (err) {
+            clearTimeout(timer);
+            throw err;
+          });
+      }
+
+      function fetchJSON(url) {
+        var attempt = 0;
+        function tryOnce() {
+          return fetchJSONOnce(url, FETCH_TIMEOUT_MS).catch(function (err) {
+            var isRetryable = !err.status && err.code !== "parse" && err.name !== "AbortError";
+            if (isRetryable && attempt < FETCH_RETRIES) {
+              attempt++;
+              return new Promise(function (r) { setTimeout(r, 600 * attempt); }).then(tryOnce);
+            }
+            throw err;
+          });
+        }
+        return tryOnce();
+      }
+
+      function classifyFetchError(err) {
+        if (!err) return "Error desconocido.";
+        if (err.name === "AbortError") return "El servidor tardó demasiado en responder. Revisa tu conexión.";
+        if (err.status === 401 || err.status === 403) return "Sesión no autorizada.";
+        if (err.status) return "El servidor respondió con error (" + err.status + "). Intenta de nuevo.";
+        if (err.code === "parse") return "Respuesta inválida del servidor.";
+        return "Sin conexión al servidor. Verifica tu internet e intenta de nuevo.";
+      }
+
+      function isAuthError(message) {
+        return /sesi[oó]n|expirad|autoriz|credencial|incorrect/i.test(String(message || ""));
+      }
+
+      /* -------------------- SERVICE WORKER + ONLINE -------------------- */
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
           navigator.serviceWorker.register("./sw.js").catch(function () {});
         });
       }
 
-      var offlineBar = document.getElementById("offline-bar");
+      var offlineBar = $("offline-bar");
       function updateOnlineUI() {
         if (offlineBar) offlineBar.classList.toggle("show", !navigator.onLine);
       }
-      window.addEventListener("online", updateOnlineUI);
-      window.addEventListener("offline", updateOnlineUI);
+      on(window, "online", updateOnlineUI);
+      on(window, "offline", updateOnlineUI);
       updateOnlineUI();
 
-      /* -------------------- INSTALACIÓN ANDROID + IPHONE -------------------- */
-      var deferredPrompt = null;
-      var installCard = document.getElementById("install-card");
-      var installSub = document.getElementById("install-subtitle");
-      var btnInstallNative = document.getElementById("btn-install-native");
-      var btnInstallTop = document.getElementById("btn-install-top");
-      var iosSteps = document.getElementById("ios-steps");
-      var installDismiss = document.getElementById("install-dismiss");
-
+      /* -------------------- INSTALACIÓN PWA -------------------- */
       function isStandalone() {
         return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
                window.navigator.standalone === true;
@@ -1041,17 +1099,28 @@
         return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
                (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       }
+      function installDismissed() {
+        var until = parseInt(storageGet(STORAGE_INSTALL_DISMISS) || "0", 10) || 0;
+        return Date.now() < until;
+      }
 
-      if (!isStandalone() && isIOS()) {
+      var installCard = $("install-card");
+      var installSub = $("install-subtitle");
+      var btnInstallNative = $("btn-install-native");
+      var btnInstallTop = $("btn-install-top");
+      var iosSteps = $("ios-steps");
+      var installDismiss = $("install-dismiss");
+
+      if (!isStandalone() && isIOS() && !installDismissed()) {
         if (installCard) installCard.classList.add("show");
         if (iosSteps) iosSteps.classList.add("show");
         if (installSub) installSub.textContent = "Guárdala en tu iPhone en 2 toques";
       }
 
-      window.addEventListener("beforeinstallprompt", function (e) {
+      on(window, "beforeinstallprompt", function (e) {
         e.preventDefault();
         deferredPrompt = e;
-        if (isStandalone()) return;
+        if (isStandalone() || installDismissed()) return;
         if (installCard) installCard.classList.add("show");
         if (btnInstallNative) btnInstallNative.classList.remove("hidden");
         if (btnInstallTop) btnInstallTop.classList.remove("hidden");
@@ -1061,7 +1130,7 @@
 
       function triggerAndroidInstall() {
         if (!deferredPrompt) return;
-        deferredPrompt.prompt();
+        try { deferredPrompt.prompt(); } catch (e) { return; }
         deferredPrompt.userChoice.then(function (choice) {
           if (choice && choice.outcome === "accepted") {
             showToast("Instalando Mi VGA...");
@@ -1069,28 +1138,29 @@
             if (btnInstallTop) btnInstallTop.classList.add("hidden");
           }
           deferredPrompt = null;
-        });
+        }).catch(function () { deferredPrompt = null; });
       }
+      on(btnInstallNative, "click", triggerAndroidInstall);
+      on(btnInstallTop, "click", triggerAndroidInstall);
 
-      if (btnInstallNative) btnInstallNative.addEventListener("click", triggerAndroidInstall);
-      if (btnInstallTop) btnInstallTop.addEventListener("click", triggerAndroidInstall);
-      if (installDismiss) {
-        installDismiss.addEventListener("click", function () {
-          if (installCard) installCard.classList.remove("show");
-        });
-      }
+      on(installDismiss, "click", function () {
+        storageSet(STORAGE_INSTALL_DISMISS, String(Date.now() + 7 * 86400000));
+        if (installCard) installCard.classList.remove("show");
+        if (btnInstallTop) btnInstallTop.classList.add("hidden");
+      });
 
-      window.addEventListener("appinstalled", function () {
+      on(window, "appinstalled", function () {
+        storageRemove(STORAGE_INSTALL_DISMISS);
         if (installCard) installCard.classList.remove("show");
         if (btnInstallTop) btnInstallTop.classList.add("hidden");
         showToast("¡App Mi VGA instalada!");
       });
 
       /* -------------------- SEMÁFORO DE RED -------------------- */
-      var netBanner = document.getElementById("net-banner");
-      var netTitle = document.getElementById("net-title");
-      var netMsg = document.getElementById("net-msg");
-      var netTime = document.getElementById("net-time");
+      var netBanner = $("net-banner");
+      var netTitle = $("net-title");
+      var netMsg = $("net-msg");
+      var netTime = $("net-time");
 
       function renderNet(red) {
         if (!red || !netBanner) return;
@@ -1109,29 +1179,29 @@
         if (netTime) netTime.textContent = red.actualizado ? "Actualizado: " + red.actualizado : "";
       }
 
-      fetch(API_URL + "?action=status")
-        .then(function (r) { return r.json(); })
-        .then(function (d) { if (d && d.ok && d.red) renderNet(d.red); })
-        .catch(function () {});
+      function loadNetStatus() {
+        fetchJSON(API_URL + "?action=status")
+          .then(function (d) { if (d && d.ok && d.red) renderNet(d.red); })
+          .catch(function () {});
+      }
+      loadNetStatus();
 
-      /* -------------------- LOGIN Y PANEL DEL CLIENTE -------------------- */
-      var viewLogin = document.getElementById("view-login");
-      var viewApp = document.getElementById("view-app");
-      var bottomNav = document.getElementById("bottom-nav");
-      var btnRefreshTop = document.getElementById("btn-refresh-top");
-      var btnRefreshCard = document.getElementById("btn-refresh-card");
-      var btnLogoutTop = document.getElementById("btn-logout-top");
-      var btnWebTop = document.getElementById("btn-web-top");
+      /* -------------------- LOGIN / PANEL -------------------- */
+      var viewLogin = $("view-login");
+      var viewApp = $("view-app");
+      var bottomNav = $("bottom-nav");
+      var btnRefreshTop = $("btn-refresh-top");
+      var btnRefreshCard = $("btn-refresh-card");
+      var btnLogoutTop = $("btn-logout-top");
+      var btnWebTop = $("btn-web-top");
 
-      var loginForm = document.getElementById("login-form");
-      var inpId = document.getElementById("inp-id");
-      var inpPin = document.getElementById("inp-pin");
-      var togglePin = document.getElementById("toggle-pin");
-      var inpRemember = document.getElementById("inp-remember");
-      var loginErr = document.getElementById("login-error");
-      var btnSubmit = document.getElementById("btn-submit");
-
-      var currentAuth = null;
+      var loginForm = $("login-form");
+      var inpId = $("inp-id");
+      var inpPin = $("inp-pin");
+      var togglePin = $("toggle-pin");
+      var inpRemember = $("inp-remember");
+      var loginErr = $("login-error");
+      var btnSubmit = $("btn-submit");
 
       function setError(msg) {
         if (!loginErr) return;
@@ -1139,15 +1209,36 @@
         loginErr.classList.toggle("show", Boolean(msg));
       }
 
-      function renderClient(res) {
+      function setAlert(tone, parts) {
+        var box = $("c-alert");
+        if (!box) return;
+        box.className = "alert-box";
+        box.textContent = "";
+        if (!tone) return;
+        box.classList.add("show", tone);
+        parts.forEach(function (part) {
+          if (part.bold) {
+            var b = document.createElement("b");
+            b.textContent = part.text;
+            box.appendChild(b);
+          } else if (part.text) {
+            box.appendChild(document.createTextNode(part.text));
+          }
+          if (part.br) box.appendChild(document.createElement("br"));
+        });
+      }
+
+      function renderClient(res, opts) {
+        opts = opts || {};
+        if (!res || !res.cliente) return;
         var c = res.cliente;
         if (res.red) renderNet(res.red);
 
-        document.getElementById("c-greeting").textContent = "Red " + c.id;
-        document.getElementById("pay-net-code").textContent = c.id;
+        $("c-greeting").textContent = c.id ? "Red " + c.id : "Mi red";
+        $("pay-net-code").textContent = c.id || "—";
 
         var st = String(c.estado_servicio || "activo").toLowerCase();
-        var pill = document.getElementById("c-service-pill");
+        var pill = $("c-service-pill");
         pill.className = "status-pill";
         if (st === "suspendido") {
           pill.classList.add("danger");
@@ -1160,42 +1251,57 @@
           pill.textContent = "● Servicio activo";
         }
 
-        var alertBox = document.getElementById("c-alert");
-        alertBox.className = "alert-box";
-        var alertHtml = "";
         if (st === "suspendido") {
-          alertBox.classList.add("show", "danger");
-          alertHtml = "<b>Tu servicio está suspendido:</b> Paga tu mensualidad más <b>$50 de reconexión</b> y envía tu comprobante por WhatsApp (reactivación en hasta 8 horas).";
+          var sParts = [
+            { bold: true, text: "Tu servicio está suspendido:" },
+            { text: " Paga tu mensualidad más " },
+            { bold: true, text: "$50 de reconexión" },
+            { text: " y envía tu comprobante por WhatsApp (reactivación en hasta 8 horas)." }
+          ];
+          if (c.nota) {
+            sParts.push({ br: true }, { br: true });
+            sParts.push({ bold: true, text: "Nota: " });
+            sParts.push({ text: String(c.nota) });
+          }
+          setAlert("danger", sParts);
         } else if (st === "reducido") {
-          alertBox.classList.add("show", "warn");
-          alertHtml = "<b>Velocidad reducida (1 Mbps):</b> No tenemos registrado tu pago del mes. Paga hoy y manda tu comprobante para evitar la suspensión el día 1.";
+          var rParts = [
+            { bold: true, text: "Velocidad reducida (1 Mbps):" },
+            { text: " No tenemos registrado tu pago del mes. Paga hoy y manda tu comprobante para evitar la suspensión el día 1." }
+          ];
+          if (c.nota) {
+            rParts.push({ br: true }, { br: true });
+            rParts.push({ bold: true, text: "Nota: " });
+            rParts.push({ text: String(c.nota) });
+          }
+          setAlert("warn", rParts);
         } else if (c.nota) {
-          alertBox.classList.add("show", "info");
-          alertHtml = "<b>Aviso para tu red:</b> " + c.nota;
+          setAlert("info", [
+            { bold: true, text: "Aviso para tu red: " },
+            { text: String(c.nota) }
+          ]);
+        } else {
+          setAlert(null, []);
         }
-        if (c.nota && (st === "suspendido" || st === "reducido")) {
-          alertHtml += "<br><br><b>Nota:</b> " + c.nota;
-        }
-        alertBox.innerHTML = alertHtml;
 
         var online = Boolean(c.en_linea);
-        document.getElementById("c-live-dot").classList.toggle("off", !online);
-        document.getElementById("c-live-label").textContent = online ? "Módem en línea" : "Sin conexión PPPoE";
-        document.getElementById("c-uptime").textContent = (online && c.uptime) ? c.uptime : "Desconectado";
-        document.getElementById("c-sync").textContent = c.ultima_sync || "Pendiente";
+        $("c-live-dot").classList.toggle("off", !online);
+        $("c-live-label").textContent = online ? "Módem en línea" : "Sin conexión PPPoE";
+        $("c-uptime").textContent = (online && c.uptime) ? c.uptime : "Desconectado";
+        $("c-sync").textContent = c.ultima_sync || "Pendiente";
 
-        document.getElementById("c-plan").textContent = c.plan_nombre || "Fibra óptica VGA";
-        document.getElementById("c-price").textContent = c.mensualidad ? ("$" + c.mensualidad + " / mes") : "Consultar por WhatsApp";
+        $("c-plan").textContent = c.plan_nombre || "Fibra óptica VGA";
+        $("c-price").textContent = c.mensualidad ? ("$" + c.mensualidad + " / mes") : "Consultar por WhatsApp";
 
-        var periodWrap = document.getElementById("c-period-wrap");
+        var periodWrap = $("c-period-wrap");
         if (c.periodo_pagado) {
           periodWrap.style.display = "";
-          document.getElementById("c-period").textContent = c.periodo_pagado;
+          $("c-period").textContent = c.periodo_pagado;
         } else {
           periodWrap.style.display = "none";
         }
 
-        var payBadge = document.getElementById("c-pay-badge");
+        var payBadge = $("c-pay-badge");
         var ep = String(c.estatus_pago || "Al corriente");
         var epLow = ep.toLowerCase();
         payBadge.className = "pay-badge";
@@ -1205,10 +1311,10 @@
         payBadge.textContent = ep;
 
         var waBase = "https://wa.me/527218891530?text=";
-        var receiptUrl = waBase + encodeURIComponent("Hola VGA Fibra, te envío mi comprobante de pago para la red " + c.id + ".");
-        document.getElementById("qa-receipt").href = receiptUrl;
-        document.getElementById("pay-receipt-btn").href = receiptUrl;
-        document.getElementById("btn-change-plan").href = waBase + encodeURIComponent("Hola VGA Fibra, soy de la red " + c.id + " y quiero solicitar un cambio de plan.");
+        var receiptUrl = waBase + encodeURIComponent("Hola VGA Fibra, te envío mi comprobante de pago para la red " + (c.id || "") + ".");
+        $("qa-receipt").href = receiptUrl;
+        $("pay-receipt-btn").href = receiptUrl;
+        $("btn-change-plan").href = waBase + encodeURIComponent("Hola VGA Fibra, soy de la red " + (c.id || "") + " y quiero solicitar un cambio de plan.");
 
         document.body.classList.remove("is-login-only");
         viewLogin.classList.add("hidden");
@@ -1217,200 +1323,277 @@
         btnRefreshTop.classList.remove("hidden");
         btnLogoutTop.classList.remove("hidden");
         if (btnWebTop) btnWebTop.classList.add("hidden");
+
+        if (opts.resetTab) switchTab("red");
+        lastRefreshAt = Date.now();
       }
 
-      function fetchClient(id, pin, isRefresh) {
-        setError("");
-        if (isRefresh) {
-          if (btnRefreshTop) btnRefreshTop.classList.add("spinning");
-          if (btnRefreshCard) btnRefreshCard.classList.add("spinning");
-        } else if (btnSubmit) {
-          btnSubmit.disabled = true;
-          btnSubmit.textContent = "Verificando...";
+      function setRefreshing(state) {
+        refreshing = state;
+        if (btnRefreshTop) {
+          btnRefreshTop.classList.toggle("spinning", state);
+          btnRefreshTop.disabled = state;
+          btnRefreshTop.setAttribute("aria-busy", state ? "true" : "false");
         }
+        if (btnRefreshCard) {
+          btnRefreshCard.classList.toggle("spinning", state);
+          btnRefreshCard.disabled = state;
+          btnRefreshCard.setAttribute("aria-busy", state ? "true" : "false");
+        }
+      }
 
-        function done() {
-          if (btnRefreshTop) btnRefreshTop.classList.remove("spinning");
-          if (btnRefreshCard) btnRefreshCard.classList.remove("spinning");
-          if (btnSubmit) {
-            btnSubmit.disabled = false;
-            btnSubmit.textContent = "Entrar a Mi VGA";
-          }
+      function setSubmitting(state) {
+        if (!btnSubmit) return;
+        btnSubmit.disabled = state;
+        btnSubmit.textContent = state ? "Verificando..." : "Entrar a Mi VGA";
+      }
+
+      /**
+       * @param {string} id
+       * @param {string} pin
+       * @param {"login"|"refresh"|"auto"} mode
+       */
+      function fetchClient(id, pin, mode) {
+        mode = mode || "login";
+        if (mode === "refresh" || mode === "auto") {
+          if (refreshing) return;
+          if (mode === "refresh" && Date.now() - lastRefreshAt < REFRESH_COOLDOWN_MS) return;
+          if (mode === "refresh") setRefreshing(true);
+          else refreshing = true;
+        }
+        if (mode === "login") {
+          setError("");
+          setSubmitting(true);
         }
 
         var url = API_URL + "?action=consulta&id=" + encodeURIComponent(id) + "&pin=" + encodeURIComponent(pin);
-        fetch(url)
-          .then(function (r) { return r.json(); })
+
+        fetchJSON(url)
           .then(function (res) {
-            done();
             if (!res || !res.ok) {
-              setError((res && res.error) ? res.error : "Número de red o últimos 4 dígitos incorrectos.");
-              if (isRefresh) showToast("No se pudo validar tu sesión");
+              var msg = (res && res.error) ? String(res.error) : "Número de red o últimos 4 dígitos incorrectos.";
+              if (mode === "login") {
+                setError(msg);
+              } else if (mode === "refresh") {
+                if (isAuthError(msg)) forceLogout("Tu sesión expiró. Inicia de nuevo.");
+                else showToast("No se pudo actualizar", "err");
+              } else if (mode === "auto" && isAuthError(msg)) {
+                forceLogout("Tu clave cambió. Vuelve a iniciar sesión.");
+              }
               return;
             }
             currentAuth = { id: id, pin: pin };
-            if (inpRemember && inpRemember.checked) {
-              try {
-                localStorage.setItem(STORAGE_AUTH, JSON.stringify(currentAuth));
-                localStorage.setItem(STORAGE_CACHE, JSON.stringify(res));
-              } catch (e) {}
+            var remember = inpRemember ? inpRemember.checked : true;
+            if (remember) {
+              storageSet(STORAGE_AUTH, JSON.stringify(currentAuth));
+              storageSet(STORAGE_CACHE, JSON.stringify(res));
+            } else {
+              storageRemove(STORAGE_AUTH);
+              storageRemove(STORAGE_CACHE);
             }
-            renderClient(res);
-            if (isRefresh) showToast("Estado actualizado");
+            renderClient(res, { resetTab: mode === "login" });
+            if (mode === "refresh") showToast("Estado actualizado");
           })
-          .catch(function () {
-            done();
-            // Si está sin internet pero tenemos datos guardados de esta red, los mostramos
-            try {
-              var cached = JSON.parse(localStorage.getItem(STORAGE_CACHE) || "null");
+          .catch(function (err) {
+            if (mode === "login" || mode === "auto") {
+              var cached = safeParse(storageGet(STORAGE_CACHE));
               if (cached && cached.ok && cached.cliente && cached.cliente.id === id) {
                 currentAuth = { id: id, pin: pin };
-                renderClient(cached);
-                showToast("Sin red: mostrando último estado guardado");
+                renderClient(cached, { resetTab: mode === "login" });
+                if (mode === "login") showToast("Sin red: mostrando último estado guardado", "info");
                 return;
               }
-            } catch (e) {}
-            setError("Sin conexión al servidor. Verifica tu internet e intenta de nuevo.");
+              if (mode === "login") setError(classifyFetchError(err));
+            } else if (mode === "refresh") {
+              showToast(classifyFetchError(err), "err");
+            }
+          })
+          .finally(function () {
+            if (mode === "refresh") setRefreshing(false);
+            else if (mode === "auto") refreshing = false;
+            if (mode === "login") setSubmitting(false);
           });
       }
 
-      if (inpId) {
-        inpId.addEventListener("input", function () {
-          inpId.value = inpId.value.toUpperCase().replace(/[^A-Z0-9_-]/g, "");
-        });
-      }
-      if (inpPin) {
-        inpPin.addEventListener("input", function () {
-          inpPin.value = inpPin.value.replace(/[^0-9]/g, "").slice(0, 4);
-        });
-      }
-      if (togglePin && inpPin) {
-        togglePin.addEventListener("click", function () {
-          inpPin.type = inpPin.type === "password" ? "text" : "password";
-        });
+      function forceLogout(reason, opts) {
+        opts = opts || {};
+        currentAuth = null;
+        storageRemove(STORAGE_AUTH);
+        storageRemove(STORAGE_CACHE);
+        document.body.classList.add("is-login-only");
+        viewApp.classList.add("hidden");
+        bottomNav.classList.add("hidden");
+        btnRefreshTop.classList.add("hidden");
+        btnLogoutTop.classList.add("hidden");
+        if (btnWebTop) btnWebTop.classList.remove("hidden");
+        viewLogin.classList.remove("hidden");
+        if (inpPin) inpPin.value = "";
+        if (togglePin) { togglePin.setAttribute("aria-pressed", "false"); if (inpPin) inpPin.type = "password"; }
+        switchTab("red");
+        setError(reason || "");
+        showToast(reason || "Sesión cerrada", opts.tone || "err");
       }
 
-      if (loginForm) {
-        loginForm.addEventListener("submit", function (e) {
-          e.preventDefault();
-          var id = inpId.value.trim().toUpperCase();
-          var pin = inpPin.value.trim();
-          if (id.length < 3) { setError("Escribe tu número de red (ej. VGA01)."); inpId.focus(); return; }
-          if (!/^[0-9]{4}$/.test(pin)) { setError("Escribe los últimos 4 dígitos de tu WhatsApp."); inpPin.focus(); return; }
-          fetchClient(id, pin, false);
-        });
+      /* -------------------- INPUTS -------------------- */
+      function cleanId(v) {
+        return String(v || "").toUpperCase().replace(/[^A-Z0-9_-]/g, "");
       }
+      function cleanPin(v) {
+        return String(v || "").replace(/[^0-9]/g, "").slice(0, 4);
+      }
+
+      on(inpId, "input", function () {
+        var start = inpId.selectionStart;
+        inpId.value = cleanId(inpId.value);
+        try { inpId.setSelectionRange(start, start); } catch (e) {}
+      });
+      on(inpId, "paste", function (e) {
+        var data = (e.clipboardData || window.clipboardData);
+        if (!data) return;
+        e.preventDefault();
+        inpId.value = cleanId(data.getData("text"));
+      });
+
+      on(inpPin, "input", function () {
+        inpPin.value = cleanPin(inpPin.value);
+      });
+      on(inpPin, "paste", function (e) {
+        var data = (e.clipboardData || window.clipboardData);
+        if (!data) return;
+        e.preventDefault();
+        inpPin.value = cleanPin(data.getData("text"));
+      });
+
+      on(togglePin, "click", function () {
+        if (!inpPin) return;
+        var show = inpPin.type === "password";
+        inpPin.type = show ? "text" : "password";
+        togglePin.setAttribute("aria-pressed", show ? "true" : "false");
+      });
+
+      on(loginForm, "submit", function (e) {
+        e.preventDefault();
+        if (btnSubmit && btnSubmit.disabled) return;
+        var id = cleanId(inpId.value.trim());
+        var pin = cleanPin(inpPin.value.trim());
+        if (id.length < 3) { setError("Escribe tu número de red (ej. VGA01)."); inpId.focus(); return; }
+        if (!/^[0-9]{4}$/.test(pin)) { setError("Escribe los últimos 4 dígitos de tu WhatsApp."); inpPin.focus(); return; }
+        fetchClient(id, pin, "login");
+      });
 
       function doRefresh() {
-        if (currentAuth) fetchClient(currentAuth.id, currentAuth.pin, true);
+        if (!currentAuth) return;
+        fetchClient(currentAuth.id, currentAuth.pin, "refresh");
       }
-      if (btnRefreshTop) btnRefreshTop.addEventListener("click", doRefresh);
-      if (btnRefreshCard) btnRefreshCard.addEventListener("click", doRefresh);
-
-      if (btnLogoutTop) {
-        btnLogoutTop.addEventListener("click", function () {
-          currentAuth = null;
-          try {
-            localStorage.removeItem(STORAGE_AUTH);
-            localStorage.removeItem(STORAGE_CACHE);
-          } catch (e) {}
-          document.body.classList.add("is-login-only");
-          viewApp.classList.add("hidden");
-          bottomNav.classList.add("hidden");
-          btnRefreshTop.classList.add("hidden");
-          btnLogoutTop.classList.add("hidden");
-          if (btnWebTop) btnWebTop.classList.remove("hidden");
-          viewLogin.classList.remove("hidden");
-          inpPin.value = "";
-          setError("");
-          showToast("Sesión cerrada");
-        });
+      function doSilentRefresh() {
+        if (!currentAuth) return;
+        fetchClient(currentAuth.id, currentAuth.pin, "auto");
       }
+      on(btnRefreshTop, "click", doRefresh);
+      on(btnRefreshCard, "click", doRefresh);
 
-      // Auto-login si ya había sesión guardada (compartida también con el modal de index.html)
-      try {
-        var saved = JSON.parse(localStorage.getItem(STORAGE_AUTH) || "null");
-        if (saved && saved.id && saved.pin) {
-          inpId.value = saved.id;
-          inpPin.value = saved.pin;
-          var cached = JSON.parse(localStorage.getItem(STORAGE_CACHE) || "null");
-          if (cached && cached.ok && cached.cliente && cached.cliente.id === saved.id) {
-            currentAuth = saved;
-            renderClient(cached);
-          }
-          fetchClient(saved.id, saved.pin, Boolean(cached));
-        }
-      } catch (e) {}
+      on(btnLogoutTop, "click", function () {
+        forceLogout("", { tone: "info" });
+      });
 
-      /* -------------------- NAVEGACIÓN INFERIOR (TABS) -------------------- */
-      var tabBtns = document.querySelectorAll(".tab-btn");
+      /* -------------------- NAVEGACIÓN INFERIOR -------------------- */
+      var tabBtns = Array.prototype.slice.call(document.querySelectorAll(".tab-btn"));
       var tabPanels = {
-        red: document.getElementById("tab-red"),
-        pagar: document.getElementById("tab-pagar"),
-        beneficios: document.getElementById("tab-beneficios"),
-        soporte: document.getElementById("tab-soporte")
+        red: $("tab-red"),
+        pagar: $("tab-pagar"),
+        beneficios: $("tab-beneficios"),
+        soporte: $("tab-soporte")
       };
 
       function switchTab(name) {
+        if (!tabPanels[name]) return;
         Object.keys(tabPanels).forEach(function (k) {
           if (tabPanels[k]) tabPanels[k].classList.toggle("hidden", k !== name);
         });
         tabBtns.forEach(function (b) {
-          b.classList.toggle("active", b.getAttribute("data-tab") === name);
+          var isActive = b.getAttribute("data-tab") === name;
+          b.classList.toggle("active", isActive);
+          b.setAttribute("aria-selected", isActive ? "true" : "false");
+          b.setAttribute("tabindex", isActive ? "0" : "-1");
         });
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        try { window.scrollTo({ top: 0, behavior: "smooth" }); }
+        catch (e) { window.scrollTo(0, 0); }
       }
 
       tabBtns.forEach(function (btn) {
-        btn.addEventListener("click", function () { switchTab(btn.getAttribute("data-tab")); });
+        on(btn, "click", function () { switchTab(btn.getAttribute("data-tab")); });
+        on(btn, "keydown", function (e) {
+          if (e.key !== "ArrowRight" && e.key !== "ArrowLeft" && e.key !== "Home" && e.key !== "End") return;
+          e.preventDefault();
+          var idx = tabBtns.indexOf(btn);
+          var next;
+          if (e.key === "Home") next = 0;
+          else if (e.key === "End") next = tabBtns.length - 1;
+          else next = (idx + (e.key === "ArrowRight" ? 1 : -1) + tabBtns.length) % tabBtns.length;
+          tabBtns[next].focus();
+          tabBtns[next].click();
+        });
       });
+
       document.querySelectorAll("[data-go-tab]").forEach(function (btn) {
-        btn.addEventListener("click", function () { switchTab(btn.getAttribute("data-go-tab")); });
+        on(btn, "click", function () { switchTab(btn.getAttribute("data-go-tab")); });
       });
 
       /* -------------------- COPIAR CLABES -------------------- */
       function copyText(text) {
         if (navigator.clipboard && window.isSecureContext) {
-          return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return false; });
+          return navigator.clipboard.writeText(text).then(function () { return true; })
+            .catch(function () { return fallbackCopy(text); });
         }
+        return Promise.resolve(fallbackCopy(text));
+      }
+      function fallbackCopy(text) {
         var a = document.createElement("textarea");
-        a.value = text; a.setAttribute("readonly", "");
-        a.style.position = "fixed"; a.style.left = "-9999px";
-        document.body.appendChild(a); a.select();
+        a.value = text;
+        a.setAttribute("readonly", "");
+        a.style.position = "fixed";
+        a.style.left = "-9999px";
+        a.style.top = "0";
+        document.body.appendChild(a);
+        a.select();
         var ok = false;
         try { ok = document.execCommand("copy"); } catch (e) {}
         document.body.removeChild(a);
-        return Promise.resolve(ok);
+        return ok;
       }
 
       document.querySelectorAll(".js-copy").forEach(function (btn) {
         var orig = btn.textContent;
-        btn.addEventListener("click", function () {
+        var timer = null;
+        on(btn, "click", function () {
           copyText(btn.getAttribute("data-copy") || "").then(function (ok) {
             if (ok) {
               btn.classList.add("copied");
               btn.textContent = "¡Copiado!";
               showToast(btn.getAttribute("data-msg") || "Copiado");
-              setTimeout(function () { btn.classList.remove("copied"); btn.textContent = orig; }, 2200);
+              clearTimeout(timer);
+              timer = setTimeout(function () {
+                btn.classList.remove("copied");
+                btn.textContent = orig;
+              }, 2200);
             } else {
-              showToast("Mantén presionada la CLABE para copiarla");
+              showToast("Mantén presionada la CLABE para copiarla", "err");
             }
           });
         });
       });
 
-      /* -------------------- SIMULADOR LED + REPORTE WHATSAPP -------------------- */
+      /* -------------------- SIMULADOR LED -------------------- */
       var ledNodes = {
-        l1000: document.getElementById("led-1000"),
-        l100: document.getElementById("led-100"),
-        fx: document.getElementById("led-fx"),
-        tx: document.getElementById("led-tx"),
-        fdx: document.getElementById("led-fdx"),
-        pwr: document.getElementById("led-pwr")
+        l1000: $("led-1000"),
+        l100: $("led-100"),
+        fx: $("led-fx"),
+        tx: $("led-tx"),
+        fdx: $("led-fdx"),
+        pwr: $("led-pwr")
       };
-      var ledDiagEl = document.getElementById("led-diag");
-      var diagBtns = document.querySelectorAll(".diag-btn");
-      var selectedMode = "normal";
+      var ledDiagEl = $("led-diag");
+      var diagBtns = Array.prototype.slice.call(document.querySelectorAll(".diag-btn"));
 
       var ledConfigs = {
         normal: {
@@ -1435,66 +1618,91 @@
         }
       };
 
-      diagBtns.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          selectedMode = btn.getAttribute("data-mode") || "normal";
-          diagBtns.forEach(function (b) { b.classList.toggle("active", b === btn); });
-          var cfg = ledConfigs[selectedMode];
-          Object.keys(ledNodes).forEach(function (k) {
-            var el = ledNodes[k];
-            if (!el) return;
-            el.classList.toggle("off", cfg.on.indexOf(k) === -1);
-            el.classList.toggle("blink", cfg.blink.indexOf(k) !== -1);
-            el.classList.toggle("alert-ring", cfg.ring.indexOf(k) !== -1);
-          });
+      function applyLedMode(mode) {
+        var cfg = ledConfigs[mode];
+        if (!cfg) return;
+        Object.keys(ledNodes).forEach(function (k) {
+          var el = ledNodes[k];
+          if (!el) return;
+          el.classList.toggle("off", cfg.on.indexOf(k) === -1);
+          el.classList.toggle("blink", cfg.blink.indexOf(k) !== -1);
+          el.classList.toggle("alert-ring", cfg.ring.indexOf(k) !== -1);
+        });
+        if (ledDiagEl) {
           ledDiagEl.className = "led-diag" + (cfg.tone ? " " + cfg.tone : "");
           ledDiagEl.innerHTML = cfg.html;
+        }
+      }
+
+      diagBtns.forEach(function (btn) {
+        on(btn, "click", function () {
+          selectedMode = btn.getAttribute("data-mode") || "normal";
+          diagBtns.forEach(function (b) { b.classList.toggle("active", b === btn); });
+          applyLedMode(selectedMode);
         });
       });
 
-      document.getElementById("btn-send-fault").addEventListener("click", function () {
-        var cid = currentAuth ? currentAuth.id : "";
-        var diagText = (ledConfigs[selectedMode] && ledConfigs[selectedMode].wa) || "";
-        var msg = "Hola VGA Fibra, reporto una falla desde la app Mi VGA para la red " + cid + ". Luces del convertidor: " + diagText + ".";
-        window.open("https://wa.me/527218891530?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer");
+      on($("btn-send-fault"), "click", function () {
+        if (!currentAuth) { showToast("Inicia sesión para reportar", "err"); return; }
+        var cfg = ledConfigs[selectedMode];
+        var diagText = (cfg && cfg.wa) || "";
+        var msg = "Hola VGA Fibra, reporto una falla desde la app Mi VGA para la red " +
+                  currentAuth.id + ". Luces del convertidor: " + diagText + ".";
+        var url = "https://wa.me/527218891530?text=" + encodeURIComponent(msg);
+        try { window.open(url, "_blank", "noopener,noreferrer"); }
+        catch (e) { window.location.href = url; }
       });
 
       /* -------------------- HORARIO EN VIVO -------------------- */
-      function updateHours() {
-        var badge = document.getElementById("hours-badge");
-        var txt = document.getElementById("hours-text");
-        if (!badge || !txt) return;
-        var day = 1, hour = 12;
+      function initHoursFormatter() {
         try {
-          var fmt = new Intl.DateTimeFormat("en-US", { timeZone: "America/Mexico_City", weekday: "short", hour: "numeric", hour12: false });
-          var wd = "";
-          fmt.formatToParts(new Date()).forEach(function (p) {
-            if (p.type === "weekday") wd = p.value;
-            if (p.type === "hour") hour = parseInt(p.value, 10);
+          todayFmt = new Intl.DateTimeFormat("en-US", {
+            timeZone: "America/Mexico_City",
+            weekday: "short",
+            hour: "numeric",
+            hour12: false
           });
-          if (hour === 24) hour = 0;
-          var m = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-          day = typeof m[wd] === "number" ? m[wd] : new Date().getDay();
         } catch (e) {
-          var d = new Date(); day = d.getDay(); hour = d.getHours();
+          todayFmt = null;
         }
+      }
+      function updateHours() {
+        var badge = $("hours-badge");
+        var txt = $("hours-text");
+        if (!badge || !txt) return;
+        var day = new Date().getDay();
+        var hour = new Date().getHours();
+        try {
+          if (todayFmt) {
+            var wd = "";
+            var parts = todayFmt.formatToParts(new Date());
+            for (var i = 0; i < parts.length; i++) {
+              if (parts[i].type === "weekday") wd = parts[i].value;
+              if (parts[i].type === "hour") hour = parseInt(parts[i].value, 10);
+            }
+            if (hour === 24) hour = 0;
+            var m = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+            if (typeof m[wd] === "number") day = m[wd];
+          }
+        } catch (e) {}
         var weekend = day === 0 || day === 6;
         var open = weekend ? (hour >= 10 && hour < 20) : (hour >= 8 && hour < 21);
         badge.classList.toggle("is-open", open);
         txt.textContent = open ? "En horario de atención" : "Fuera de horario · Te respondemos al abrir";
       }
+      initHoursFormatter();
       updateHours();
       setInterval(updateHours, 60000);
 
       /* -------------------- CANVAS PARTÍCULAS DE FIBRA (v2.0) -------------------- */
       (function initBgCanvas() {
-        var canvas = document.getElementById("bg-canvas");
+        var canvas = $("bg-canvas");
         if (!canvas) return;
         if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
         var ctx = canvas.getContext("2d");
         if (!ctx) return;
 
-        var w = 0, h = 0, dpr = 1, particles = [], rafId = null, isVisible = true;
+        var w = 0, h = 0, dpr = 1, particles = [], rafId = null, isVisible = !document.hidden;
 
         function spawn() {
           var count = Math.min(30, Math.max(14, Math.floor((w * h) / 26000)));
@@ -1564,20 +1772,46 @@
         function stop() { if (rafId !== null) { window.cancelAnimationFrame(rafId); rafId = null; } }
 
         resize();
-        start();
+        if (isVisible) start();
 
         var rTimer = null;
-        window.addEventListener("resize", function () {
+        on(window, "resize", function () {
           clearTimeout(rTimer);
           rTimer = setTimeout(resize, 220);
         }, { passive: true });
 
-        document.addEventListener("visibilitychange", function () {
+        on(document, "visibilitychange", function () {
           isVisible = !document.hidden;
           if (isVisible) start(); else stop();
         });
       })();
 
+      /* -------------------- AUTO-LOGIN -------------------- */
+      (function autoLogin() {
+        var saved = safeParse(storageGet(STORAGE_AUTH));
+        if (!saved || !saved.id || !saved.pin) return;
+        inpId.value = saved.id;
+        inpPin.value = saved.pin;
+        currentAuth = saved;
+        var cached = safeParse(storageGet(STORAGE_CACHE));
+        if (cached && cached.ok && cached.cliente && cached.cliente.id === saved.id) {
+          renderClient(cached, { resetTab: true });
+        }
+        fetchClient(saved.id, saved.pin, "auto");
+      })();
+
+      /* -------------------- REFRESH SILENCIOSO AL VOLVER / PERIÓDICO -------------------- */
+      on(document, "visibilitychange", function () {
+        if (document.visibilityState !== "visible") return;
+        if (!currentAuth) return;
+        if (Date.now() - lastRefreshAt > STALE_REFRESH_MS) doSilentRefresh();
+      });
+
+      setInterval(function () {
+        if (!currentAuth) return;
+        if (document.visibilityState !== "visible") return;
+        if (Date.now() - lastRefreshAt > STALE_REFRESH_MS) doSilentRefresh();
+      }, 90000);
     })();
   </script>
 </body>

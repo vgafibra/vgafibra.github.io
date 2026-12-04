@@ -1,5 +1,5 @@
 /* VGA Fibra — Service Worker PWA (Android + iPhone) */
-const CACHE_NAME = "mi-vga-pwa-v5";
+const CACHE_NAME = "mi-vga-pwa-v6";
 const APP_SHELL = [
   "./app.html",
   "./manifest.json",
