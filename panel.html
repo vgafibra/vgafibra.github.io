@@ -151,6 +151,23 @@ select{
 .nota{font-size:12.5px;color:var(--muted);text-align:center;padding:6px 0}
 .hidden{display:none!important}
 
+/* ---------- ficha del cliente ---------- */
+.ficha{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f-cel{background:var(--well);border:1px solid var(--line);border-radius:11px;padding:8px 11px;min-width:0}
+.f-cel span{display:block;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.f-cel b{font-size:15.5px;font-weight:800}
+.f-cel.debe{border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.08)}.f-cel.debe b{color:#fca5a5}
+.f-cel.ok b{color:#6ee7b7}
+.f-cel.pend{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.08)}.f-cel.pend b{color:#fde68a}
+.f-nota{grid-column:1/-1;font-size:12.5px;color:var(--text2)}
+.f-ult{grid-column:1/-1;font-size:12px;color:var(--muted);font-family:var(--mono)}
+/* ---------- aviso de red ---------- */
+.av-actual{font-size:13px;padding:9px 11px;border-radius:10px;margin-bottom:10px;border:1px solid var(--line);background:var(--well);color:var(--text2)}
+.av-actual.on{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.1);color:#fde68a}
+textarea.inp{height:auto;min-height:74px;padding:10px 14px;font-family:inherit;font-size:15px;font-weight:600;resize:vertical;line-height:1.4}
+.cnt{font-size:11.5px;color:var(--muted);text-align:right;margin:4px 0 10px}
+.m-inp{margin:-6px 0 16px}
+
 /* ---------- toasts ---------- */
 .toasts{
   position:fixed;left:50%;transform:translateX(-50%);
@@ -229,6 +246,7 @@ select{
     <section class="card">
       <label for="red">Red del cliente</label>
       <select id="red"></select>
+      <div class="ficha" id="ficha"></div>
 
       <div class="acts">
         <button class="btn b-pago" data-acc="pago" type="button">✅ Registrar pago / reactivar</button>
@@ -236,6 +254,24 @@ select{
           <button class="btn b-red" data-acc="reducir" type="button" title="Reducir a 1 Mbps">🐢 Reducir</button>
           <button class="btn b-sus" data-acc="suspender" type="button" title="Suspender y mostrar portal de pago">⛔ Suspender</button>
         </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">Aviso de red</h2>
+      <div class="av-actual" id="avActual">Cargando…</div>
+      <div class="acts-row" style="margin-bottom:10px">
+        <div><label for="avEstado">Tipo</label>
+          <select id="avEstado" style="font-family:inherit;font-size:15px"><option>Incidencia</option><option>Mantenimiento</option></select></div>
+        <div><label for="avZona">Zona</label>
+          <input class="inp" id="avZona" maxlength="60" placeholder="El Zapote" style="font-family:inherit;font-size:15px"></div>
+      </div>
+      <label for="avTexto">Mensaje (lo ven en tu app y en Mi VGA)</label>
+      <textarea class="inp" id="avTexto" maxlength="120" placeholder="Ej. Corte de luz en El Zapote, trabajando para restablecer"></textarea>
+      <div class="cnt" id="avCnt">0 / 120</div>
+      <div class="acts-row">
+        <button class="btn ghost" id="avQuitar" type="button">Quitar aviso</button>
+        <button class="btn b-red" id="avPublicar" type="button">📢 Publicar</button>
       </div>
     </section>
 
@@ -265,6 +301,7 @@ select{
   <div class="modal-box">
     <h3 id="mTitulo">Confirmar</h3>
     <p id="mTexto"></p>
+    <input class="inp m-inp hidden" id="mInput" autocomplete="off" autocapitalize="characters" spellcheck="false">
     <div class="modal-acts">
       <button class="btn ghost" id="mNo" type="button">Cancelar</button>
       <button class="btn b-pago" id="mSi" type="button">Confirmar</button>
@@ -282,13 +319,13 @@ select{
   var REFRESCO  = 20000;          /* ms entre sondeos automáticos */
   var TIMEOUT   = 25000;          /* ms máx. por petición */
   var CLAVE_KEY = 'vgaPanelClave';
-  var NOMBRES   = { pago: 'Pago / reactivar', reducir: 'Reducir a 1 Mbps', suspender: 'Suspender' };
+  var NOMBRES   = { pago: 'Pago / reactivar', reducir: 'Reducir a 1 Mbps', suspender: 'Suspender', aviso: 'Aviso de red' };
   var EXCLUIR   = { VGA00: 1, VGA24: 1 };
 
   var $  = function (id) { return document.getElementById(id); };
   var $$ = function (sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); };
 
-  var state = { clave: '', ordenes: [], filtro: 'todas', ocupado: false, ultima: null, timer: null };
+  var state = { clave: '', ordenes: [], clientes: {}, aviso: null, filtro: 'todas', ocupado: false, ultima: null, timer: null };
 
   /* ================= utilidades ================= */
   function esc(s) {
@@ -330,15 +367,24 @@ select{
   /* ================= modal de confirmación ================= */
   var resolverConfirm = null;
 
-  function confirmar(titulo, texto, peligro, etiqueta) {
+  function confirmar(titulo, texto, peligro, etiqueta, exigir) {
     return new Promise(function (resolve) {
       resolverConfirm = resolve;
       $('mTitulo').textContent = titulo;
       $('mTexto').textContent  = texto;
       $('mSi').className       = 'btn ' + (peligro ? 'b-sus' : 'b-pago');
       $('mSi').textContent     = etiqueta || 'Confirmar';
+      var inp = $('mInput');
+      if (exigir) {
+        inp.value = ''; inp.placeholder = 'Escribe ' + exigir;
+        inp.classList.remove('hidden');
+        $('mSi').disabled = true;
+        inp.oninput = function () { $('mSi').disabled = inp.value.trim().toUpperCase() !== exigir; };
+      } else {
+        inp.classList.add('hidden'); inp.oninput = null; $('mSi').disabled = false;
+      }
       $('modal').classList.remove('hidden');
-      setTimeout(function () { try { $('mSi').focus(); } catch (e) {} }, 60);
+      setTimeout(function () { try { (exigir ? inp : $('mSi')).focus(); } catch (e) {} }, 60);
     });
   }
   function cerrarConfirm(v) {
@@ -347,7 +393,8 @@ select{
     resolverConfirm = null;
     if (r) r(v);
   }
-  $('mSi').onclick = function () { cerrarConfirm(true); };
+  $('mSi').onclick = function () { if (!$('mSi').disabled) cerrarConfirm(true); };
+  $('mInput').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !$('mSi').disabled) cerrarConfirm(true); });
   $('mNo').onclick = function () { cerrarConfirm(false); };
   $('modal').onclick = function (e) { if (e.target === $('modal')) cerrarConfirm(false); };
   document.addEventListener('keydown', function (e) {
@@ -419,6 +466,52 @@ select{
     $$('[data-acc]').forEach(function (b) { b.disabled = v; });
   }
 
+  /* ================= datos de la respuesta ================= */
+  function aplicar(res) {
+    state.ordenes  = res.ordenes || [];
+    state.clientes = res.clientes || {};
+    state.aviso    = res.aviso || null;
+    state.ultima   = new Date();
+    pintarFicha();
+    pintarAviso();
+  }
+
+  function dinero(n) { return '$' + Number(n || 0).toLocaleString('es-MX'); }
+
+  function claseEstatus(e) {
+    e = String(e || '').toLowerCase();
+    if (e.indexOf('vencido') === 0) return 'debe';
+    if (e.indexOf('pendiente') === 0) return 'pend';
+    return 'ok';
+  }
+
+  function pintarFicha() {
+    var red = $('red').value, c = state.clientes[red], el = $('ficha');
+    if (!c) { el.innerHTML = '<div class="f-nota">Sin datos de ' + esc(red) + ' en la pestaña “Clientes”.</div>'; return; }
+    var ult = null;
+    for (var i = 0; i < state.ordenes.length; i++) { if (state.ordenes[i].red === red) { ult = state.ordenes[i]; break; } }
+    var men = c.mensualidad !== '' && c.mensualidad != null ? (String(c.mensualidad).charAt(0) === '$' ? c.mensualidad : dinero(c.mensualidad)) : '—';
+    var con = c.en_linea === undefined ? '' :
+      '<div class="f-ult">' + (c.en_linea ? '🟢 En línea' : '🔴 Desconectado') + (c.uptime ? ' · ' + esc(c.uptime) : '') + (c.sync ? ' · sync ' + esc(c.sync) : '') + '</div>';
+    el.innerHTML =
+      '<div class="f-cel"><span>Plan</span><b>' + esc(c.plan) + '</b></div>' +
+      '<div class="f-cel"><span>Mensualidad</span><b>' + esc(men) + '</b></div>' +
+      '<div class="f-cel ' + claseEstatus(c.estatus) + '"><span>Estatus de pago</span><b>' + esc(c.estatus) + '</b></div>' +
+      '<div class="f-cel"><span>Periodo pagado</span><b>' + esc(c.periodo || '—') + '</b></div>' +
+      con +
+      (c.nota ? '<div class="f-nota">📝 ' + esc(c.nota) + '</div>' : '') +
+      (ult ? '<div class="f-ult">Última orden: ' + esc(NOMBRES[ult.accion] || ult.accion) + ' · ' + esc(ult.estado) + ' · ' + esc(ult.creada) + '</div>' : '');
+  }
+
+  function pintarAviso() {
+    var el = $('avActual'), a = state.aviso;
+    var activo = a && a.estado && a.estado !== 'Normal';
+    el.classList.toggle('on', !!activo);
+    if (!a) { el.textContent = '—'; return; }
+    el.textContent = (activo ? a.estado + (a.zona ? ' · ' + a.zona : '') + ': “' + a.mensaje + '”' : 'Normal: “' + a.mensaje + '”') +
+      (a.actualizado ? '  (' + a.actualizado + ')' : '');
+  }
+
   /* ================= lista de órdenes ================= */
   var FILTROS = {
     todas:     function () { return true; },
@@ -457,6 +550,7 @@ select{
         '</div>' +
         '<div class="ord-acc">' + esc(NOMBRES[o.accion] || o.accion) + '</div>' +
         (meta.length ? '<div class="ord-meta">' + meta.join('  ') + '</div>' : '') +
+        (o.accion === 'aviso' ? '<div class="ord-res">' + (o.texto ? '“' + esc(o.texto) + '”' : '(quitar aviso)') + '</div>' : '') +
         (o.resultado ? '<div class="ord-res">' + esc(o.resultado) + '</div>' : '') +
         (estado === 'pendiente'
           ? '<button class="cx" data-id="' + esc(o.id) + '" type="button">Cancelar orden</button>'
@@ -510,8 +604,7 @@ select{
         return false;
       }
 
-      state.ordenes = res.ordenes || [];
-      state.ultima  = new Date();
+      aplicar(res);
       pintar();
       setSub('Actualizado ' + hora(state.ultima));
       return true;
@@ -544,8 +637,7 @@ select{
         return false;
       }
 
-      state.ordenes = res.ordenes || [];
-      state.ultima  = new Date();
+      aplicar(res);
       pintar();
       setSub('Actualizado ' + hora(state.ultima));
       return true;
@@ -573,7 +665,11 @@ select{
       var c    = TEXTOS[tipo];
       if (!c || !red) return;
 
-      confirmar(c.t, c.txt.replace('{R}', red), c.peligro, c.btn).then(function (si) {
+      var cli = state.clientes[red];
+      var extra = cli ? ' ' + cli.plan + ' · ' + cli.estatus + '.' : '';
+      var exigir = tipo === 'suspender' ? red : null;
+      var txt = c.txt.replace('{R}', red) + extra + (exigir ? ' Para confirmar, escribe ' + red + '.' : '');
+      confirmar(c.t, txt, c.peligro, c.btn, exigir).then(function (si) {
         if (!si) return;
         enviar({ accion: 'crear', red: red, tipo: tipo }, btn, 'Enviando…')
           .then(function (ok) { if (ok) toast(c.ok.replace('{R}', red), 'ok'); });
@@ -615,8 +711,7 @@ select{
       if ($('recordar').checked) guardarClave(clave); else borrarClave();
 
       $('clave').value = '';
-      state.ordenes = res.ordenes || [];
-      state.ultima  = new Date();
+      aplicar(res);
       mostrarPanel(true);
       pintar();
       setSub('Actualizado ' + hora(state.ultima));
@@ -647,8 +742,7 @@ select{
         return;
       }
       $('msgLogin').textContent = '';
-      state.ordenes = res.ordenes || [];
-      state.ultima  = new Date();
+      aplicar(res);
       mostrarPanel(true);
       pintar();
       setSub('Actualizado ' + hora(state.ultima));
@@ -677,6 +771,26 @@ select{
   };
 
   $('ref').onclick = function () { listar(false); };
+  $('red').onchange = pintarFicha;
+
+  $('avTexto').oninput = function () { $('avCnt').textContent = $('avTexto').value.length + ' / 120'; };
+  $('avPublicar').onclick = function () {
+    var t = $('avTexto').value.trim();
+    if (!t) { toast('Escribe el aviso primero.', 'err'); $('avTexto').focus(); return; }
+    var z = $('avZona').value.trim();
+    confirmar('Publicar aviso', $('avEstado').value + (z ? ' en ' + z : '') + '. Tus clientes verán: “' + t + '”', false, 'Publicar').then(function (si) {
+      if (!si) return;
+      enviar({ accion: 'aviso', texto: t, estado: $('avEstado').value, zona: $('avZona').value.trim() }, $('avPublicar'), 'Publicando…').then(function (ok) {
+        if (ok) { $('avTexto').value = ''; $('avCnt').textContent = '0 / 120'; toast('Aviso publicado en la app.', 'ok'); }
+      });
+    });
+  };
+  $('avQuitar').onclick = function () {
+    confirmar('Quitar aviso', 'La app volverá a mostrar “La Vega, El Zapote y El Granero operando con normalidad.”', false, 'Quitar').then(function (si) {
+      if (!si) return;
+      enviar({ accion: 'aviso', texto: '' }, $('avQuitar'), 'Quitando…').then(function (ok) { if (ok) toast('Red en estado Normal.', 'ok'); });
+    });
+  };
 
   $$('#tabs .tab').forEach(function (t) {
     t.onclick = function () {
