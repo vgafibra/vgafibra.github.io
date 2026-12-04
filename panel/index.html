@@ -166,6 +166,22 @@ select{
 .f-cel.pend{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.08)}.f-cel.pend b{color:#fde68a}
 .f-nota{grid-column:1/-1;font-size:12.5px;color:var(--text2)}
 .f-ult{grid-column:1/-1;font-size:12px;color:var(--muted);font-family:var(--mono)}
+/* ---------- consumo en vivo ---------- */
+.b-vivo{grid-column:1/-1;min-height:42px;font-size:14px;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.4);color:var(--cyan)}
+.gauge{position:relative;max-width:300px;margin:0 auto}
+.gauge svg{width:100%;display:block}
+.g-arc{transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.g-num{position:absolute;left:0;right:0;top:40%;text-align:center}
+.g-num b{display:block;font-size:40px;font-weight:900;letter-spacing:-.03em;line-height:1}
+.g-num span{font-size:12.5px;color:var(--muted);font-weight:700}
+.g-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.g-foot div{background:var(--well);border:1px solid var(--line);border-radius:11px;padding:8px;text-align:center}
+.g-foot span{display:block;font-size:10px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.g-foot b{font-size:18px}.g-dn{color:var(--cyan)}.g-up{color:var(--violet)}
+.v-est{font-size:13px;color:var(--text2);text-align:center;margin:10px 0 12px;min-height:20px}
+.v-est i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;animation:pl 1.3s infinite;vertical-align:middle}
+@keyframes pl{50%{opacity:.3}}
+
 /* ---------- aviso de red ---------- */
 .av-actual{font-size:13px;padding:9px 11px;border-radius:10px;margin-bottom:10px;border:1px solid var(--line);background:var(--well);color:var(--text2)}
 .av-actual.on{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.1);color:#fde68a}
@@ -262,6 +278,28 @@ textarea.inp{height:auto;min-height:74px;padding:10px 14px;font-family:inherit;f
       </div>
     </section>
 
+    <section class="card hidden" id="vivoCard">
+      <div class="hdr"><h2 id="vivoTit">Consumo en vivo</h2><button class="ref" id="vivoCerrar" type="button">✕ Cerrar</button></div>
+      <div class="gauge">
+        <svg viewBox="0 0 200 150" aria-hidden="true">
+          <defs><linearGradient id="gg" x1="20" y1="0" x2="180" y2="0" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#10b981"/><stop offset=".5" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
+          <path d="M30.7 140A80 80 0 1 1 169.3 140" fill="none" stroke="rgba(148,163,184,.16)" stroke-width="14" stroke-linecap="round"/>
+          <path id="gArc" class="g-arc" d="M30.7 140A80 80 0 1 1 169.3 140" fill="none" stroke="url(#gg)" stroke-width="14"
+                stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+          <text x="30" y="150" fill="#94a3b8" font-size="10" font-weight="700" text-anchor="middle">0</text>
+          <text x="170" y="150" fill="#94a3b8" font-size="10" font-weight="700" text-anchor="middle" id="gMax">50</text>
+        </svg>
+        <div class="g-num"><b id="gNum">0</b><span>Mbps de bajada</span></div>
+      </div>
+      <div class="g-foot">
+        <div><span>Bajada</span><b class="g-dn" id="gDn">0.0</b> <small>Mbps</small></div>
+        <div><span>Subida</span><b class="g-up" id="gUp">0.0</b> <small>Mbps</small></div>
+      </div>
+      <p class="v-est" id="vivoEst"></p>
+      <button class="btn ghost hidden" id="vivoOtra" type="button">↻ Medir otra vez</button>
+    </section>
+
     <section class="card">
       <h2 class="card-title">Aviso de red</h2>
       <div class="av-actual" id="avActual">Cargando…</div>
@@ -324,7 +362,7 @@ textarea.inp{height:auto;min-height:74px;padding:10px 14px;font-family:inherit;f
   var REFRESCO  = 20000;          /* ms entre sondeos automáticos */
   var TIMEOUT   = 25000;          /* ms máx. por petición */
   var CLAVE_KEY = 'vgaPanelClave';
-  var NOMBRES   = { pago: 'Pago / reactivar', reducir: 'Reducir a 1 Mbps', suspender: 'Suspender', aviso: 'Aviso de red' };
+  var NOMBRES   = { pago: 'Pago / reactivar', reducir: 'Reducir a 1 Mbps', suspender: 'Suspender', aviso: 'Aviso de red', vivo: 'Medición en vivo' };
   var EXCLUIR   = { VGA00: 1, VGA24: 1 };
 
   var $  = function (id) { return document.getElementById(id); };
@@ -505,6 +543,7 @@ textarea.inp{height:auto;min-height:74px;padding:10px 14px;font-family:inherit;f
       '<div class="f-cel"><span>Periodo pagado</span><b>' + esc(c.periodo || '—') + '</b></div>' +
       con +
       (c.nota ? '<div class="f-nota">📝 ' + esc(c.nota) + '</div>' : '') +
+      '<button class="btn b-vivo" id="btnVivo" type="button">📈 Ver consumo en vivo</button>' +
       (ult ? '<div class="f-ult">Última orden: ' + esc(NOMBRES[ult.accion] || ult.accion) + ' · ' + esc(ult.estado) + ' · ' + esc(ult.creada) + '</div>' : '');
   }
 
@@ -515,6 +554,75 @@ textarea.inp{height:auto;min-height:74px;padding:10px 14px;font-family:inherit;f
     if (!a) { el.textContent = '—'; return; }
     el.textContent = (activo ? a.estado + (a.zona ? ' · ' + a.zona : '') + ': “' + a.mensaje + '”' : 'Normal: “' + a.mensaje + '”') +
       (a.actualizado ? '  (' + a.actualizado + ')' : '');
+  }
+
+  /* ================= consumo en vivo ================= */
+  var vivo = { red: '', timer: null, inicio: 0, max: 0, escala: 50, ultimaLectura: 0 };
+
+  function vivoEstado(html) { $('vivoEst').innerHTML = html; }
+
+  function vivoPintar(b, s) {
+    var bm = b / 1e6, sm = s / 1e6;
+    vivo.max = Math.max(vivo.max, bm, sm);
+    var escala = Math.max(vivo.escala, Math.ceil(vivo.max * 1.1));
+    $('gMax').textContent = escala;
+    $('gArc').style.strokeDashoffset = (100 - Math.min(1, bm / escala) * 100).toFixed(1);
+    $('gNum').textContent = bm < 10 ? bm.toFixed(1) : Math.round(bm);
+    $('gDn').textContent = bm.toFixed(1);
+    $('gUp').textContent = sm.toFixed(1);
+  }
+
+  function vivoParar(texto) {
+    if (vivo.timer) clearInterval(vivo.timer);
+    vivo.timer = null;
+    if (texto) vivoEstado(texto);
+    $('vivoOtra').classList.remove('hidden');
+  }
+
+  function vivoIniciar(red) {
+    vivoParar();
+    var c = state.clientes[red] || {};
+    var plan = parseInt(String(c.plan || ''), 10);
+    vivo = { red: red, timer: null, inicio: Date.now(), max: 0, escala: plan ? Math.ceil(plan * 1.3) : 50, ultimaLectura: 0 };
+    $('vivoTit').textContent = 'Consumo en vivo · ' + red;
+    $('vivoOtra').classList.add('hidden');
+    $('vivoCard').classList.remove('hidden');
+    vivoPintar(0, 0);
+    vivoEstado('Pidiendo al router… puede tardar hasta 1 minuto en empezar.');
+    $('vivoCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    api({ accion: 'vivo', red: red }).then(function (res) {
+      if (!res || !res.ok) {
+        if (res && res.auth) { sesionExpirada(res.error); return; }
+        vivoParar('No se pudo pedir la medición: ' + esc((res && res.error) || 'error'));
+        return;
+      }
+      aplicar(res); pintar();
+      vivo.timer = setInterval(vivoLeer, 3000);
+    }).catch(function (err) { vivoParar(esc(mensajeError(err))); });
+  }
+
+  function vivoLeer() {
+    var red = vivo.red;
+    if (!red || document.hidden) return;
+    var seg = Math.round((Date.now() - vivo.inicio) / 1000);
+    api({ accion: 'trafico', red: red }).then(function (r) {
+      if (!r || !r.ok || vivo.red !== red) return;
+      if (r.estado === 'esperando' || (r.edad > 20 && !vivo.ultimaLectura)) {
+        var o = null;
+        for (var i = 0; i < state.ordenes.length; i++) { var x = state.ordenes[i]; if (x.red === red && x.accion === 'vivo') { o = x; break; } }
+        if (o && (o.estado === 'error' || o.estado === 'vencida')) { vivoParar('⚠️ ' + esc(o.resultado || 'El router no pudo medir.')); return; }
+        if (seg > 110) { vivoParar('El router no respondió. Revisa que el automático (vga-ordenes) esté encendido.'); return; }
+        vivoEstado('Esperando al router… ' + seg + ' s');
+        if (seg % 15 < 3) listar(true);
+        return;
+      }
+      if (r.estado === 'error') { vivoParar('🔴 No se pudo leer: el cliente se desconectó.'); return; }
+      vivo.ultimaLectura = Date.now();
+      vivoPintar(r.b, r.s);
+      if (r.estado === 'fin') { vivoParar('Medición terminada (2 min).'); return; }
+      vivoEstado('<i></i>En vivo · actualizado hace ' + r.edad + ' s');
+    }).catch(function () { vivoEstado('Reconectando…'); });
   }
 
   /* ================= lista de órdenes ================= */
@@ -777,6 +885,11 @@ textarea.inp{height:auto;min-height:74px;padding:10px 14px;font-family:inherit;f
 
   $('ref').onclick = function () { listar(false); };
   $('red').onchange = pintarFicha;
+  $('ficha').addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'btnVivo') vivoIniciar($('red').value);
+  });
+  $('vivoCerrar').onclick = function () { vivoParar(); vivo.red = ''; $('vivoCard').classList.add('hidden'); };
+  $('vivoOtra').onclick = function () { if (vivo.red) vivoIniciar(vivo.red); };
 
   $('avTexto').oninput = function () { $('avCnt').textContent = $('avTexto').value.length + ' / 120'; };
   $('avPublicar').onclick = function () {
