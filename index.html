@@ -1667,18 +1667,6 @@
       font-size: 12.2px; color: var(--text2); line-height: 1.45; margin-bottom: 12px;
     }
 
-    .mv-local-bar {
-      padding-top: 12px; border-top: 1px solid var(--line);
-      display: flex; flex-wrap: wrap; align-items: center;
-      justify-content: space-between; gap: 8px;
-      font-size: 12.2px; color: var(--muted);
-    }
-    .mv-local-bar a {
-      color: var(--purple2); font-weight: 800; text-decoration: none;
-      font-family: var(--mono);
-    }
-    .mv-local-bar a:hover { text-decoration: underline; }
-
     @media (max-width: 520px) {
       .mivga-modal { padding: 16px; border-radius: 20px; }
       .mv-grid, .mv-actions, .mv-diag-grid { grid-template-columns: 1fr; }
@@ -2401,7 +2389,7 @@
           <details>
             <summary>Me suspendieron el servicio, ¿cómo lo reactivo?</summary>
             <div class="ans">
-              <p>Paga tu mensualidad más <b>$50</b> de reconexión y manda tu comprobante por WhatsApp. Conectado a tu Wi-Fi puedes abrir <span class="code">http://pago.vga</span> para ver los datos de pago.</p>
+              <p>Paga tu mensualidad más <b>$50</b> de reconexión y manda tu comprobante por WhatsApp. Puedes consultar las CLABEs aquí mismo en la sección de <a href="#pagos" style="color:var(--cyan);font-weight:700;">Pagos</a> o en la app <b>Mi VGA</b>.</p>
               <p>La reactivación puede tardar <b>hasta 8 horas</b>. Si ya te confirmamos y no regresa, reinicia tu módem.</p>
             </div>
           </details>
@@ -2681,11 +2669,6 @@
           </div>
         </div>
 
-        <!-- Acceso local para clientes dentro del Wi-Fi VGA -->
-        <div class="mv-local-bar">
-          <span>¿Sin datos móviles pero en tu Wi-Fi VGA?</span>
-          <a href="http://pago.vga" target="_blank" rel="noopener">Abrir http://pago.vga ↗</a>
-        </div>
       </div>
     </div>
   </div>
