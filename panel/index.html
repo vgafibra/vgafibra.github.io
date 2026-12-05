@@ -537,6 +537,18 @@ textarea.inp{
           <button class="btn b-red" data-acc="reducir" type="button" title="Reducir a 1 Mbps">🐢 Reducir</button>
           <button class="btn b-sus" data-acc="suspender" type="button" title="Suspender y mostrar portal de pago">⛔ Suspender</button>
         </div>
+        <button class="btn b-pago" data-acc="restaurar" type="button" title="Quita la reducción y regresa al plan anterior">🔄 Restaurar plan</button>
+        <label for="perfil">Cambiar velocidad</label>
+        <div class="acts-row">
+          <select id="perfil">
+            <option>PLAN 20 mbps</option>
+            <option>PLAN 40 mbps</option>
+            <option>PLAN 60 mbps</option>
+            <option>PLAN 80 mbps</option>
+            <option>PLAN MAX</option>
+          </select>
+          <button class="btn b-in" data-acc="perfil" type="button">⚡ Cambiar plan</button>
+        </div>
         <p class="nota" id="accNota"></p>
       </div>
     </section>
@@ -629,7 +641,7 @@ textarea.inp{
       </div>
     </section>
 
-    <p class="nota">VGA00 y VGA24 no aparecen: nunca se marcan.</p>
+    <p class="nota">VGA00 y VGA24 solo admiten cambio de plan: no entran a cobranza, no se reducen, suspenden ni marcan.</p>
   </div>
 </main>
 
@@ -657,8 +669,9 @@ textarea.inp{
   var REFRESCO  = 20000;
   var TIMEOUT   = 25000;
   var CLAVE_KEY = 'vgaPanelClave';
-  var NOMBRES   = { pago: 'Pago / reactivar', reducir: 'Reducir a 1 Mbps', suspender: 'Suspender', aviso: 'Aviso de red', vivo: 'Medición en vivo' };
-  var EXCLUIR   = { VGA00: 1, VGA24: 1 };
+  var NOMBRES   = { pago: 'Pago / reactivar', reducir: 'Reducir a 1 Mbps', suspender: 'Suspender', restaurar: 'Restaurar plan', perfil: 'Cambiar plan', aviso: 'Aviso de red', vivo: 'Medición en vivo' };
+  var EXCLUIR   = { VGA00: 1, VGA24: 1 };        // fuera de cobranza
+  var SOLO_PERFIL = { VGA00: 1, VGA24: 1 };      // solo admiten cambio de plan (no se marcan ni reducen)
 
   var $  = function (id) { return document.getElementById(id); };
   var $$ = function (sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); };
@@ -739,9 +752,8 @@ textarea.inp{
 
   (function llenarRedes() {
     var frag = document.createDocumentFragment();
-    for (var i = 1; i <= 40; i++) {
+    for (var i = 0; i <= 40; i++) {
       var r = 'VGA' + (i < 10 ? '0' : '') + i;
-      if (EXCLUIR[r]) continue;
       var o = document.createElement('option');
       o.value = r; o.textContent = r;
       frag.appendChild(o);
@@ -827,35 +839,57 @@ textarea.inp{
   var PENDIENTE = {};
   var VENTANA_PENDIENTE = 10 * 60 * 1000;
 
-  function cumplePendiente(c, tipo) {
-    if (tipo === 'reducir') return esReducido(c);
-    if (tipo === 'suspender') return esSuspendido(c);
+  function cumplePendiente(c, p) {
+    if (p.tipo === 'reducir') return esReducido(c);
+    if (p.tipo === 'suspender') return esSuspendido(c);
+    if (p.tipo === 'perfil') return String(c.perfil || '') === p.plan;
     return !esReducido(c) && !esSuspendido(c);
+  }
+
+  function textoPendiente(p) {
+    if (p.tipo === 'reducir') return 'PLAN REDUCIDO';
+    if (p.tipo === 'suspender') return 'PLAN SUSPENDIDO';
+    if (p.tipo === 'perfil') return p.plan;
+    if (p.tipo === 'restaurar') return 'RESTAURANDO';
+    return 'REACTIVADO';
   }
 
   function aplicarPendientes() {
     var ahora = Date.now();
     Object.keys(PENDIENTE).forEach(function (red) {
       var p = PENDIENTE[red], c = state.clientes[red];
-      if (!c || ahora - p.t > VENTANA_PENDIENTE || cumplePendiente(c, p.tipo)) { delete PENDIENTE[red]; return; }
-      c.perfil = p.tipo === 'reducir' ? 'PLAN REDUCIDO' : (p.tipo === 'suspender' ? 'PLAN SUSPENDIDO' : 'REACTIVADO');
+      if (!c || ahora - p.t > VENTANA_PENDIENTE || cumplePendiente(c, p)) { delete PENDIENTE[red]; return; }
+      c.perfil = textoPendiente(p);
     });
   }
 
   /* Habilita o deshabilita las acciones según el estado actual de la red */
   function pintarAcciones() {
     var red = $('red').value, c = state.clientes[red] || {};
-    var susp = esSuspendido(c), redu = esReducido(c), nota = '';
+    var susp = esSuspendido(c), redu = esReducido(c), solo = !!SOLO_PERFIL[red], nota = '';
+    if (solo) nota = red + ' solo admite cambio de plan: no se reduce, suspende ni marca.';
+    else if (susp) nota = 'Esta red está suspendida: para reactivarla, registra el pago.';
+    else if (redu) nota = 'Esta red está reducida a 1 Mbps. Puedes restaurarla o cambiarle el plan.';
     $$('[data-acc]').forEach(function (b) {
       var tipo = b.getAttribute('data-acc'), off = false;
-      if (tipo === 'reducir') {
-        if (susp) { off = true; nota = 'Esta red está suspendida: para reactivarla, registra el pago.'; }
-        else if (redu) { off = true; nota = 'Esta red ya está reducida a 1 Mbps.'; }
-      }
-      if (tipo === 'suspender' && susp) { off = true; nota = 'Esta red ya está suspendida. Para reactivarla, registra el pago.'; }
+      if (tipo === 'perfil') off = susp;
+      else if (solo) off = true;
+      else if (tipo === 'reducir') off = susp || redu;
+      else if (tipo === 'suspender') off = susp;
+      else if (tipo === 'restaurar') off = !redu;
       b.disabled = off;
     });
+    $('perfil').disabled = susp;
     $('accNota').textContent = nota;
+  }
+
+  /* Muestra en el selector el perfil que la red tiene ahora */
+  function ponerPerfil() {
+    var c = state.clientes[$('red').value] || {};
+    var sel = $('perfil');
+    for (var i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === c.perfil) { sel.selectedIndex = i; return; }
+    }
   }
 
   function pintarFicha() {
@@ -869,12 +903,13 @@ textarea.inp{
       '<div class="f-ult">' + (c.en_linea ? '🟢 En línea' : '🔴 Desconectado') + (c.uptime ? ' · ' + esc(c.uptime) : '') + (c.sync ? ' · sync ' + esc(c.sync) : '') + '</div>';
     el.innerHTML =
       '<div class="f-cel"><span>Plan</span><b>' + esc(c.plan) + '</b></div>' +
+      '<div class="f-cel"><span>Velocidad ahora</span><b>' + esc(c.perfil || '—') + '</b></div>' +
       '<div class="f-cel"><span>Mensualidad</span><b>' + esc(men) + '</b></div>' +
       '<div class="f-cel ' + claseEstatus(c.estatus) + '"><span>Estatus de pago</span><b>' + esc(c.estatus) + '</b></div>' +
       '<div class="f-cel"><span>Periodo pagado</span><b>' + esc(c.periodo || '—') + '</b></div>' +
       con +
       (c.nota ? '<div class="f-nota">📝 ' + esc(c.nota) + '</div>' : '') +
-      (cobrarTxt(c) ? '<div class="f-nota">💰 ' + esc(cobrarTxt(c)) + '</div>' : '') +
+      (cobrarTxt(c, red) ? '<div class="f-nota">💰 ' + esc(cobrarTxt(c, red)) + '</div>' : '') +
       '<button class="btn b-vivo" id="btnVivo" type="button">📈 Ver consumo en vivo</button>' +
       (ult ? '<div class="f-ult">Última orden: ' + esc(NOMBRES[ult.accion] || ult.accion) + ' · ' + esc(ult.estado) + ' · ' + esc(ult.creada) + '</div>' : '');
   }
@@ -896,8 +931,8 @@ textarea.inp{
   function esSuspendido(c) { return /SUSPENDIDO/i.test(String(c.perfil || '')); }
   function esReducido(c)   { return /REDUCIDO/i.test(String(c.perfil || '')); }
 
-  function cobrarTxt(c) {
-    if (!c || c.pagado) return '';
+  function cobrarTxt(c, red) {
+    if (!c || c.pagado || SIN_COBRO[red]) return '';
     var m = montoMensual(c);
     if (!m) return '';
     return esSuspendido(c) ? 'Cobrar ' + dinero(m) + ' + ' + dinero(RECONEXION) + ' de reconexión' : 'Cobrar ' + dinero(m);
@@ -933,7 +968,7 @@ textarea.inp{
       else if (it.susp)          { chip = 'Suspendido'; cls = 'c-susp'; }
       else if (esReducido(it.c)) { chip = 'Reducido'; cls = 'c-red'; }
       else                       { chip = 'Sin pagar'; cls = 'c-sin'; }
-      var cobro = cobrarTxt(it.c);
+      var cobro = cobrarTxt(it.c, it.red);
       return '<div class="cob-item" data-red="' + esc(it.red) + '">' +
         '<div><b class="cob-red">' + esc(it.red) + '</b>' +
         '<div class="cob-sub">' + esc(it.c.plan || '') + (cobro ? ' · ' + esc(cobro) : '') + '</div></div>' +
@@ -1142,7 +1177,7 @@ textarea.inp{
         return false;
       }
 
-      if (datos.accion === 'crear' && datos.red && datos.tipo) PENDIENTE[datos.red] = { tipo: datos.tipo, t: Date.now() };
+      if (datos.accion === 'crear' && datos.red && datos.tipo) PENDIENTE[datos.red] = { tipo: datos.tipo, plan: datos.plan || '', t: Date.now() };
       aplicar(res);
       pintar();
       setSub('Actualizado ' + hora(state.ultima));
@@ -1160,7 +1195,9 @@ textarea.inp{
   var TEXTOS = {
     pago:      { t: 'Registrar pago', txt: 'Se registrará el pago y se reactivará la red {R}.', ok: 'Pago registrado para {R}.', btn: 'Registrar', peligro: false },
     reducir:   { t: 'Reducir velocidad', txt: 'La red {R} quedará limitada a 1 Mbps.', ok: 'Reducción enviada a {R}.', btn: 'Reducir', peligro: true },
-    suspender: { t: 'Suspender red', txt: 'La red {R} se suspenderá y mostrará el portal de pago.', ok: 'Suspensión enviada a {R}.', btn: 'Suspender', peligro: true }
+    suspender: { t: 'Suspender red', txt: 'La red {R} se suspenderá y mostrará el portal de pago.', ok: 'Suspensión enviada a {R}.', btn: 'Suspender', peligro: true },
+    restaurar: { t: 'Restaurar plan', txt: 'La red {R} quitará la reducción y regresará a su plan anterior. Se cortará su sesión para que aplique ya.', ok: 'Restauración enviada a {R}.', btn: 'Restaurar', peligro: false },
+    perfil:    { t: 'Cambiar plan', txt: 'La red {R} cambiará a {P}. Se cortará su sesión para que aplique ya.', ok: 'Cambio de plan enviado a {R}.', btn: 'Cambiar', peligro: false }
   };
 
   $$('[data-acc]').forEach(function (btn) {
@@ -1172,11 +1209,12 @@ textarea.inp{
 
       var cli = state.clientes[red];
       var extra = cli ? ' ' + cli.plan + ' · ' + cli.estatus + '.' : '';
+      var plan = tipo === 'perfil' ? $('perfil').value : '';
       var exigir = tipo === 'suspender' ? red : null;
-      var txt = c.txt.replace('{R}', red) + extra + (exigir ? ' Para confirmar, escribe ' + red + '.' : '');
+      var txt = c.txt.replace('{R}', red).replace('{P}', plan) + extra + (exigir ? ' Para confirmar, escribe ' + red + '.' : '');
       confirmar(c.t, txt, c.peligro, c.btn, exigir).then(function (si) {
         if (!si) return;
-        enviar({ accion: 'crear', red: red, tipo: tipo }, btn, 'Enviando…')
+        enviar({ accion: 'crear', red: red, tipo: tipo, plan: plan }, btn, 'Enviando…')
           .then(function (ok) { if (ok) toast(c.ok.replace('{R}', red), 'ok'); });
       });
     };
@@ -1313,7 +1351,7 @@ textarea.inp{
   };
 
   $('ref').onclick = function () { listar(false); };
-  $('red').onchange = pintarFicha;
+  $('red').onchange = function () { ponerPerfil(); pintarFicha(); };
   $('ficha').addEventListener('click', function (e) {
     if (e.target && e.target.id === 'btnVivo') vivoIniciar($('red').value);
   });
