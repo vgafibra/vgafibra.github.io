@@ -22,7 +22,7 @@
 
   <style>
     /* ==========================================================================
-       MI VGA — APP PWA DEFINITIVA v2.2 (Android + iPhone)
+       MI VGA — APP PWA DEFINITIVA v2.3 (Android + iPhone)
        Diseño futurista v2.0 + Motor robusto y seguro
        ========================================================================== */
     :root {
@@ -95,7 +95,7 @@
     .tab-btn:focus-visible,
     .diag-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
-    /* Fondo futurista v2.0: partículas de fibra + cuadrícula sutil + aurora */
+    /* Fondo futurista v2.0 */
     #bg-canvas {
       position: fixed;
       inset: 0;
@@ -149,7 +149,7 @@
       box-shadow: 0 0 14px rgba(0, 229, 255, 0.5);
     }
 
-    /* Top App Bar con safe-area para notch de iPhone */
+    /* Top App Bar */
     .app-header {
       position: sticky; top: 0; z-index: 30;
       background: rgba(6, 9, 18, 0.78);
@@ -165,8 +165,9 @@
     }
     .brand-row { display: flex; align-items: center; gap: 10px; text-decoration: none; }
     .brand-row img {
-      width: 36px; height: 36px; border-radius: 9px;
-      border: 1px solid rgba(0, 229, 255, 0.3);
+      width: 38px; height: 38px; border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid rgba(0, 229, 255, 0.35);
       box-shadow: 0 0 14px rgba(0, 229, 255, 0.25);
       transition: transform 0.25s var(--ease-out), box-shadow 0.25s ease;
       display: block; flex-shrink: 0;
@@ -176,7 +177,7 @@
       box-shadow: 0 0 20px rgba(0, 229, 255, 0.45);
     }
     .brand-row strong { display: block; font-size: 16px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.1; }
-    .brand-row small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .brand-row small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
 
     .header-right { display: flex; align-items: center; gap: 7px; }
     .chip-btn {
@@ -224,7 +225,7 @@
     }
     .offline-bar.show { display: flex; }
 
-    /* Banner de Instalación (Android + iPhone) */
+    /* Banner de Instalación */
     .install-card {
       display: none;
       background: linear-gradient(135deg, rgba(0, 229, 255, 0.13) 0%, rgba(155, 92, 255, 0.15) 100%);
@@ -239,7 +240,7 @@
     .install-card.show { display: flex; }
     .install-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .install-title { display: flex; align-items: center; gap: 10px; }
-    .install-title img { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; }
+    .install-title img { width: 38px; height: 38px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
     .install-title strong { display: block; font-size: 14px; font-weight: 800; color: var(--text); }
     .install-title span { display: block; font-size: 12px; color: var(--text2); }
     .install-dismiss {
@@ -311,6 +312,7 @@
     .btn-wa:hover { box-shadow: 0 10px 28px rgba(16, 185, 129, 0.4); }
     .btn-cyan { background: linear-gradient(135deg, #00e5ff 0%, #38bdf8 100%); color: #031018; box-shadow: 0 8px 20px rgba(0, 229, 255, 0.2); }
     .btn-purple { background: linear-gradient(135deg, #a855f7 0%, #9b5cff 100%); color: #ffffff; box-shadow: 0 8px 20px rgba(155, 92, 255, 0.24); }
+    .btn-red { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: #ffffff; box-shadow: 0 8px 20px rgba(239, 68, 68, 0.26); }
     .btn-ghost { background: rgba(148, 163, 184, 0.1); border-color: var(--line); color: var(--text); }
     .btn-sm { min-height: 38px; padding: 8px 13px; font-size: 13.2px; border-radius: var(--radius-sm); }
     .btn.copied {
@@ -321,6 +323,14 @@
     .hidden { display: none !important; }
 
     /* Login */
+    .login-logo-box {
+      display: flex; flex-direction: column; align-items: center; margin-bottom: 12px;
+    }
+    .login-logo-box img {
+      width: 82px; height: 82px; border-radius: 20px; object-fit: cover;
+      border: 1.5px solid rgba(0, 229, 255, 0.4);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 22px rgba(0, 229, 255, 0.25);
+    }
     .login-hero { text-align: center; margin-bottom: 16px; }
     .login-hero h1 {
       font-size: 24px; font-weight: 900; margin-bottom: 4px;
@@ -366,6 +376,105 @@
     .err-box.show { display: block; }
     .help-link { text-align: center; font-size: 12.8px; color: var(--muted); margin-top: 4px; }
     .help-link a { color: var(--cyan); font-weight: 700; text-decoration: none; }
+
+    /* Pantalla / Modal de invitación a Beneficios */
+    .welcome-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(4, 7, 15, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      animation: modalFade 0.25s var(--ease-out);
+    }
+    .welcome-modal.hidden { display: none !important; }
+    @keyframes modalFade {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    .welcome-card {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(155deg, rgba(16, 24, 48, 0.96) 0%, rgba(11, 15, 32, 0.98) 100%);
+      border: 1.5px solid rgba(0, 229, 255, 0.48);
+      border-radius: var(--radius-xl);
+      padding: 22px 18px 18px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 36px rgba(155, 92, 255, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      animation: modalPop 0.3s var(--ease-out);
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .welcome-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text2);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+    }
+    .welcome-logo {
+      width: 76px;
+      height: 76px;
+      border-radius: 18px;
+      object-fit: cover;
+      border: 1.5px solid rgba(0, 229, 255, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 229, 255, 0.28);
+    }
+    .welcome-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(0, 229, 255, 0.15);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .welcome-card h2 {
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.24;
+      background: linear-gradient(90deg, #ffffff 0%, #67e8f9 55%, #d8b4fe 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .welcome-card p {
+      font-size: 13.6px;
+      color: var(--text2);
+      line-height: 1.5;
+    }
+    .welcome-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
 
     /* Panel Mi Red */
     .id-hero {
@@ -450,6 +559,7 @@
     .t-cyan { background: rgba(0, 229, 255, 0.14); color: var(--cyan); border: 1px solid rgba(0, 229, 255, 0.35); }
     .t-purple { background: rgba(155, 92, 255, 0.16); color: var(--purple2); border: 1px solid rgba(155, 92, 255, 0.45); }
     .t-green { background: rgba(16, 185, 129, 0.14); color: var(--green-soft); border: 1px solid rgba(16, 185, 129, 0.42); }
+    .t-red { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
     .clabe {
       font-family: var(--mono); font-size: 18px; font-weight: 900; color: var(--cyan);
       letter-spacing: 0.03em; user-select: all; -webkit-user-select: all;
@@ -502,6 +612,10 @@
     .app-dl-ic.music {
       background: rgba(155, 92, 255, 0.18); border-color: rgba(155, 92, 255, 0.45);
       color: var(--purple2);
+    }
+    .app-dl-ic.yt {
+      background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
     }
     .app-dl-ic svg { width: 22px; height: 22px; }
     .app-dl-meta h3 { font-size: 16.5px; font-weight: 900; line-height: 1.2; margin-top: 3px; }
@@ -652,10 +766,10 @@
   <header class="app-header">
     <div class="app-header-inner">
       <a class="brand-row" href="./index.html" aria-label="Volver al sitio principal de VGA Fibra">
-        <img src="./icon-192.png" alt="Logo VGA Fibra" width="36" height="36">
+        <img src="./icon-192.png" alt="Logo VGA Fibra" width="38" height="38">
         <div>
           <strong>Mi VGA</strong>
-          <small>VGA Fibra · Clientes</small>
+          <small>VGA Fibra · Tu conexión nos mueve</small>
         </div>
       </a>
 
@@ -685,7 +799,7 @@
     <section class="install-card" id="install-card" aria-label="Instalar aplicación Mi VGA">
       <div class="install-top">
         <div class="install-title">
-          <img src="./icon-192.png" alt="" width="38" height="38">
+          <img src="./icon-192.png" alt="Logo VGA Fibra" width="38" height="38">
           <div>
             <strong>Instala la App Mi VGA</strong>
             <span id="install-subtitle">Acceso rápido en tu pantalla de inicio</span>
@@ -712,6 +826,9 @@
 
     <!-- ==================== VISTA LOGIN ==================== -->
     <section class="card" id="view-login">
+      <div class="login-logo-box">
+        <img src="./icon-192.png" alt="VGA Fibra - Tu conexión nos mueve" width="82" height="82">
+      </div>
       <div class="login-hero">
         <h1>Acceso privado</h1>
         <p>Consulta tu servicio en vivo, tus pagos y reporta fallas directo desde tu celular.</p>
@@ -800,7 +917,7 @@
             <button type="button" class="btn btn-ghost btn-sm" data-go-tab="pagar">Ver CLABEs</button>
             <button type="button" class="btn btn-ghost btn-sm" data-go-tab="soporte">Reportar falla</button>
           </div>
-          <button type="button" class="btn btn-purple btn-sm" data-go-tab="beneficios">🎵 Beneficio VGA: YouTube Music Premium</button>
+          <button type="button" class="btn btn-purple btn-sm" data-go-tab="beneficios">🎁 Beneficios VGA: YouTube y Music Premium</button>
         </div>
       </section>
 
@@ -857,9 +974,9 @@
       <!-- TAB 3: BENEFICIOS -->
       <section class="tab-panel hidden" id="tab-beneficios" role="tabpanel" aria-labelledby="tab-beneficios-btn" style="display:flex;flex-direction:column;gap:14px;">
         <div class="benefit-hero">
-          <span class="benefit-pill">★ Otro beneficio de ser VGA</span>
-          <h2>Disfruta de YouTube Music Premium sin comerciales y sin interrupciones</h2>
-          <p>Descarga e instala estas dos apps en tu celular Android en el orden indicado para escuchar tu música sin anuncios y con la pantalla apagada.</p>
+          <span class="benefit-pill">★ Beneficios exclusivos de ser VGA</span>
+          <h2>Disfruta YouTube Premium y YouTube Music Premium sin comerciales</h2>
+          <p>Descarga e instala estas apps en tu celular Android en el orden indicado para ver videos y escuchar tu música sin anuncios y con la pantalla apagada.</p>
         </div>
 
         <article class="card app-dl-card">
@@ -875,7 +992,7 @@
               <h3>MicroGo</h3>
             </div>
           </div>
-          <p class="app-dl-desc">Complemento necesario para que YouTube Music Premium funcione correctamente y puedas iniciar sesión con tu cuenta.</p>
+          <p class="app-dl-desc">Complemento necesario para que YouTube Premium y YouTube Music Premium funcionen correctamente y puedas iniciar sesión con tu cuenta.</p>
           <a class="btn btn-cyan btn-sm" href="https://drive.google.com/file/d/1RZGf2JN6FpnTxlG3IBrRkkejc_MJbkP2/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Descargar MicroGo
@@ -903,8 +1020,28 @@
           </a>
         </article>
 
+        <article class="card app-dl-card">
+          <div class="app-dl-head">
+            <div class="app-dl-ic yt" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="4"/>
+                <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/>
+              </svg>
+            </div>
+            <div class="app-dl-meta">
+              <span class="bank-tag t-red">Paso 3 · Videos sin anuncios</span>
+              <h3>YouTube Premium</h3>
+            </div>
+          </div>
+          <p class="app-dl-desc">Mira tus videos favoritos sin comerciales, con reproducción en segundo plano y pantalla apagada.</p>
+          <a class="btn btn-red btn-sm" href="https://drive.google.com/file/d/11PC-hKkvdaT1yDmopXRPDK_kNwdvMoJT/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Descargar YouTube Premium
+          </a>
+        </article>
+
         <div class="android-note">
-          <b>Guía rápida (Android):</b> Instala primero <b>MicroGo</b> y luego <b>YouTube Music Premium</b>. Si tu teléfono muestra un aviso de permiso para instalar aplicaciones externas, actívalo y continúa. ¿Necesitas ayuda para instalarlas? Escríbenos desde la pestaña <b>Soporte</b>.
+          <b>Guía rápida (Android):</b> Instala primero <b>MicroGo</b> y después <b>YouTube Music Premium</b> y/o <b>YouTube Premium</b>. Si tu teléfono muestra un aviso de permiso para instalar aplicaciones externas, actívalo y continúa. ¿Necesitas ayuda para instalarlas? Escríbenos desde la pestaña <b>Soporte</b>.
         </div>
       </section>
 
@@ -953,6 +1090,21 @@
     </div>
   </main>
 
+  <!-- PANTALLA DE INVITACIÓN A BENEFICIOS AL INICIAR SESIÓN -->
+  <div class="welcome-modal hidden" id="welcome-benefits-modal" role="dialog" aria-modal="true" aria-labelledby="welcome-benefits-title">
+    <div class="welcome-card">
+      <button type="button" class="welcome-close" id="welcome-benefits-close" aria-label="Cerrar aviso">✕</button>
+      <img src="./icon-192.png" alt="Logo VGA Fibra" class="welcome-logo" width="76" height="76">
+      <span class="welcome-badge">🎁 Regalo por ser cliente VGA</span>
+      <h2 id="welcome-benefits-title">¡Conoce tus beneficios exclusivos!</h2>
+      <p>Por ser parte de <b>VGA Fibra</b>, entra a la sección <b>Beneficios</b> y descarga gratis <b>YouTube Premium</b> y <b>YouTube Music Premium</b> sin comerciales ni interrupciones.</p>
+      <div class="welcome-actions">
+        <button type="button" class="btn btn-cyan" id="welcome-benefits-go">🎁 Ir a Beneficios ahora</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="welcome-benefits-later">Ver después</button>
+      </div>
+    </div>
+  </div>
+
   <nav class="bottom-nav hidden" id="bottom-nav" role="tablist" aria-label="Navegación de Mi VGA">
     <div class="bottom-nav-inner">
       <button type="button" class="tab-btn active" id="tab-red-btn" role="tab" aria-selected="true" aria-controls="tab-red" data-tab="red">
@@ -997,6 +1149,7 @@
       var deferredPrompt = null;
       var selectedMode = "normal";
       var todayFmt = null;
+      var welcomeShownThisLoad = false;
 
       /* -------------------- HELPERS -------------------- */
       function $(id) { return document.getElementById(id); }
@@ -1188,6 +1341,30 @@
         showToast("¡App Mi VGA instalada!");
       });
 
+      /* -------------------- MODAL INVITACIÓN A BENEFICIOS -------------------- */
+      var welcomeModal = $("welcome-benefits-modal");
+      var btnWelcomeGo = $("welcome-benefits-go");
+      var btnWelcomeLater = $("welcome-benefits-later");
+      var btnWelcomeClose = $("welcome-benefits-close");
+
+      function openWelcomeBenefits() {
+        if (!welcomeModal || welcomeShownThisLoad) return;
+        welcomeShownThisLoad = true;
+        welcomeModal.classList.remove("hidden");
+      }
+      function closeWelcomeBenefits() {
+        if (welcomeModal) welcomeModal.classList.add("hidden");
+      }
+      on(btnWelcomeGo, "click", function () {
+        closeWelcomeBenefits();
+        switchTab("beneficios");
+      });
+      on(btnWelcomeLater, "click", closeWelcomeBenefits);
+      on(btnWelcomeClose, "click", closeWelcomeBenefits);
+      on(welcomeModal, "click", function (e) {
+        if (e.target === welcomeModal) closeWelcomeBenefits();
+      });
+
       /* -------------------- SEMÁFORO DE RED -------------------- */
       var netBanner = $("net-banner");
       var netTitle = $("net-title");
@@ -1357,6 +1534,7 @@
         if (btnWebTop) btnWebTop.classList.add("hidden");
 
         if (opts.resetTab) switchTab("red");
+        if (opts.showWelcome) openWelcomeBenefits();
         lastRefreshAt = Date.now();
       }
 
@@ -1418,7 +1596,7 @@
               storageRemove(STORAGE_AUTH);
               storageRemove(STORAGE_CACHE);
             }
-            renderClient(res, { resetTab: mode === "login" });
+            renderClient(res, { resetTab: mode === "login", showWelcome: mode === "login" });
             if (mode === "refresh") showToast("Estado actualizado");
           })
           .catch(function (err) {
@@ -1426,7 +1604,7 @@
               var cached = safeParse(storageGet(STORAGE_CACHE));
               if (cached && cached.ok && cached.cliente && cached.cliente.id === id) {
                 currentAuth = { id: id, pin: pin };
-                renderClient(cached, { resetTab: mode === "login" });
+                renderClient(cached, { resetTab: mode === "login", showWelcome: mode === "login" });
                 if (mode === "login") showToast("Sin red: mostrando último estado guardado", "info");
                 return;
               }
@@ -1445,6 +1623,8 @@
       function forceLogout(reason, opts) {
         opts = opts || {};
         currentAuth = null;
+        welcomeShownThisLoad = false;
+        closeWelcomeBenefits();
         storageRemove(STORAGE_AUTH);
         storageRemove(STORAGE_CACHE);
         document.body.classList.add("is-login-only");
@@ -1822,7 +2002,7 @@
         currentAuth = saved;
         var cached = safeParse(storageGet(STORAGE_CACHE));
         if (cached && cached.ok && cached.cliente && cached.cliente.id === saved.id) {
-          renderClient(cached, { resetTab: true });
+          renderClient(cached, { resetTab: true, showWelcome: true });
         }
         fetchClient(saved.id, saved.pin, "auto");
       })();
