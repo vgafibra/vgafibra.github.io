@@ -786,6 +786,7 @@ textarea.inp{
     sel.innerHTML = '';
     sel.appendChild(frag);
     if (redes.indexOf(anterior) >= 0) sel.value = anterior;
+    if (sel.value !== anterior) ponerPerfil(); // la red cambió: el selector de plan sigue a la red nueva
   }
 
   function api(datos) {
@@ -905,7 +906,7 @@ textarea.inp{
   function pintarAcciones() {
     var red = $('red').value, c = state.clientes[red] || {};
     var susp = esSuspendido(c), redu = esReducido(c), solo = !!SOLO_PERFIL[red], nota = '';
-    if (solo) nota = red + ' solo admite cambio de plan: no se reduce, suspende, marca ni mide en vivo.';
+    if (solo) nota = red + ' solo admite cambio de plan y medición en vivo: no se reduce, suspende ni marca.';
     else if (susp) nota = 'Esta red está suspendida: para reactivarla, registra el pago.';
     else if (redu) nota = 'Esta red está reducida a 1 Mbps. Puedes restaurarla o cambiarle el plan.';
     $$('[data-acc]').forEach(function (b) {
@@ -948,7 +949,7 @@ textarea.inp{
       con +
       (c.nota ? '<div class="f-nota">📝 ' + esc(c.nota) + '</div>' : '') +
       (cobrarTxt(c, red) ? '<div class="f-nota">💰 ' + esc(cobrarTxt(c, red)) + '</div>' : '') +
-      '<button class="btn b-vivo" id="btnVivo" type="button"' + (SOLO_PERFIL[red] ? ' disabled' : '') + '>📈 Ver consumo en vivo</button>' +
+      '<button class="btn b-vivo" id="btnVivo" type="button">📈 Ver consumo en vivo</button>' +
       (ult ? '<div class="f-ult">Última orden: ' + esc(NOMBRES[ult.accion] || ult.accion) + ' · ' + esc(ult.estado) + ' · ' + esc(ult.creada) + '</div>' : '');
   }
 
