@@ -458,7 +458,40 @@ textarea.inp{
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
-</style>
+
+    /* ---------- secciones plegables (móvil) ---------- */
+    .acc-head-row { display: flex; align-items: center; gap: 10px; }
+    .acc-head {
+      flex: 1 1 auto; min-width: 0; min-height: 44px;
+      display: flex; align-items: center; gap: 10px;
+      background: none; border: 0; padding: 0; color: var(--text);
+      font-family: inherit; text-align: left; cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .acc-title {
+      position: relative; padding-left: 12px;
+      font-size: 13.5px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .acc-title::before {
+      content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+      width: 3px; height: 16px; border-radius: 2px;
+      background: linear-gradient(180deg, #22d3ee, #a78bfa);
+      box-shadow: 0 0 12px rgba(34, 211, 238, .5);
+    }
+    .acc-res {
+      margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+      white-space: nowrap; font-size: 12px; font-weight: 700; color: var(--muted);
+    }
+    .acc-chev {
+      flex: 0 0 auto; font-size: 16px; color: var(--cyan);
+      transition: transform .2s ease;
+    }
+    .acc.is-open .acc-chev { transform: rotate(180deg); }
+    .acc-body { margin-top: 14px; }
+    .acc-head-row .ref { min-height: 44px; }
+      #accNota:empty { display: none; }
+  </style>
 </head>
 <body>
 <div class="bar"></div>
@@ -504,6 +537,7 @@ textarea.inp{
           <button class="btn b-red" data-acc="reducir" type="button" title="Reducir a 1 Mbps">🐢 Reducir</button>
           <button class="btn b-sus" data-acc="suspender" type="button" title="Suspender y mostrar portal de pago">⛔ Suspender</button>
         </div>
+        <p class="nota" id="accNota"></p>
       </div>
     </section>
 
@@ -529,8 +563,13 @@ textarea.inp{
       <button class="btn ghost hidden" id="vivoOtra" type="button">↻ Medir otra vez</button>
     </section>
 
-    <section class="card">
-      <div class="hdr"><h2>Cobranza</h2></div>
+    <section class="card acc" id="secCobranza">
+      <button type="button" class="acc-head" data-acc-toggle="secCobranza" aria-expanded="false">
+        <span class="acc-title">Cobranza</span>
+        <span class="acc-res" id="accCobRes"></span>
+        <span class="acc-chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="acc-body hidden">
       <p class="cob-tot">Periodo <b id="cobPeriodo">—</b> · Morosos sin pago: <b id="nMorosos">0</b></p>
       <div class="tabs" id="cobTabs">
         <button class="tab on" data-cf="todos" type="button">Todos <b></b></button>
@@ -541,10 +580,16 @@ textarea.inp{
       <div id="cobLista"><p class="nota">Cargando…</p></div>
       <button class="btn b-red" id="btnMorosos" type="button" style="margin-top:12px">📋 Marcar morosos</button>
       <p class="nota">Solo marca; el corte es el día 30. Úsalo del día 20 al 29.</p>
+      </div>
     </section>
 
-    <section class="card">
-      <h2 class="card-title">Aviso de red</h2>
+    <section class="card acc" id="secAviso">
+      <button type="button" class="acc-head" data-acc-toggle="secAviso" aria-expanded="false">
+        <span class="acc-title">Aviso de red</span>
+        <span class="acc-res" id="accAvRes"></span>
+        <span class="acc-chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="acc-body hidden">
       <div class="av-actual" id="avActual">Cargando…</div>
       <div class="acts-row" style="margin-bottom:10px">
         <div><label for="avEstado">Tipo</label>
@@ -559,14 +604,20 @@ textarea.inp{
         <button class="btn ghost" id="avQuitar" type="button">Quitar aviso</button>
         <button class="btn b-red" id="avPublicar" type="button">📢 Publicar</button>
       </div>
+      </div>
     </section>
 
-    <section class="card">
-      <div class="hdr">
-        <h2>Órdenes</h2>
+    <section class="card acc" id="secOrdenes">
+      <div class="acc-head-row">
+        <button type="button" class="acc-head" data-acc-toggle="secOrdenes" aria-expanded="false">
+          <span class="acc-title">Órdenes</span>
+          <span class="acc-res" id="accOrdRes"></span>
+          <span class="acc-chev" aria-hidden="true">▾</span>
+        </button>
         <button class="ref" id="ref" type="button">↻ Actualizar</button>
       </div>
 
+      <div class="acc-body hidden">
       <div class="tabs" id="tabs">
         <button class="tab on" data-f="todas" type="button">Todas <b></b></button>
         <button class="tab" data-f="curso" type="button">En curso <b></b></button>
@@ -575,6 +626,7 @@ textarea.inp{
       </div>
 
       <div id="lista"><p class="nota">Cargando…</p></div>
+      </div>
     </section>
 
     <p class="nota">VGA00 y VGA24 no aparecen: nunca se marcan.</p>
@@ -745,12 +797,14 @@ textarea.inp{
   }
 
   function accionesBloqueadas(v) {
-    $$('[data-acc]').forEach(function (b) { b.disabled = v; });
+    if (v) $$('[data-acc]').forEach(function (b) { b.disabled = true; });
+    else pintarAcciones();
   }
 
   function aplicar(res) {
     state.ordenes  = res.ordenes || [];
     state.clientes = res.clientes || {};
+    aplicarPendientes();
     state.aviso    = res.aviso || null;
     state.periodo  = res.periodo || '';
     state.morosos  = res.morosos || [];
@@ -769,7 +823,43 @@ textarea.inp{
     return 'ok';
   }
 
+  /* Estado pendiente: lo que se acaba de ordenar, mientras el sync de Mi VGA (cada 5 min) lo alcanza */
+  var PENDIENTE = {};
+  var VENTANA_PENDIENTE = 10 * 60 * 1000;
+
+  function cumplePendiente(c, tipo) {
+    if (tipo === 'reducir') return esReducido(c);
+    if (tipo === 'suspender') return esSuspendido(c);
+    return !esReducido(c) && !esSuspendido(c);
+  }
+
+  function aplicarPendientes() {
+    var ahora = Date.now();
+    Object.keys(PENDIENTE).forEach(function (red) {
+      var p = PENDIENTE[red], c = state.clientes[red];
+      if (!c || ahora - p.t > VENTANA_PENDIENTE || cumplePendiente(c, p.tipo)) { delete PENDIENTE[red]; return; }
+      c.perfil = p.tipo === 'reducir' ? 'PLAN REDUCIDO' : (p.tipo === 'suspender' ? 'PLAN SUSPENDIDO' : 'REACTIVADO');
+    });
+  }
+
+  /* Habilita o deshabilita las acciones según el estado actual de la red */
+  function pintarAcciones() {
+    var red = $('red').value, c = state.clientes[red] || {};
+    var susp = esSuspendido(c), redu = esReducido(c), nota = '';
+    $$('[data-acc]').forEach(function (b) {
+      var tipo = b.getAttribute('data-acc'), off = false;
+      if (tipo === 'reducir') {
+        if (susp) { off = true; nota = 'Esta red está suspendida: para reactivarla, registra el pago.'; }
+        else if (redu) { off = true; nota = 'Esta red ya está reducida a 1 Mbps.'; }
+      }
+      if (tipo === 'suspender' && susp) { off = true; nota = 'Esta red ya está suspendida. Para reactivarla, registra el pago.'; }
+      b.disabled = off;
+    });
+    $('accNota').textContent = nota;
+  }
+
   function pintarFicha() {
+    pintarAcciones();
     var red = $('red').value, c = state.clientes[red], el = $('ficha');
     if (!c) { el.innerHTML = '<div class="f-nota">Sin datos de ' + esc(red) + ' en la pestaña “Clientes”.</div>'; return; }
     var ult = null;
@@ -793,6 +883,7 @@ textarea.inp{
     var el = $('avActual'), a = state.aviso;
     var activo = a && a.estado && a.estado !== 'Normal';
     el.classList.toggle('on', !!activo);
+    $('accAvRes').textContent = a ? (activo ? a.estado : 'Normal') : '';
     if (!a) { el.textContent = '—'; return; }
     el.textContent = (activo ? a.estado + (a.zona ? ' · ' + a.zona : '') + ': “' + a.mensaje + '”' : 'Normal: “' + a.mensaje + '”') +
       (a.actualizado ? '  (' + a.actualizado + ')' : '');
@@ -849,6 +940,7 @@ textarea.inp{
         '<span class="chip ' + cls + '">' + esc(chip) + '</span></div>';
     }).join('');
     $('nMorosos').textContent = state.morosos.length;
+    $('accCobRes').textContent = state.periodo ? state.morosos.length + ' sin pagar' : '';
     $('cobPeriodo').textContent = state.periodo || '—';
     $('btnMorosos').disabled = state.morosos.length === 0;
   }
@@ -943,6 +1035,8 @@ textarea.inp{
       t.querySelector('b').textContent = n ? n : '';
     });
 
+    var enCurso = todos.filter(FILTROS.curso).length;
+    $('accOrdRes').textContent = enCurso ? enCurso + ' en curso' : (todos.length ? todos.length + ' órdenes' : '');
     var lista = todos.filter(FILTROS[state.filtro] || FILTROS.todas);
 
     if (!lista.length) {
@@ -1048,6 +1142,7 @@ textarea.inp{
         return false;
       }
 
+      if (datos.accion === 'crear' && datos.red && datos.tipo) PENDIENTE[datos.red] = { tipo: datos.tipo, t: Date.now() };
       aplicar(res);
       pintar();
       setSub('Actualizado ' + hora(state.ultima));
@@ -1257,6 +1352,16 @@ textarea.inp{
   });
   window.addEventListener('online', function () {
     if (state.clave && !state.ocupado) listar(true);
+  });
+
+  /* Secciones plegables */
+  $$('[data-acc-toggle]').forEach(function (b) {
+    b.onclick = function () {
+      var sec = $(b.getAttribute('data-acc-toggle'));
+      var abierto = sec.classList.toggle('is-open');
+      sec.querySelector('.acc-body').classList.toggle('hidden', !abierto);
+      b.setAttribute('aria-expanded', abierto ? 'true' : 'false');
+    };
   });
 
   mostrarPanel(false);
