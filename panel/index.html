@@ -400,6 +400,24 @@ textarea.inp{
 .c-susp{background:rgba(248,113,113,.13);color:#fecaca;border-color:rgba(248,113,113,.44)}
 .c-red{background:rgba(167,139,250,.14);color:#ddd6fe;border-color:rgba(167,139,250,.44)}
 
+/* ---------- encabezado, banner, incidencias y bitácora ---------- */
+.logo-img{display:block;width:42px;height:42px;flex:0 0 auto;border-radius:13px;object-fit:cover;box-shadow:0 8px 24px rgba(34,211,238,.28)}
+.ver{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--muted);-webkit-text-fill-color:var(--muted);background:none;vertical-align:middle;margin-left:4px}
+.banner{border-color:rgba(245,158,11,.55);background:rgba(245,158,11,.08)}
+.ban-tit{font-size:15px;font-weight:800;color:#fde68a;margin-bottom:6px}
+.ban-txt{font-size:13.5px;color:var(--text-2);margin-bottom:10px;line-height:1.5}
+.inc-item{display:flex;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.inc-item:first-child{border-top:0;padding-top:2px}
+.inc-ico{font-size:18px;line-height:1.3}
+.inc-item b{font-size:14px}
+.inc-det{font-size:12px;color:var(--text-3);font-family:var(--mono);margin-top:2px}
+.inc-ext{font-size:12.5px;color:var(--text-2);margin-top:4px}
+.bit-item{padding:12px 0;border-top:1px solid var(--line)}
+.bit-item:first-child{border-top:0;padding-top:2px}
+.bit-tit{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.bit-tit span{font-size:12px;color:var(--muted);font-family:var(--mono)}
+.bit-item ul{padding-left:18px;font-size:13.5px;color:var(--text-2);line-height:1.55}
+
 /* ---------- resumen de cobranza ---------- */
 .cob-res{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
 .cob-res div{background:var(--well);border:1px solid var(--line);border-radius:11px;padding:9px 8px;text-align:center;min-width:0}
@@ -509,9 +527,9 @@ textarea.inp{
 <main class="wrap">
   <header class="top">
     <div class="brand">
-      <div class="logo">VGA</div>
+      <img class="logo-img" src="logo-vga.png" alt="VGA Fibra" width="42" height="42">
       <div>
-        <h1>Panel <span>Fibra</span></h1>
+        <h1>Panel <span>Fibra</span> <em class="ver">v12</em></h1>
         <p class="sub" id="sub">Uso interno · ejecución en menos de 1 min</p>
       </div>
     </div>
@@ -536,6 +554,27 @@ textarea.inp{
 
   <!-- PANEL -->
   <div id="vPanel" class="hidden">
+    <section class="card banner hidden" id="bannerRouter" role="status">
+      <p class="ban-tit">⚠️ Nodo sin respuesta</p>
+      <p class="ban-txt" id="bannerRouterTxt"></p>
+      <p class="ban-txt">Al cliente: verificar el suministro de energía de la zona. En la app, publica el aviso de falla eléctrica con la afectación.</p>
+      <button class="btn b-red" id="btnFalla" type="button">📢 Preparar aviso de falla eléctrica</button>
+    </section>
+
+    <section class="card acc" id="secIncidencias">
+      <button type="button" class="acc-head" data-acc-toggle="secIncidencias" aria-expanded="false">
+        <span class="acc-title">Incidencias</span>
+        <span class="acc-res" id="accIncRes"></span>
+        <span class="acc-chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="acc-body hidden">
+        <label for="incPeriodo">Periodo</label>
+        <select id="incPeriodo"><option value="hoy">Hoy</option><option value="semana">Últimos 7 días</option></select>
+        <div id="incLista" style="margin-top:12px"><p class="nota">Cargando…</p></div>
+        <p class="nota">Desconexiones de más de 5 min. Hora aproximada: Mi VGA se sincroniza cada 5 min.</p>
+      </div>
+    </section>
+
     <section class="card">
       <label for="red">Red del cliente</label>
       <select id="red"></select>
@@ -658,6 +697,18 @@ textarea.inp{
       </div>
     </section>
 
+    <section class="card acc" id="secBitacora">
+      <button type="button" class="acc-head" data-acc-toggle="secBitacora" aria-expanded="false">
+        <span class="acc-title">Bitácora</span>
+        <span class="acc-res">v12</span>
+        <span class="acc-chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="acc-body hidden">
+        <p class="nota" id="bitApi" style="text-align:left">Revisando la API…</p>
+        <div id="bitLista"></div>
+      </div>
+    </section>
+
     <p class="nota">VGA00 y VGA24 solo admiten cambio de plan: no entran a cobranza, no se reducen, suspenden ni marcan.</p>
   </div>
 </main>
@@ -682,6 +733,11 @@ textarea.inp{
 
   /* Pega aquí la URL /exec de tu "VGA Router API" (no es secreta). */
   var API = "https://script.google.com/macros/s/AKfycbwV_UOnBhlZ2fwap9at7k0pevGSrzj5p6L2c3bl1LOJFPTkkG9CPwsm91mZYmfCK9KS/exec";
+
+  var PANEL_VERSION = 'v12';
+  var API_ESPERADA  = 'VGA-API v11';
+  var LATIDO_MIN    = 3;   // el router pide órdenes cada minuto: más de 3 min sin pedirlas = nodo sin respuesta
+  var DESC_MIN      = 5;   // desconexiones de menos de 5 min no se muestran
 
   var REFRESCO  = 20000;
   var TIMEOUT   = 25000;
@@ -709,11 +765,96 @@ textarea.inp{
   function leerClave()     { try { return localStorage.getItem(CLAVE_KEY) || ''; } catch (e) { return ''; } }
   function borrarClave()   { try { localStorage.removeItem(CLAVE_KEY); } catch (e) {} }
 
+  /* Mensaje según la causa: teléfono sin internet, servidor que no responde o error de red */
   function mensajeError(err) {
-    if (!err) return 'Error desconocido.';
-    if (err.name === 'AbortError') return 'El servidor tardó demasiado. Revisa tu conexión.';
-    if (navigator.onLine === false) return 'Sin conexión a internet.';
-    return 'Sin conexión con el servidor. ' + (err.message ? '(' + err.message + ')' : '');
+    if (navigator.onLine === false) return 'Sin internet en este teléfono. Revisa tu WiFi o tus datos y toca Actualizar.';
+    if (err && err.name === 'AbortError') return 'El servidor no respondió a tiempo. Revisa tu internet y toca Actualizar.';
+    return 'No hay conexión con el servidor. Revisa tu internet y toca Actualizar.';
+  }
+
+  /* Incidencias: las desconexiones de menos de DESC_MIN no se muestran; las caídas del nodo y los avisos sí */
+  function incVisibles(incs, periodo, ahora) {
+    var hoy = new Date(ahora); hoy.setHours(0, 0, 0, 0);
+    var desde = periodo === 'hoy' ? hoy.getTime() : ahora - 7 * 24 * 3600 * 1000;
+    return (incs || []).filter(function (x) {
+      if (x.inicio < desde) return false;
+      if (x.tipo === 'desconexion' && ((x.fin || ahora) - x.inicio) < DESC_MIN * 60000) return false;
+      return true;
+    });
+  }
+  function horaCorta(ms) { return new Date(ms).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false }); }
+  function incTexto(x, ahora) {
+    var fin = x.fin || 0, dur = Math.round(((fin || ahora) - x.inicio) / 60000);
+    var cuando = new Date(x.inicio).toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit' });
+    var rango = horaCorta(x.inicio) + ' → ' + (fin ? horaCorta(fin) : 'sigue');
+    if (x.tipo === 'router') return { ico: '🔌', tit: 'Nodo sin respuesta', det: cuando + ' · ' + rango + ' · ' + dur + ' min', ext: 'Posible corte de luz o de internet en el nodo.' };
+    if (x.tipo === 'aviso') return { ico: '📢', tit: 'Aviso publicado', det: cuando + ' · ' + horaCorta(x.inicio), ext: x.detalle || '(se quitó el aviso)' };
+    return { ico: '📴', tit: x.red + ' sin conexión', det: cuando + ' · ' + rango + ' · ' + dur + ' min' + (fin ? '' : ' (en curso)'), ext: '' };
+  }
+  function pintarIncidencias() {
+    var ahora = Date.now(), lista = incVisibles(state.incidencias, $('incPeriodo').value, ahora);
+    var hoyN = incVisibles(state.incidencias, 'hoy', ahora).length;
+    $('accIncRes').textContent = hoyN ? hoyN + ' hoy' : 'Sin incidencias hoy';
+    $('incLista').innerHTML = lista.length ? lista.map(function (x) {
+      var t = incTexto(x, ahora);
+      return '<div class="inc-item"><span class="inc-ico">' + t.ico + '</span><div><b>' + esc(t.tit) + '</b>' +
+        '<div class="inc-det">' + esc(t.det) + '</div>' + (t.ext ? '<div class="inc-ext">' + esc(t.ext) + '</div>' : '') + '</div></div>';
+    }).join('') : '<p class="nota">Sin incidencias en este periodo.</p>';
+  }
+
+  /* Banner: el router no pidió órdenes en LATIDO_MIN minutos */
+  function routerCaido(ahora) { return !!state.routerUltimo && ahora - state.routerUltimo > LATIDO_MIN * 60000; }
+  function pintarBanner() {
+    var caido = routerCaido(Date.now());
+    $('bannerRouter').classList.toggle('hidden', !caido);
+    if (caido) $('bannerRouterTxt').textContent = 'El router no responde desde ' + horaCorta(state.routerUltimo) + '. Posible corte de luz o de internet en el nodo.';
+  }
+
+  /* Bitácora: cada versión del panel y lo que cambió */
+  var BITACORA = [
+    { v: '12', fecha: '05/12/2026', api: 'v11', cambios: [
+      'Sección Incidencias: caídas del nodo, desconexiones de clientes de más de 5 min y avisos publicados. Filtro Hoy o Últimos 7 días.',
+      'Aviso cuando el router no responde, con botón para preparar el aviso de falla eléctrica.',
+      'Mensajes claros cuando el teléfono no tiene internet o el servidor no responde.',
+      'Logo nuevo en el encabezado, versión visible y esta bitácora.'
+    ]},
+    { v: '11', fecha: '05/12/2026', api: 'v10', cambios: [
+      'Medición en vivo también para VGA00 y VGA24.',
+      'El selector de cambio de plan sigue a la red que eliges.'
+    ]},
+    { v: '10', fecha: '05/12/2026', api: 'v9', cambios: [
+      'Botón de medición apagado en VGA00 y VGA24 (se habilitó en la v11).'
+    ]},
+    { v: '9', fecha: '05/12/2026', api: 'v9', cambios: [
+      'Selector de redes tomado de Mi VGA, sin las redes deshabilitadas.',
+      'Resumen de cobranza: esperado, cobrado, falta y reconexión, con buscador por red.',
+      'Cada orden lleva su propio estado: si el router la marca con error, se muestra el motivo.',
+      'La clave viaja en el cuerpo de la petición (POST), no en la URL.'
+    ]},
+    { v: '8', fecha: '05/12/2026', api: 'v8', cambios: [
+      'Cambiar plan y Restaurar plan desde el panel.',
+      'Velocidad actual en la ficha de cada red.',
+      'VGA00 y VGA24 solo admiten cambio de plan.',
+      'Se quitó el cobro que salía en VGA25.'
+    ]},
+    { v: '1–7', fecha: '', api: 'v7', cambios: [
+      'Diseño nuevo, sesión que no se cae al recargar, secciones plegables para móvil y botones según el estado de la red.'
+    ]}
+  ];
+  function pintarBitacora() {
+    $('bitLista').innerHTML = BITACORA.map(function (b) {
+      return '<div class="bit-item"><div class="bit-tit"><b>Panel v' + esc(b.v) + '</b><span>' +
+        esc(b.fecha ? b.fecha + ' · ' : '') + 'API ' + esc(b.api) + '</span></div><ul>' +
+        b.cambios.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>';
+    }).join('');
+  }
+  /* Revisa qué versión de la API está publicada: si no es la esperada, el Apps Script no se actualizó */
+  function versionApi() {
+    fetch(API + '?action=version', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+      t = String(t || '').trim();
+      $('bitApi').textContent = t === API_ESPERADA ? 'API en uso: ' + t + ' ✓' :
+        'API en uso: ' + (t || 'desconocida') + '. Este panel espera ' + API_ESPERADA + ': publica la nueva versión del Apps Script.';
+    }).catch(function () { $('bitApi').textContent = 'No pude revisar la versión de la API.'; });
   }
 
   function setSub(texto, esError) {
@@ -848,10 +989,14 @@ textarea.inp{
     state.aviso    = res.aviso || null;
     state.periodo  = res.periodo || '';
     state.morosos  = res.morosos || [];
+    state.incidencias  = res.incidencias || [];
+    state.routerUltimo = res.router_ultimo || 0;
     state.ultima   = new Date();
     pintarFicha();
     pintarAviso();
     pintarCobranza();
+    pintarIncidencias();
+    pintarBanner();
   }
 
   function dinero(n) { return '$' + Number(n || 0).toLocaleString('es-MX'); }
@@ -1184,6 +1329,7 @@ textarea.inp{
   function iniciarPoll() {
     pararPoll();
     state.timer = setInterval(function () {
+      pintarBanner(); // el aviso de nodo caído se revisa aunque el servidor no conteste
       if (!state.clave || document.hidden || state.ocupado) return;
       listar(true);
     }, REFRESCO);
@@ -1464,6 +1610,17 @@ textarea.inp{
     };
   });
 
+  $('incPeriodo').onchange = pintarIncidencias;
+  $('btnFalla').onclick = function () {
+    $('avEstado').value = 'Incidencia';
+    $('avTexto').value = 'Falla eléctrica en la zona. Estamos verificando el suministro de energía. El servicio de internet se ve afectado.';
+    $('avCnt').textContent = $('avTexto').value.length + ' / 120';
+    if (!$('secAviso').classList.contains('is-open')) document.querySelector('[data-acc-toggle="secAviso"]').click();
+    $('secAviso').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  pintarBitacora();
+  versionApi();
   mostrarPanel(false);
   autoEntrar();
 })();
