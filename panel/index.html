@@ -193,6 +193,18 @@ textarea.inp{height:auto;min-height:74px;padding:10px 14px;font-family:inherit;f
 .cnt{font-size:11.5px;color:var(--muted);text-align:right;margin:4px 0 10px}
 .m-inp{margin:-6px 0 16px}
 
+/* ---------- cobranza ---------- */
+.cob-tot{font-size:13px;color:var(--text2);margin-bottom:10px}
+.cob-tot b{color:var(--text)}
+.cob-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.cob-item:first-child{border-top:0;padding-top:2px}
+.cob-red{font-family:var(--mono);font-size:14px;color:var(--cyan)}
+.cob-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.c-ok{background:rgba(16,185,129,.14);color:#6ee7b7;border-color:rgba(16,185,129,.42)}
+.c-sin{background:rgba(251,191,36,.14);color:#fde68a;border-color:rgba(251,191,36,.42)}
+.c-susp{background:rgba(248,113,113,.14);color:#fecaca;border-color:rgba(248,113,113,.45)}
+.c-red{background:rgba(167,139,250,.14);color:#ddd6fe;border-color:rgba(167,139,250,.45)}
+
 /* ---------- toasts ---------- */
 .toasts{
   position:fixed;left:50%;transform:translateX(-50%);
@@ -305,6 +317,20 @@ textarea.inp{height:auto;min-height:74px;padding:10px 14px;font-family:inherit;f
     </section>
 
     <section class="card">
+      <div class="hdr"><h2>Cobranza</h2></div>
+      <p class="cob-tot">Periodo <b id="cobPeriodo">—</b> · Morosos sin pago: <b id="nMorosos">0</b></p>
+      <div class="tabs" id="cobTabs">
+        <button class="tab on" data-cf="todos" type="button">Todos <b></b></button>
+        <button class="tab" data-cf="sin" type="button">Sin pagar <b></b></button>
+        <button class="tab" data-cf="pagados" type="button">Pagados <b></b></button>
+        <button class="tab" data-cf="susp" type="button">Suspendidos <b></b></button>
+      </div>
+      <div id="cobLista"><p class="nota">Cargando…</p></div>
+      <button class="btn b-red" id="btnMorosos" type="button" style="margin-top:12px">📋 Marcar morosos</button>
+      <p class="nota">Solo marca; el corte es el día 30. Úsalo del día 20 al 29.</p>
+    </section>
+
+    <section class="card">
       <h2 class="card-title">Aviso de red</h2>
       <div class="av-actual" id="avActual">Cargando…</div>
       <div class="acts-row" style="margin-bottom:10px">
@@ -372,7 +398,8 @@ textarea.inp{height:auto;min-height:74px;padding:10px 14px;font-family:inherit;f
   var $  = function (id) { return document.getElementById(id); };
   var $$ = function (sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); };
 
-  var state = { clave: '', ordenes: [], clientes: {}, aviso: null, filtro: 'todas', ocupado: false, ultima: null, timer: null };
+  var state = { clave: '', ordenes: [], clientes: {}, aviso: null, filtro: 'todas', ocupado: false, ultima: null, timer: null,
+                periodo: '', morosos: [], cobFiltro: 'todos' };
 
   /* ================= utilidades ================= */
   function esc(s) {
@@ -518,9 +545,12 @@ textarea.inp{height:auto;min-height:74px;padding:10px 14px;font-family:inherit;f
     state.ordenes  = res.ordenes || [];
     state.clientes = res.clientes || {};
     state.aviso    = res.aviso || null;
+    state.periodo  = res.periodo || '';
+    state.morosos  = res.morosos || [];
     state.ultima   = new Date();
     pintarFicha();
     pintarAviso();
+    pintarCobranza();
   }
 
   function dinero(n) { return '$' + Number(n || 0).toLocaleString('es-MX'); }
@@ -547,6 +577,7 @@ textarea.inp{height:auto;min-height:74px;padding:10px 14px;font-family:inherit;f
       '<div class="f-cel"><span>Periodo pagado</span><b>' + esc(c.periodo || '—') + '</b></div>' +
       con +
       (c.nota ? '<div class="f-nota">📝 ' + esc(c.nota) + '</div>' : '') +
+      (cobrarTxt(c) ? '<div class="f-nota">💰 ' + esc(cobrarTxt(c)) + '</div>' : '') +
       '<button class="btn b-vivo" id="btnVivo" type="button">📈 Ver consumo en vivo</button>' +
       (ult ? '<div class="f-ult">Última orden: ' + esc(NOMBRES[ult.accion] || ult.accion) + ' · ' + esc(ult.estado) + ' · ' + esc(ult.creada) + '</div>' : '');
   }
@@ -558,6 +589,62 @@ textarea.inp{height:auto;min-height:74px;padding:10px 14px;font-family:inherit;f
     if (!a) { el.textContent = '—'; return; }
     el.textContent = (activo ? a.estado + (a.zona ? ' · ' + a.zona : '') + ': “' + a.mensaje + '”' : 'Normal: “' + a.mensaje + '”') +
       (a.actualizado ? '  (' + a.actualizado + ')' : '');
+  }
+
+  /* ================= cobranza ================= */
+  var SIN_COBRO = { VGA00: 1, VGA24: 1, VGA25: 1 };
+  var RECONEXION = 50;
+
+  function montoMensual(c) { return Number(String(c.mensualidad || '').replace(/[^0-9.]/g, '')) || 0; }
+  function esSuspendido(c) { return /SUSPENDIDO/i.test(String(c.perfil || '')); }
+  function esReducido(c)   { return /REDUCIDO/i.test(String(c.perfil || '')); }
+
+  function cobrarTxt(c) {
+    if (!c || c.pagado) return '';
+    var m = montoMensual(c);
+    if (!m) return '';
+    return esSuspendido(c) ? 'Cobrar ' + dinero(m) + ' + ' + dinero(RECONEXION) + ' de reconexión' : 'Cobrar ' + dinero(m);
+  }
+
+  function pintarCobranza() {
+    var redes = Object.keys(state.clientes).filter(function (r) { return !EXCLUIR[r] && !SIN_COBRO[r]; }).sort();
+    var items = redes.map(function (r) {
+      var c = state.clientes[r];
+      return { red: r, c: c, pagado: !!c.pagado, susp: esSuspendido(c) };
+    });
+    var cuenta = { todos: items.length, sin: 0, pagados: 0, susp: 0 };
+    items.forEach(function (it) {
+      if (it.pagado) cuenta.pagados++; else cuenta.sin++;
+      if (it.susp) cuenta.susp++;
+    });
+    $$('#cobTabs .tab').forEach(function (t) {
+      t.querySelector('b').textContent = cuenta[t.getAttribute('data-cf')] || '';
+    });
+    var f = state.cobFiltro;
+    var lista = items.filter(function (it) {
+      if (f === 'sin') return !it.pagado;
+      if (f === 'pagados') return it.pagado;
+      if (f === 'susp') return it.susp;
+      return true;
+    });
+    var cont = $('cobLista');
+    if (!items.length) cont.innerHTML = '<p class="nota">Sin clientes cargados todavía.</p>';
+    else if (!lista.length) cont.innerHTML = '<p class="nota">Nadie en este filtro.</p>';
+    else cont.innerHTML = lista.map(function (it) {
+      var chip, cls;
+      if (it.pagado)             { chip = 'Pagó' + (it.c.pago_fecha ? ' ' + it.c.pago_fecha : ''); cls = 'c-ok'; }
+      else if (it.susp)          { chip = 'Suspendido'; cls = 'c-susp'; }
+      else if (esReducido(it.c)) { chip = 'Reducido'; cls = 'c-red'; }
+      else                       { chip = 'Sin pagar'; cls = 'c-sin'; }
+      var cobro = cobrarTxt(it.c);
+      return '<div class="cob-item" data-red="' + esc(it.red) + '">' +
+        '<div><b class="cob-red">' + esc(it.red) + '</b>' +
+        '<div class="cob-sub">' + esc(it.c.plan || '') + (cobro ? ' · ' + esc(cobro) : '') + '</div></div>' +
+        '<span class="chip ' + cls + '">' + esc(chip) + '</span></div>';
+    }).join('');
+    $('nMorosos').textContent = state.morosos.length;
+    $('cobPeriodo').textContent = state.periodo || '—';
+    $('btnMorosos').disabled = state.morosos.length === 0;
   }
 
   /* ================= consumo en vivo ================= */
@@ -880,6 +967,34 @@ textarea.inp{height:auto;min-height:74px;padding:10px 14px;font-family:inherit;f
   }
 
   /* ================= eventos ================= */
+  $('btnMorosos').onclick = function () {
+    var n = state.morosos.length;
+    if (!n) { toast('No hay morosos por marcar.', 'info'); return; }
+    var antes = new Date().getDate() < 20
+      ? ' Todavía no empieza la ventana de pago (día 20): quien pague después también quedaría marcado.' : '';
+    confirmar('Marcar morosos', n + ' redes sin pago en ' + state.periodo + ': ' + state.morosos.join(', ') +
+      '. Solo se marcan; nadie se reduce hasta el día 30.' + antes, false, 'Marcar').then(function (si) {
+      if (!si) return;
+      enviar({ accion: 'mora' }, $('btnMorosos'), 'Marcando…').then(function (ok) {
+        if (ok) toast('Orden enviada. Se confirma en un minuto.', 'ok');
+      });
+    });
+  };
+  $('cobLista').addEventListener('click', function (e) {
+    var it = e.target.closest ? e.target.closest('.cob-item') : null;
+    if (!it) return;
+    $('red').value = it.getAttribute('data-red');
+    pintarFicha();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  $$('#cobTabs .tab').forEach(function (t) {
+    t.onclick = function () {
+      state.cobFiltro = t.getAttribute('data-cf');
+      $$('#cobTabs .tab').forEach(function (x) { x.classList.toggle('on', x === t); });
+      pintarCobranza();
+    };
+  });
+
   $('entrar').onclick = entrar;
   $('clave').addEventListener('keydown', function (e) { if (e.key === 'Enter') entrar(); });
 
