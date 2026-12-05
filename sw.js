@@ -1,18 +1,18 @@
-/* VGA Panel — Service Worker */
-const CACHE_NAME = "vga-panel-v1-2026-12-05";   // ← cámbialo en CADA despliegue
+/* Mi VGA — Service Worker (Raíz de vgafibra.github.io) */
+const CACHE_NAME = "mi-vga-pwa-v6";
 
-// Debe coincidir con el nombre real de tu HTML en el repo.
-// Si GitHub Pages sirve index.html, pon "./index.html" en lugar de "./panel_index_v7.html".
 const APP_SHELL = [
-  "./panel_index_v7.html",
-  "./manifest.webmanifest",
-  "./icon-192.png"
+  "./app.html",
+  "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./apple-touch-icon.png"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL).catch(() => {}))  // tolerante: si falta un ícono, no revienta
+      .then((cache) => cache.addAll(APP_SHELL).catch(() => {}))
       .then(() => self.skipWaiting())
   );
 });
@@ -22,7 +22,7 @@ self.addEventListener("activate", (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME)
+          .filter((key) => key !== CACHE_NAME && key.startsWith("mi-vga-pwa-"))
           .map((key) => caches.delete(key))
       )
     ).then(() => self.clients.claim())
@@ -35,14 +35,14 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
 
-  // Nunca cachear Apps Script (datos vivos del MikroTik)
+  // Nunca cachear Apps Script ni servicios externos
   if (url.hostname.includes("script.google.com") || url.hostname.includes("googleusercontent.com")) {
     return;
   }
   if (url.origin !== self.location.origin) return;
 
-  // HTML → red primero, fallback a caché
-  if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname === "/") {
+  // Navegación / HTML -> red primero, fallback a ./app.html en caché
+  if (req.mode === "navigate" || url.pathname.endsWith(".html")) {
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -53,13 +53,13 @@ self.addEventListener("fetch", (event) => {
           return res;
         })
         .catch(() =>
-          caches.match(req).then((cached) => cached || caches.match("./panel_index_v7.html"))
+          caches.match(req).then((cached) => cached || caches.match("./app.html"))
         )
     );
     return;
   }
 
-  // Íconos y manifest → caché primero con refresco en segundo plano
+  // Manifest e íconos -> caché primero con actualización en segundo plano
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)
