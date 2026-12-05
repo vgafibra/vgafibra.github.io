@@ -400,6 +400,16 @@ textarea.inp{
 .c-susp{background:rgba(248,113,113,.13);color:#fecaca;border-color:rgba(248,113,113,.44)}
 .c-red{background:rgba(167,139,250,.14);color:#ddd6fe;border-color:rgba(167,139,250,.44)}
 
+/* ---------- resumen de cobranza ---------- */
+.cob-res{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.cob-res div{background:var(--well);border:1px solid var(--line);border-radius:11px;padding:9px 8px;text-align:center;min-width:0}
+.cob-res span{display:block;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.cob-res b{display:block;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cob-res .falta{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.07)}
+.cob-res .falta b{color:#fde68a}
+.cob-res small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.cob-buscar{height:44px;font-size:15px;margin-bottom:12px}
+
 /* ---------- toasts ---------- */
 .toasts{
   position:fixed;left:50%;transform:translateX(-50%);
@@ -583,6 +593,13 @@ textarea.inp{
       </button>
       <div class="acc-body hidden">
       <p class="cob-tot">Periodo <b id="cobPeriodo">—</b> · Morosos sin pago: <b id="nMorosos">0</b></p>
+      <div class="cob-res">
+        <div><span>Esperado</span><b id="cobEsp">$0</b></div>
+        <div><span>Cobrado</span><b id="cobCob">$0</b></div>
+        <div class="falta"><span>Falta</span><b id="cobFal">$0</b><small id="cobFalN"></small></div>
+      </div>
+      <p class="cob-tot" id="cobReco"></p>
+      <input class="inp cob-buscar" id="cobBuscar" type="search" placeholder="Buscar red, ej. VGA12" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <div class="tabs" id="cobTabs">
         <button class="tab on" data-cf="todos" type="button">Todos <b></b></button>
         <button class="tab" data-cf="sin" type="button">Sin pagar <b></b></button>
@@ -750,29 +767,38 @@ textarea.inp{
     if (e.key === 'Escape' && !$('modal').classList.contains('hidden')) cerrarConfirm(false);
   });
 
-  (function llenarRedes() {
+  /* Redes activas: las que trae Mi VGA y no están deshabilitadas */
+  function redesActivas() {
+    return Object.keys(state.clientes).filter(function (r) {
+      return /^VGA\d{2}$/.test(r) && !state.clientes[r].deshabilitado;
+    }).sort();
+  }
+
+  /* Llena el selector con las redes activas y conserva la que estaba elegida */
+  function llenarRedes() {
+    var sel = $('red'), anterior = sel.value, redes = redesActivas();
     var frag = document.createDocumentFragment();
-    for (var i = 0; i <= 40; i++) {
-      var r = 'VGA' + (i < 10 ? '0' : '') + i;
+    redes.forEach(function (r) {
       var o = document.createElement('option');
       o.value = r; o.textContent = r;
       frag.appendChild(o);
-    }
-    $('red').appendChild(frag);
-  })();
+    });
+    sel.innerHTML = '';
+    sel.appendChild(frag);
+    if (redes.indexOf(anterior) >= 0) sel.value = anterior;
+  }
 
   function api(datos) {
-    var params = { clave: state.clave, _: Date.now() };
+    var params = { clave: state.clave };
     for (var k in datos) if (Object.prototype.hasOwnProperty.call(datos, k)) params[k] = datos[k];
-
-    var q = Object.keys(params).map(function (k) {
-      return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
-    }).join('&');
 
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
     var t = setTimeout(function () { if (ctrl) ctrl.abort(); }, TIMEOUT);
 
-    return fetch(API + '?' + q, { method: 'GET', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+    /* POST: la clave viaja en el cuerpo, no en la URL. text/plain evita el preflight de CORS. */
+    return fetch(API, { method: 'POST', cache: 'no-store', redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(params), signal: ctrl ? ctrl.signal : undefined })
       .then(function (r) {
         return r.text().then(function (txt) {
           try { return JSON.parse(txt); }
@@ -817,6 +843,7 @@ textarea.inp{
     state.ordenes  = res.ordenes || [];
     state.clientes = res.clientes || {};
     aplicarPendientes();
+    llenarRedes();
     state.aviso    = res.aviso || null;
     state.periodo  = res.periodo || '';
     state.morosos  = res.morosos || [];
@@ -854,10 +881,21 @@ textarea.inp{
     return 'REACTIVADO';
   }
 
+  function ordenPorId(id) {
+    for (var i = 0; i < state.ordenes.length; i++) if (state.ordenes[i].id === id) return state.ordenes[i];
+    return null;
+  }
+
+  /* Si el router dejó la orden en error, vencida o cancelada, el estado temporal se quita: no tapa el resultado */
   function aplicarPendientes() {
     var ahora = Date.now();
     Object.keys(PENDIENTE).forEach(function (red) {
-      var p = PENDIENTE[red], c = state.clientes[red];
+      var p = PENDIENTE[red], c = state.clientes[red], o = p.id ? ordenPorId(p.id) : null;
+      if (o && (o.estado === 'error' || o.estado === 'vencida' || o.estado === 'cancelada')) {
+        delete PENDIENTE[red];
+        if (o.estado !== 'cancelada') toast('No se aplicó en ' + red + ': ' + (o.resultado || o.estado), 'err');
+        return;
+      }
       if (!c || ahora - p.t > VENTANA_PENDIENTE || cumplePendiente(c, p)) { delete PENDIENTE[red]; return; }
       c.perfil = textoPendiente(p);
     });
@@ -938,12 +976,33 @@ textarea.inp{
     return esSuspendido(c) ? 'Cobrar ' + dinero(m) + ' + ' + dinero(RECONEXION) + ' de reconexión' : 'Cobrar ' + dinero(m);
   }
 
+  /* Resumen del mes: esperado, cobrado y lo que falta. La reconexión de las suspendidas sin pagar va aparte */
+  function pintarResumen(items) {
+    var r = { esperado: 0, cobrado: 0, falta: 0, nFalta: 0, nSusp: 0 };
+    items.forEach(function (it) {
+      var m = montoMensual(it.c);
+      r.esperado += m;
+      if (it.pagado) { r.cobrado += m; return; }
+      r.falta += m; r.nFalta++;
+      if (it.susp) r.nSusp++;
+    });
+    var reco = r.nSusp * RECONEXION;
+    $('cobEsp').textContent = dinero(r.esperado);
+    $('cobCob').textContent = dinero(r.cobrado);
+    $('cobFal').textContent = dinero(r.falta);
+    $('cobFalN').textContent = r.nFalta + (r.nFalta === 1 ? ' red' : ' redes');
+    $('cobReco').textContent = r.nSusp
+      ? 'Reconexión: ' + dinero(reco) + ' (' + r.nSusp + (r.nSusp === 1 ? ' red suspendida' : ' redes suspendidas') + ' sin pagar). Total por cobrar: ' + dinero(r.falta + reco) + '.'
+      : 'Total por cobrar: ' + dinero(r.falta) + '.';
+  }
+
   function pintarCobranza() {
-    var redes = Object.keys(state.clientes).filter(function (r) { return !EXCLUIR[r] && !SIN_COBRO[r]; }).sort();
+    var redes = redesActivas().filter(function (r) { return !EXCLUIR[r] && !SIN_COBRO[r]; });
     var items = redes.map(function (r) {
       var c = state.clientes[r];
       return { red: r, c: c, pagado: !!c.pagado, susp: esSuspendido(c) };
     });
+    pintarResumen(items);
     var cuenta = { todos: items.length, sin: 0, pagados: 0, susp: 0 };
     items.forEach(function (it) {
       if (it.pagado) cuenta.pagados++; else cuenta.sin++;
@@ -952,8 +1011,9 @@ textarea.inp{
     $$('#cobTabs .tab').forEach(function (t) {
       t.querySelector('b').textContent = cuenta[t.getAttribute('data-cf')] || '';
     });
-    var f = state.cobFiltro;
+    var f = state.cobFiltro, q = $('cobBuscar').value.trim().toUpperCase();
     var lista = items.filter(function (it) {
+      if (q && it.red.indexOf(q) < 0) return false;
       if (f === 'sin') return !it.pagado;
       if (f === 'pagados') return it.pagado;
       if (f === 'susp') return it.susp;
@@ -1177,7 +1237,7 @@ textarea.inp{
         return false;
       }
 
-      if (datos.accion === 'crear' && datos.red && datos.tipo) PENDIENTE[datos.red] = { tipo: datos.tipo, plan: datos.plan || '', t: Date.now() };
+      if (datos.accion === 'crear' && datos.red && datos.tipo) PENDIENTE[datos.red] = { tipo: datos.tipo, plan: datos.plan || '', id: res.orden || '', t: Date.now() };
       aplicar(res);
       pintar();
       setSub('Actualizado ' + hora(state.ultima));
@@ -1352,6 +1412,7 @@ textarea.inp{
 
   $('ref').onclick = function () { listar(false); };
   $('red').onchange = function () { ponerPerfil(); pintarFicha(); };
+  $('cobBuscar').addEventListener('input', pintarCobranza);
   $('ficha').addEventListener('click', function (e) {
     if (e.target && e.target.id === 'btnVivo') vivoIniciar($('red').value);
   });
