@@ -1,17 +1,18 @@
-/* VGA Fibra — Service Worker PWA (Android + iPhone) */
-const CACHE_NAME = "mi-vga-pwa-v6";
+/* VGA Panel — Service Worker */
+const CACHE_NAME = "vga-panel-v1-2026-12-05";   // ← cámbialo en CADA despliegue
+
+// Debe coincidir con el nombre real de tu HTML en el repo.
+// Si GitHub Pages sirve index.html, pon "./index.html" en lugar de "./panel_index_v7.html".
 const APP_SHELL = [
-  "./app.html",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./apple-touch-icon.png"
+  "./panel_index_v7.html",
+  "./manifest.webmanifest",
+  "./icon-192.png"
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) => cache.addAll(APP_SHELL).catch(() => {}))  // tolerante: si falta un ícono, no revienta
       .then(() => self.skipWaiting())
   );
 });
@@ -34,16 +35,14 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
 
-  // Nunca cachear llamadas a Google Apps Script (datos vivos del MikroTik)
+  // Nunca cachear Apps Script (datos vivos del MikroTik)
   if (url.hostname.includes("script.google.com") || url.hostname.includes("googleusercontent.com")) {
     return;
   }
-
-  // Solo cachear archivos del mismo dominio
   if (url.origin !== self.location.origin) return;
 
-  // Para navegaciones / HTML: red primero para recibir mejoras, respaldo en caché si está sin internet
-  if (req.mode === "navigate" || url.pathname.endsWith(".html")) {
+  // HTML → red primero, fallback a caché
+  if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname === "/") {
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -53,12 +52,14 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req).then((cached) => cached || caches.match("./app.html")))
+        .catch(() =>
+          caches.match(req).then((cached) => cached || caches.match("./panel_index_v7.html"))
+        )
     );
     return;
   }
 
-  // Para íconos y manifest: caché primero con actualización en segundo plano
+  // Íconos y manifest → caché primero con refresco en segundo plano
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)
