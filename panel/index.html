@@ -400,6 +400,23 @@ textarea.inp{
 .c-susp{background:rgba(248,113,113,.13);color:#fecaca;border-color:rgba(248,113,113,.44)}
 .c-red{background:rgba(167,139,250,.14);color:#ddd6fe;border-color:rgba(167,139,250,.44)}
 
+/* ---------- ventana de progreso de orden ---------- */
+.orden-box{text-align:center}
+.orden-logo{display:block;width:56px;height:56px;border-radius:16px;margin:0 auto 12px;box-shadow:0 10px 28px rgba(34,211,238,.3)}
+.orden-box .orden-req{font-family:var(--mono);font-size:13.5px;color:var(--text);margin-bottom:16px}
+.orden-pasos{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px;text-align:left}
+.orden-pasos li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text-3)}
+.orden-pasos li.ok,.orden-pasos li.run{color:var(--text)}
+.orden-pasos li.err{color:#fca5a5}
+.paso-ico{width:26px;height:26px;flex:0 0 26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;border:1.5px solid var(--line-2);color:var(--muted)}
+.orden-pasos li.ok .paso-ico{background:rgba(16,185,129,.18);border-color:#10b981;color:#6ee7b7}
+.orden-pasos li.run .paso-ico{border-color:var(--cyan);color:var(--cyan);animation:pasoPulso 1s ease-in-out infinite}
+.orden-pasos li.err .paso-ico{background:rgba(239,68,68,.16);border-color:#ef4444;color:#fca5a5}
+@keyframes pasoPulso{50%{opacity:.35}}
+.orden-box .orden-msg{font-size:13.5px;color:var(--text-2);min-height:20px;margin-bottom:16px;line-height:1.5}
+.orden-box .orden-msg.ok{color:#6ee7b7}
+.orden-box .orden-msg.err{color:#fca5a5}
+
 /* ---------- encabezado, banner, incidencias y bitácora ---------- */
 .logo-img{display:block;width:42px;height:42px;flex:0 0 auto;border-radius:13px;object-fit:cover;box-shadow:0 8px 24px rgba(34,211,238,.28)}
 .ver{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--muted);-webkit-text-fill-color:var(--muted);background:none;vertical-align:middle;margin-left:4px}
@@ -529,7 +546,7 @@ textarea.inp{
     <div class="brand">
       <img class="logo-img" src="logo-vga.png" alt="VGA Fibra" width="42" height="42">
       <div>
-        <h1>Panel <span>Fibra</span> <em class="ver">v12</em></h1>
+        <h1>Panel <span>Fibra</span> <em class="ver">v13</em></h1>
         <p class="sub" id="sub">Uso interno · ejecución en menos de 1 min</p>
       </div>
     </div>
@@ -700,7 +717,7 @@ textarea.inp{
     <section class="card acc" id="secBitacora">
       <button type="button" class="acc-head" data-acc-toggle="secBitacora" aria-expanded="false">
         <span class="acc-title">Bitácora</span>
-        <span class="acc-res">v12</span>
+        <span class="acc-res">v13</span>
         <span class="acc-chev" aria-hidden="true">▾</span>
       </button>
       <div class="acc-body hidden">
@@ -712,6 +729,19 @@ textarea.inp{
     <p class="nota">VGA00 y VGA24 solo admiten cambio de plan: no entran a cobranza, no se reducen, suspenden ni marcan.</p>
   </div>
 </main>
+
+<div class="modal hidden" id="ordenModal" role="dialog" aria-modal="true" aria-labelledby="oTitulo">
+  <div class="modal-box orden-box">
+    <img class="orden-logo" src="logo-vga.png" alt="VGA Fibra" width="56" height="56">
+    <h3 id="oTitulo">Orden en proceso</h3>
+    <p class="orden-req" id="oReq"></p>
+    <ol class="orden-pasos" id="oPasos"></ol>
+    <p class="orden-msg" id="oMsg"></p>
+    <div class="modal-acts" style="grid-template-columns:1fr">
+      <button class="btn ghost" id="oCerrar" type="button">Cerrar</button>
+    </div>
+  </div>
+</div>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
@@ -734,7 +764,7 @@ textarea.inp{
   /* Pega aquí la URL /exec de tu "VGA Router API" (no es secreta). */
   var API = "https://script.google.com/macros/s/AKfycbwV_UOnBhlZ2fwap9at7k0pevGSrzj5p6L2c3bl1LOJFPTkkG9CPwsm91mZYmfCK9KS/exec";
 
-  var PANEL_VERSION = 'v12';
+  var PANEL_VERSION = 'v13';
   var API_ESPERADA  = 'VGA-API v11';
   var LATIDO_MIN    = 3;   // el router pide órdenes cada minuto: más de 3 min sin pedirlas = nodo sin respuesta
   var DESC_MIN      = 5;   // desconexiones de menos de 5 min no se muestran
@@ -812,6 +842,10 @@ textarea.inp{
 
   /* Bitácora: cada versión del panel y lo que cambió */
   var BITACORA = [
+    { v: '13', fecha: '05/12/2026', api: 'v11', cambios: [
+      'Al mandar una orden aparece una ventana con el logo, la petición y tres pasos: enviada, tomada por el router y aplicada en la red.',
+      'Si el router no toma la orden en 90 segundos, la ventana lo avisa. Puedes cerrarla: la orden sigue su curso.'
+    ]},
     { v: '12', fecha: '05/12/2026', api: 'v11', cambios: [
       'Sección Incidencias: caídas del nodo, desconexiones de clientes de más de 5 min y avisos publicados. Filtro Hoy o Últimos 7 días.',
       'Aviso cuando el router no responde, con botón para preparar el aviso de falla eléctrica.',
@@ -997,6 +1031,7 @@ textarea.inp{
     pintarCobranza();
     pintarIncidencias();
     pintarBanner();
+    pintarOrden();
   }
 
   function dinero(n) { return '$' + Number(n || 0).toLocaleString('es-MX'); }
@@ -1385,6 +1420,7 @@ textarea.inp{
       }
 
       if (datos.accion === 'crear' && datos.red && datos.tipo) PENDIENTE[datos.red] = { tipo: datos.tipo, plan: datos.plan || '', id: res.orden || '', t: Date.now() };
+      if (datos.accion === 'crear' && res.orden) abrirOrden(datos, res.orden);
       aplicar(res);
       pintar();
       setSub('Actualizado ' + hora(state.ultima));
@@ -1426,6 +1462,61 @@ textarea.inp{
       });
     };
   });
+
+  /* Ventana de progreso: aparece al mandar una orden y sigue su estado hasta que el router la aplica */
+  var ordenActiva = null, ordenTimer = null, ordenDesde = 0;
+  var ORDEN_ESPERA_MS = 90000;   // si el router no toma la orden en este tiempo, la ventana lo dice
+  var PASOS_TXT = ['Enviada al servidor', 'Tomada por el router', 'Aplicada en la red'];
+  var PASO_ICO = { ok: '✓', run: '…', wait: '○', err: '✕' };
+
+  /* Traduce el estado de la orden a los tres pasos. Función pura: se puede probar sin navegador. */
+  function pasosOrden(estado, ahora, desde, resultado) {
+    var r = { pasos: ['ok', 'run', 'wait'], msg: '', cls: '', final: false };
+    if (estado === 'enviada') r.pasos = ['ok', 'ok', 'run'];
+    else if (estado === 'ejecutada') { r.pasos = ['ok', 'ok', 'ok']; r.msg = 'Listo: la orden se aplicó en la red.'; r.cls = 'ok'; r.final = true; }
+    else if (estado === 'error') { r.pasos = ['ok', 'ok', 'err']; r.msg = 'No se aplicó en la red' + (resultado ? ': ' + resultado : '.'); r.cls = 'err'; r.final = true; }
+    else if (estado === 'vencida') { r.pasos = ['ok', 'err', 'wait']; r.msg = 'El router no tomó la orden a tiempo. Revisa que esté encendido.'; r.cls = 'err'; r.final = true; }
+    else if (estado === 'cancelada') { r.pasos = ['ok', 'wait', 'wait']; r.msg = 'La orden se canceló antes de aplicarse.'; r.final = true; }
+    else if (ahora - desde > ORDEN_ESPERA_MS) r.msg = 'El router todavía no toma la orden. Si el nodo no responde, verás el aviso arriba.';
+    return r;
+  }
+
+  function abrirOrden(datos, id) {
+    var c = TEXTOS[datos.tipo];
+    ordenActiva = { id: id };
+    ordenDesde = Date.now();
+    $('oReq').textContent = (c ? c.t : 'Orden') + ' · ' + datos.red + (datos.tipo === 'perfil' ? ' → ' + datos.plan : '');
+    $('oCerrar').textContent = 'Cerrar';
+    $('ordenModal').classList.remove('hidden');
+    if (ordenTimer) clearInterval(ordenTimer);
+    ordenTimer = setInterval(function () {
+      if (!ordenActiva) return;
+      if (!state.ocupado && !document.hidden) listar(true);
+      pintarOrden();
+    }, 5000);
+    pintarOrden();
+  }
+
+  function pintarOrden() {
+    if (!ordenActiva) return;
+    var o = ordenPorId(ordenActiva.id);
+    var r = pasosOrden(o ? o.estado : 'pendiente', Date.now(), ordenDesde, o ? o.resultado : '');
+    $('oPasos').innerHTML = PASOS_TXT.map(function (t, i) {
+      return '<li class="' + r.pasos[i] + '"><span class="paso-ico">' + PASO_ICO[r.pasos[i]] + '</span><span>' + esc(t) + '</span></li>';
+    }).join('');
+    $('oMsg').textContent = r.msg;
+    $('oMsg').className = 'orden-msg ' + r.cls;
+    if (r.final) {
+      if (ordenTimer) { clearInterval(ordenTimer); ordenTimer = null; }
+      $('oCerrar').textContent = 'Listo';
+    }
+  }
+
+  function cerrarOrden() {
+    ordenActiva = null;
+    if (ordenTimer) { clearInterval(ordenTimer); ordenTimer = null; }
+    $('ordenModal').classList.add('hidden');
+  }
 
   function pedirCancelar(id, btn) {
     if (!id) return;
@@ -1611,6 +1702,7 @@ textarea.inp{
   });
 
   $('incPeriodo').onchange = pintarIncidencias;
+  $('oCerrar').onclick = cerrarOrden;
   $('btnFalla').onclick = function () {
     $('avEstado').value = 'Incidencia';
     $('avTexto').value = 'Falla eléctrica en la zona. Estamos verificando el suministro de energía. El servicio de internet se ve afectado.';
