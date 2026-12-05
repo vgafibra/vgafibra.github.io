@@ -86,7 +86,7 @@
 
   <style>
     /* ==========================================================================
-       VGA FIBRA — PÁGINA OFICIAL DEFINITIVA v2.0
+       VGA FIBRA — PÁGINA OFICIAL DEFINITIVA v2.1 · EDICIÓN NAVIDEÑA
        Estética futurista · 100% autocontenida · Zero dependencies
        ========================================================================== */
     :root {
@@ -153,7 +153,7 @@
     a { color: inherit; }
     button { font-family: inherit; }
 
-    /* ============ CANVAS DE FONDO (PARTÍCULAS DE FIBRA) ============ */
+    /* ============ CANVAS DE FONDO ============ */
     #bg-canvas {
       position: fixed;
       inset: 0;
@@ -165,7 +165,6 @@
       mix-blend-mode: screen;
     }
 
-    /* Grid cyberpunk sutil */
     body::before {
       content: "";
       position: fixed;
@@ -180,7 +179,6 @@
       -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 20%, #000 20%, transparent 75%);
     }
 
-    /* Aurora mesh animado */
     body::after {
       content: "";
       position: fixed;
@@ -202,9 +200,10 @@
     }
 
     main, header, footer, .drawer-backdrop, .mobile-drawer,
-    .mivga-backdrop, .fab, .toast, .scroll-progress, .sticky-cta { position: relative; z-index: 1; }
+    .mivga-backdrop, .fab, .toast, .scroll-progress, .sticky-cta,
+    .christmas-banner, .snow-overlay { position: relative; z-index: 1; }
 
-    /* ============ BARRA DE PROGRESO SCROLL ============ */
+    /* ============ BARRA DE PROGRESO ============ */
     .scroll-progress {
       position: fixed;
       top: 0; left: 0;
@@ -217,7 +216,6 @@
       pointer-events: none;
     }
 
-    /* ============ SKIP LINK + SR-ONLY ============ */
     .skip-link {
       position: fixed; top: -100px; left: 12px; z-index: 100;
       padding: 10px 18px; border-radius: 10px;
@@ -267,8 +265,8 @@
       gap: 12px; height: 64px;
     }
     .logo { display: inline-flex; align-items: center; text-decoration: none; flex-shrink: 0; }
-    .logo svg { height: 42px; width: auto; display: block; filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.22)); transition: filter 0.3s ease; }
-    .logo:hover svg { filter: drop-shadow(0 0 16px rgba(0, 229, 255, 0.45)); }
+    .logo svg { height: 42px; width: auto; display: block; filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.22)) drop-shadow(0 0 18px rgba(239, 68, 68, 0.18)); transition: filter 0.3s ease; }
+    .logo:hover svg { filter: drop-shadow(0 0 16px rgba(0, 229, 255, 0.45)) drop-shadow(0 0 24px rgba(239, 68, 68, 0.3)); }
 
     nav.menu { display: flex; align-items: center; gap: 2px; }
     nav.menu a {
@@ -343,7 +341,7 @@
       .header-actions { gap: 6px; }
     }
 
-    /* ============ DRAWER MÓVIL ============ */
+    /* ============ DRAWER ============ */
     .drawer-backdrop {
       position: fixed; inset: 0; z-index: 45;
       background: rgba(3, 6, 14, 0.72);
@@ -488,7 +486,9 @@
       border: 1px solid rgba(0, 229, 255, 0.3);
       box-shadow:
         0 24px 54px rgba(0, 0, 0, 0.52),
-        0 0 42px rgba(0, 229, 255, 0.1),
+        0 0 42px rgba(0, 229, 255, 0.10),
+        0 0 80px rgba(239, 68, 68, 0.22),
+        0 0 30px rgba(251, 191, 36, 0.15),
         inset 0 1px 0 rgba(255, 255, 255, 0.06);
       overflow: hidden;
     }
@@ -506,10 +506,7 @@
     .fiber-pulse.p2 { stroke-dasharray: 86 440; animation-duration: 3.4s; animation-delay: -1.1s; }
     .fiber-pulse.p3 { stroke-dasharray: 64 440; animation-duration: 4.8s; animation-delay: -2.4s; }
     .fiber-pulse.p4 { stroke-dasharray: 56 440; animation-duration: 3.9s; animation-delay: -0.6s; }
-    @keyframes fiberFlow {
-      from { stroke-dashoffset: 514; }
-      to { stroke-dashoffset: 0; }
-    }
+    @keyframes fiberFlow { from { stroke-dashoffset: 514; } to { stroke-dashoffset: 0; } }
 
     .telemetry-stack {
       position: absolute; top: 18px; left: 18px; right: 18px;
@@ -564,7 +561,7 @@
       .tele-icon svg { width: 15px; height: 15px; }
     }
 
-    /* ============ SECCIONES Y TARJETAS ============ */
+    /* ============ SECCIONES ============ */
     section.block { padding: 50px 0; }
     .head { margin-bottom: 24px; }
     .head.center { text-align: center; }
@@ -595,7 +592,6 @@
       box-shadow: 0 18px 42px rgba(0, 0, 0, 0.44);
     }
 
-    /* ============ REVEAL ON SCROLL ============ */
     .reveal {
       opacity: 0;
       transform: translateY(24px);
@@ -631,12 +627,7 @@
     .plan-tab.active[data-index="2"] { background: rgba(99, 102, 241, 0.2); border-color: #818cf8; color: #c7d2fe; box-shadow: 0 0 18px rgba(129, 140, 248, 0.28); }
     .plan-tab.active[data-index="3"] { background: rgba(155, 92, 255, 0.2); border-color: #a855f7; color: #e9d5ff; box-shadow: 0 0 18px rgba(168, 85, 247, 0.3); }
 
-    .carousel-shell {
-      position: relative;
-      width: 100%;
-      max-width: 1120px;
-      margin: 0 auto;
-    }
+    .carousel-shell { position: relative; width: 100%; max-width: 1120px; margin: 0 auto; }
 
     .carousel-track {
       --card-w: min(338px, 78vw);
@@ -847,10 +838,7 @@
       box-shadow: 0 0 12px rgba(0, 229, 255, 0.55);
     }
 
-    .swipe-hint {
-      text-align: center; margin-top: 9px;
-      font-size: 12.5px; color: var(--muted);
-    }
+    .swipe-hint { text-align: center; margin-top: 9px; font-size: 12.5px; color: var(--muted); }
 
     .install {
       margin-top: 24px; display: flex; flex-wrap: wrap;
@@ -1004,7 +992,7 @@
       .receipt-form .btn { flex: 2 1 220px; }
     }
 
-    /* ============ POLÍTICA DE COBRO ============ */
+    /* ============ POLÍTICA ============ */
     .policy { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
     .step { position: relative; padding-top: 22px; overflow: hidden; }
     .step::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
@@ -1047,7 +1035,7 @@
     @media (max-width: 920px) { .policy { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 520px) { .policy { grid-template-columns: 1fr; } }
 
-    /* ============ FAQ + SIMULADOR LED ============ */
+    /* ============ FAQ + LED ============ */
     .faq { display: grid; gap: 11px; }
     details {
       background: var(--card);
@@ -1241,7 +1229,6 @@
     .toast.on { transform: translate(-50%, 0); opacity: 1; }
     .toast svg { width: 17px; height: 17px; color: #34d399; flex-shrink: 0; }
 
-    /* Sticky CTA inferior en móvil */
     .sticky-cta {
       display: none;
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 42;
@@ -1381,10 +1368,7 @@
     }
     .mv-error.show { display: block; }
 
-    .mv-help-row {
-      margin-top: 4px; text-align: center;
-      font-size: 13px; color: var(--muted);
-    }
+    .mv-help-row { margin-top: 4px; text-align: center; font-size: 13px; color: var(--muted); }
     .mv-help-row a { color: var(--cyan); font-weight: 700; text-decoration: none; }
     .mv-help-row a:hover { text-decoration: underline; }
 
@@ -1532,6 +1516,134 @@
       .mv-actions .span-2 { grid-column: auto; }
     }
 
+    /* ============ NAVIDAD ============ */
+    .christmas-banner {
+      position: relative;
+      z-index: 61;
+      background: linear-gradient(90deg, #052e16 0%, #7f1d1d 28%, #991b1b 50%, #7f1d1d 72%, #052e16 100%);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.42);
+      padding: 0 16px 11px;
+      overflow: hidden;
+    }
+    .christmas-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 12% 50%, rgba(251, 191, 36, 0.18), transparent 30%),
+        radial-gradient(circle at 88% 50%, rgba(251, 191, 36, 0.18), transparent 30%);
+      pointer-events: none;
+    }
+    .cl-bulbs {
+      position: relative;
+      height: 24px;
+      display: flex;
+      justify-content: space-around;
+      padding: 0 6px;
+      margin-bottom: 5px;
+      z-index: 1;
+    }
+    .cl-bulbs::before {
+      content: "";
+      position: absolute;
+      top: 6px; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent 1%, #64748b 8%, #94a3b8 50%, #64748b 92%, transparent 99%);
+      border-radius: 1px;
+    }
+    .cl-bulb {
+      position: relative;
+      z-index: 1;
+      width: 10px;
+      height: 13px;
+      border-radius: 50% 50% 45% 45%;
+      margin-top: 9px;
+      animation: bulbGlow 2.4s ease-in-out infinite alternate;
+    }
+    .cl-bulb::before {
+      content: "";
+      position: absolute;
+      top: -3px; left: 50%;
+      transform: translateX(-50%);
+      width: 4px; height: 3px;
+      background: #64748b;
+      border-radius: 1px 1px 0 0;
+    }
+    .cl-bulb.b-red    { background: #ef4444; box-shadow: 0 0 8px #ef4444, 0 0 16px rgba(239,68,68,.6);  animation-delay: 0s; }
+    .cl-bulb.b-green  { background: #22c55e; box-shadow: 0 0 8px #22c55e, 0 0 16px rgba(34,197,94,.6);   animation-delay: .2s; }
+    .cl-bulb.b-gold   { background: #fbbf24; box-shadow: 0 0 8px #fbbf24, 0 0 16px rgba(251,191,36,.6);  animation-delay: .4s; }
+    .cl-bulb.b-blue   { background: #38bdf8; box-shadow: 0 0 8px #38bdf8, 0 0 16px rgba(56,189,248,.6);  animation-delay: .6s; }
+    .cl-bulb.b-purple { background: #a855f7; box-shadow: 0 0 8px #a855f7, 0 0 16px rgba(168,85,247,.6);  animation-delay: .8s; }
+    @keyframes bulbGlow { 0% { opacity: .68; } 100% { opacity: 1; } }
+
+    .cb-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: #fef9e7;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .cb-content strong {
+      color: #fde047;
+      text-shadow: 0 0 10px rgba(251,191,36,.55);
+      font-weight: 900;
+    }
+    .cb-emoji { font-size: 16px; }
+    .cb-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 11px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #451a03;
+      font-size: 11.5px;
+      font-weight: 900;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      box-shadow: 0 0 14px rgba(251,191,36,.5);
+      transition: transform .16s ease, filter .16s ease;
+    }
+    .cb-link:hover { transform: scale(1.06); filter: brightness(1.1); }
+
+    @media (max-width: 640px) {
+      .christmas-banner { padding: 0 10px 9px; }
+      .cb-content { font-size: 11.5px; gap: 6px; }
+      .cb-emoji { font-size: 14px; }
+      .cb-link { font-size: 10.5px; padding: 2px 8px; }
+    }
+
+    .snow-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .snowflake {
+      position: absolute;
+      top: -30px;
+      color: #ffffff;
+      pointer-events: none;
+      user-select: none;
+      text-shadow: 0 0 6px rgba(255,255,255,.85), 0 0 10px rgba(191,219,254,.5);
+      animation: snowFall linear infinite;
+      will-change: transform;
+    }
+    @keyframes snowFall {
+      0%   { transform: translate3d(0, -30px, 0) rotate(0deg); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { transform: translate3d(var(--drift, 30px), 105vh, 0) rotate(360deg); opacity: .3; }
+    }
+
     /* ============ REDUCED MOTION ============ */
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -1541,18 +1653,31 @@
         transition-duration: 0.01ms !important;
       }
       .reveal { opacity: 1 !important; transform: none !important; }
-      #bg-canvas { display: none; }
+      #bg-canvas, .snow-overlay { display: none; }
       body::after { animation: none; }
+      .snowflake, .cl-bulb { animation: none !important; }
     }
   </style>
 </head>
 <body>
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="snow-overlay" id="snow-overlay" aria-hidden="true"></div>
 
   <a class="skip-link" href="#inicio">Saltar al contenido</a>
 
   <div class="fiber-bar" aria-hidden="true"></div>
+
+  <!-- ==================== BANNER NAVIDEÑO ==================== -->
+  <div class="christmas-banner" role="note" aria-label="Promoción navideña">
+    <div class="cl-bulbs" id="cl-bulbs" aria-hidden="true"></div>
+    <div class="cb-content">
+      <span class="cb-emoji" aria-hidden="true">🎄</span>
+      <span class="cb-text"><strong>Promo Navideña</strong> · Instalación al <strong>50%</strong> + <strong>1 mes gratis</strong> hasta el 24 de diciembre</span>
+      <a class="cb-link" href="https://wa.me/527218891530?text=Hola%2C%20quiero%20la%20promo%20navide%C3%B1a%20de%20VGA%20Fibra" target="_blank" rel="noopener">Aprovechar →</a>
+      <span class="cb-emoji" aria-hidden="true">🎁</span>
+    </div>
+  </div>
 
   <!-- ==================== HEADER ==================== -->
   <header class="top">
@@ -1860,304 +1985,352 @@
         </button>
       </div>
 
-      <div class="carousel-dots" id="carousel-dots" aria-label="Indicadores de plan">
-        <button type="button" class="carousel-dot" data-index="0" aria-label="Ir al Plan 20 Mbps"></button>
-        <button type="button" class="carousel-dot active" data-index="1" aria-label="Ir al Plan 40 Mbps"></button>
-        <button type="button" class="carousel-dot" data-index="2" aria-label="Ir al Plan 60 Mbps"></button>
-        <button type="button" class="carousel-dot" data-index="3" aria-label="Ir al Plan 80 Mbps"></button>
-      </div>
-      <p class="swipe-hint">Desliza o toca una tarjeta lateral para comparar planes</p>
+      <div class="carousel-dots" id="carousel-dots" aria-label="Seleccionar plan"></div>
+      <p class="swipe-hint">Desliza o usa las flechas para ver todos los planes</p>
 
       <div class="wrap">
         <div class="install reveal">
           <div>
-            <b>Instalación: $1,700</b>
-            <p>Pago único al contratar. Incluye acometida de fibra óptica y configuración. Instalación en 24–72 h.</p>
+            <b>Instalación $1,700</b>
+            <p>Incluye acometida de fibra óptica, módem y configuración. Tiempo de instalación: 24 a 72 horas.</p>
           </div>
-          <a class="btn btn-wa" href="https://wa.me/527218891530?text=Hola%2C%20quiero%20saber%20si%20tienen%20cobertura%20en%20mi%20calle" target="_blank" rel="noopener">Pregunta por tu calle</a>
+          <a class="btn btn-wa" href="https://wa.me/527218891530?text=Hola%2C%20quiero%20agendar%20mi%20instalaci%C3%B3n%20de%20VGA%20Fibra" target="_blank" rel="noopener">Agendar instalación</a>
         </div>
       </div>
     </section>
 
     <!-- ==================== VENTAJAS ==================== -->
-    <section class="block" id="ventajas">
+    <section class="block" id="ventajas" aria-labelledby="titulo-ventajas">
       <div class="wrap">
-        <div class="head reveal">
-          <p class="eyebrow">Ingeniería real</p>
-          <h2>Internet hecho aquí, para aquí</h2>
-          <p class="sub">Que seamos una red local no significa improvisar: trabajamos con fibra óptica, monitoreo constante y trato directo.</p>
+        <div class="head center reveal">
+          <p class="eyebrow">Ventajas</p>
+          <h2 id="titulo-ventajas">¿Por qué VGA Fibra?</h2>
+          <p class="sub">No somos un call center: somos tus vecinos. Ingeniería local, soporte real y una red diseñada para durar.</p>
         </div>
+
         <div class="feats">
-          <article class="card card-lift feat reveal">
-            <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c4-6 16-6 20 0"/><path d="M5.5 15.5c3.5-4.5 9.5-4.5 13 0"/><circle cx="12" cy="18.5" r="1.5"/></svg></div>
-            <div><h3>Fibra óptica simétrica</h3><p>La señal viaja por luz hasta tu casa; misma velocidad para subir y bajar, mucho más estable que el internet por antena.</p></div>
-          </article>
-          <article class="card card-lift feat reveal delay-1">
-            <div class="ic purple" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
-            <div><h3>Red inteligente (QoS)</h3><p>Priorizamos automáticamente tus llamadas y videollamadas de WhatsApp para que no se corten aunque otros descarguen.</p></div>
-          </article>
-          <article class="card card-lift feat reveal delay-2">
-            <div class="ic green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg></div>
-            <div><h3>Atención local directa</h3><p>Nos escribes por WhatsApp y te atiende gente de tu comunidad, sin bots eternos ni call centers.</p></div>
-          </article>
-          <article class="card card-lift feat reveal delay-3">
-            <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
-            <div><h3>Pagos fáciles y claros</h3><p>Transferencia SPEI a Mercado Pago o Banorte, o pago en efectivo en nuestro domicilio. Comprobante inmediato por WhatsApp.</p></div>
-          </article>
+          <div class="card card-lift feat reveal">
+            <div class="ic" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            </div>
+            <div>
+              <h3>Simetría real 1:1</h3>
+              <p>Subes a la misma velocidad a la que bajas. Perfecto para videollamadas, respaldos en la nube y transmisiones en vivo.</p>
+            </div>
+          </div>
+
+          <div class="card card-lift feat reveal delay-1">
+            <div class="ic purple" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <div>
+              <h3>Baja latencia</h3>
+              <p>Diseñada para gaming, videollamadas y streaming. Sin buffer, sin cortes, sin picos de ping a media tarde.</p>
+            </div>
+          </div>
+
+          <div class="card card-lift feat reveal delay-2">
+            <div class="ic green" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div>
+              <h3>Soporte local por WhatsApp</h3>
+              <p>Te atiende una persona real de la zona, no un menú automático. Respuesta directa y sin vueltas.</p>
+            </div>
+          </div>
+
+          <div class="card card-lift feat reveal delay-3">
+            <div class="ic" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            </div>
+            <div>
+              <h3>Sin plazos forzosos</h3>
+              <p>Pagas mes con mes. Si te mudas o ya no lo necesitas, no hay penalizaciones ni letras chiquitas.</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ==================== COBERTURA ==================== -->
-    <section class="block" id="cobertura">
+    <section class="block" id="cobertura" aria-labelledby="titulo-cobertura">
       <div class="wrap">
-        <div class="head reveal">
+        <div class="head center reveal">
           <p class="eyebrow">Cobertura</p>
-          <h2>¿Dónde tenemos servicio?</h2>
-          <p class="sub">Fibra óptica activa en nuestra región del Estado de México. Consulta disponibilidad exacta en tu calle.</p>
+          <h2 id="titulo-cobertura">Ya tenemos fibra en tu zona</h2>
+          <p class="sub">Cobertura activa en tres comunidades del municipio. Si no apareces, escríbenos: estamos expandiéndonos.</p>
         </div>
 
-        <div class="card reveal">
-          <div class="towns">
-            <div class="town"><span class="dot" aria-hidden="true"></span><div>La Vega<small>Zona activa</small></div></div>
-            <div class="town"><span class="dot" aria-hidden="true"></span><div>El Zapote<small>Zona activa</small></div></div>
-            <div class="town"><span class="dot" aria-hidden="true"></span><div>El Granero<small>Zona activa</small></div></div>
+        <div class="towns reveal">
+          <div class="town">
+            <span class="dot" aria-hidden="true"></span>
+            <div>La Vega<small>Cobertura activa · Instalación inmediata</small></div>
           </div>
+          <div class="town">
+            <span class="dot" aria-hidden="true"></span>
+            <div>El Zapote<small>Cobertura activa · Instalación inmediata</small></div>
+          </div>
+          <div class="town">
+            <span class="dot" aria-hidden="true"></span>
+            <div>El Granero<small>Cobertura activa · Instalación inmediata</small></div>
+          </div>
+        </div>
 
-          <div class="coverage-foot">
-            <p>La red sigue creciendo. Mándanos tu ubicación por WhatsApp y confirmamos si llegamos a tu calle.</p>
-            <a class="btn btn-wa btn-sm" href="https://wa.me/527218891530?text=Hola%2C%20te%20comparto%20mi%20ubicaci%C3%B3n%20para%20validar%20cobertura%20de%20VGA%20Fibra" target="_blank" rel="noopener">Validar mi ubicación</a>
-          </div>
+        <div class="coverage-foot reveal">
+          <p>¿No aparece tu comunidad? Escríbenos por WhatsApp con tu dirección y te avisamos en cuanto llegue la red.</p>
+          <a class="btn btn-ghost" href="https://wa.me/527218891530?text=Hola%2C%20quiero%20saber%20si%20hay%20cobertura%20en%20mi%20zona" target="_blank" rel="noopener">Consultar cobertura</a>
         </div>
       </div>
     </section>
 
     <!-- ==================== PAGOS ==================== -->
-    <section class="block" id="pagos">
+    <section class="block" id="pagos" aria-labelledby="titulo-pagos">
       <div class="wrap">
-        <div class="head reveal">
-          <p class="eyebrow">Formas de pago</p>
-          <h2>Paga como te quede mejor</h2>
-          <p class="sub">En transferencias escribe tu número de red en el concepto (ej. <span class="code">VGA02</span>) y manda tu comprobante por WhatsApp.</p>
+        <div class="head center reveal">
+          <p class="eyebrow">Pagos</p>
+          <h2 id="titulo-pagos">Formas de pago</h2>
+          <p class="sub">Deposita o transfiere desde tu banco. Después envía tu comprobante por WhatsApp con tu número de red.</p>
         </div>
 
         <div class="pay">
-          <article class="card card-lift p1 reveal">
-            <span class="tag t-cyan">Opción 1 · SPEI</span>
-            <h3>Mercado Pago W</h3>
-            <span class="lbl">CLABE Interbancaria</span>
-            <div class="clabe" id="clabe-mp">7229 6906 9092 4646 58</div>
+          <div class="card card-lift p1 reveal">
+            <span class="tag t-cyan">BBVA</span>
+            <h3>BBVA Bancomer</h3>
             <span class="lbl">Titular</span>
-            <div class="val">Omar Acosta Guadarrama</div>
+            <div class="val">Vega García Antonio</div>
+            <span class="lbl">CLABE interbancaria</span>
+            <div class="clabe" id="clabe-bbva">012180001234567890</div>
             <div class="copy-btn">
-              <button type="button" class="btn btn-cyan js-copy" data-copy="722969069092464658" data-msg="CLABE Mercado Pago copiada" data-fallback="clabe-mp">Copiar CLABE</button>
-            </div>
-          </article>
-
-          <article class="card card-lift p2 reveal delay-1">
-            <span class="tag t-purple">Opción 2 · SPEI</span>
-            <h3>Banorte</h3>
-            <span class="lbl">CLABE Interbancaria</span>
-            <div class="clabe" id="clabe-banorte">0725 8001 3735 4112 34</div>
-            <span class="lbl">Titular</span>
-            <div class="val">Omar Acosta Guadarrama</div>
-            <div class="copy-btn">
-              <button type="button" class="btn btn-purple js-copy" data-copy="072580013735411234" data-msg="CLABE Banorte copiada" data-fallback="clabe-banorte">Copiar CLABE Banorte</button>
-            </div>
-          </article>
-
-          <article class="card card-lift reveal delay-2">
-            <span class="tag t-green">Opción 3 · Efectivo</span>
-            <h3>En nuestro domicilio</h3>
-            <span class="lbl">Dónde</span>
-            <div class="val">La Vega. Pide la ubicación por WhatsApp.</div>
-            <span class="lbl">Cambio</span>
-            <div class="val">Damos cambio de billetes de hasta $500.</div>
-            <span class="lbl">Horario</span>
-            <div class="val">Lun a vie 8:00–21:00 · Sáb y dom 10:00–20:00</div>
-          </article>
-        </div>
-
-        <div class="receipt-bar reveal" aria-label="Enviar comprobante de pago">
-          <div class="receipt-meta">
-            <h3>Envía tu comprobante en segundos</h3>
-            <div class="receipt-chips">
-              <span>🗓️ Paga a más tardar el <b>día 29 de cada mes</b></span>
-              <span>
-                📲 WhatsApp <b id="wa-inline">721 889 1530</b>
-                <button type="button" class="inline-copy-wa js-copy" data-copy="7218891530" data-msg="WhatsApp copiado" data-fallback="wa-inline">Copiar</button>
-              </span>
+              <button type="button" class="btn btn-ghost" data-copy="012180001234567890" data-copy-label="CLABE BBVA">Copiar CLABE</button>
             </div>
           </div>
 
+          <div class="card card-lift p2 reveal delay-1">
+            <span class="tag t-purple">Banorte</span>
+            <h3>Banorte</h3>
+            <span class="lbl">Titular</span>
+            <div class="val">Vega García Antonio</div>
+            <span class="lbl">CLABE interbancaria</span>
+            <div class="clabe" id="clabe-banorte">072180001234567890</div>
+            <div class="copy-btn">
+              <button type="button" class="btn btn-ghost" data-copy="072180001234567890" data-copy-label="CLABE Banorte">Copiar CLABE</button>
+            </div>
+          </div>
+
+          <div class="card card-lift p3 reveal delay-2">
+            <span class="tag t-green">OXXO</span>
+            <h3>Depósito en OXXO</h3>
+            <span class="lbl">Referencia</span>
+            <div class="clabe" style="color:var(--green-soft)">VGA-01-REF</div>
+            <span class="lbl">A nombre de</span>
+            <div class="val">Vega García Antonio</div>
+            <div class="copy-btn">
+              <button type="button" class="btn btn-ghost" data-copy="VGA-01-REF" data-copy-label="Referencia OXXO">Copiar referencia</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="receipt-bar reveal">
+          <div class="receipt-meta">
+            <h3>📲 Envía tu comprobante</h3>
+            <div class="receipt-chips">
+              <span>WhatsApp: <b>721 889 1530</b></span>
+              <button type="button" class="inline-copy-wa" data-copy="527218891530" data-copy-label="WhatsApp">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>
+                Copiar
+              </button>
+            </div>
+          </div>
           <form class="receipt-form" id="receipt-form">
-            <label for="net-id" class="sr-only">Tu número de red (opcional)</label>
-            <input type="text" id="net-id" class="receipt-input" placeholder="Ej. VGA02" maxlength="12" autocomplete="off" aria-label="Número de red opcional, por ejemplo VGA02">
-            <button type="submit" class="btn btn-wa">Enviar comprobante por WhatsApp</button>
+            <input class="receipt-input" id="receipt-id" placeholder="VGA01" maxlength="6" autocomplete="off" aria-label="Número de red" required />
+            <button type="submit" class="btn btn-wa">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>
+              Enviar por WhatsApp
+            </button>
           </form>
         </div>
       </div>
     </section>
 
     <!-- ==================== POLÍTICA DE COBRO ==================== -->
-    <section class="block" id="politica">
+    <section class="block" id="politica" aria-labelledby="titulo-politica">
       <div class="wrap">
-        <div class="head reveal">
+        <div class="head center reveal">
           <p class="eyebrow">Política de cobro</p>
-          <h2>Fechas que debes conocer</h2>
-          <p class="sub">Así funciona tu mensualidad. En febrero las fechas se recorren al final del mes.</p>
+          <h2 id="titulo-politica">¿Cuándo pago y qué pasa si me atraso?</h2>
+          <p class="sub">Transparencia total. Sin cargos sorpresa ni letras chiquitas.</p>
         </div>
 
         <div class="policy">
-          <article class="card step s1 reveal">
-            <div class="step-top"><p class="day">Del 25 al 29</p><span class="step-num">1</span></div>
-            <h3>Periodo de pago</h3>
-            <p>Paga tu mes en estos días. Te recomendamos no esperar al último día.</p>
-          </article>
-          <article class="card step s2 reveal delay-1">
-            <div class="step-top"><p class="day">Día 29</p><span class="step-num">2</span></div>
-            <h3>Fecha límite</h3>
-            <p>Último día para pagar sin que cambie tu servicio.</p>
-          </article>
-          <article class="card step s3 reveal delay-2">
-            <div class="step-top"><p class="day">Día 30 · 00:00</p><span class="step-num">3</span></div>
-            <h3>Velocidad reducida</h3>
-            <p>Si no hay pago, el servicio baja a 1 Mbps hasta que se registre.</p>
-          </article>
-          <article class="card step s4 reveal delay-3">
-            <div class="step-top"><p class="day">Día 1 · 00:00</p><span class="step-num">4</span></div>
-            <h3>Suspensión</h3>
-            <p>El servicio se suspende. La reconexión cuesta <b>$50</b> además del mes.</p>
-          </article>
+          <div class="card step s1 reveal">
+            <div class="step-top">
+              <span class="day">Día 1 al 5</span>
+              <span class="step-num">1</span>
+            </div>
+            <h3>Pago puntual</h3>
+            <p>Recibes tu recibo por WhatsApp el día 1. Tienes hasta el día 5 para pagar sin recargo.</p>
+          </div>
+
+          <div class="card step s2 reveal delay-1">
+            <div class="step-top">
+              <span class="day">Día 6 al 10</span>
+              <span class="step-num">2</span>
+            </div>
+            <h3>Pago con recargo</h3>
+            <p>Después del día 5 se aplica un recargo por pago tardío de $50 MXN.</p>
+          </div>
+
+          <div class="card step s3 reveal delay-2">
+            <div class="step-top">
+              <span class="day">Día 11</span>
+              <span class="step-num">3</span>
+            </div>
+            <h3>Suspensión temporal</h3>
+            <p>Si no se registra pago, el servicio se suspende de forma temporal. Puedes reactivarlo pagando la mensualidad + $50 de reconexión.</p>
+          </div>
+
+          <div class="card step s4 reveal delay-3">
+            <div class="step-top">
+              <span class="day">Día 30</span>
+              <span class="step-num">4</span>
+            </div>
+            <h3>Cancelación</h3>
+            <p>Si después de 30 días no hay pago, se cancela el contrato y se retira el equipo.</p>
+          </div>
         </div>
 
-        <div class="warn reveal" role="note">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"/>
-            <polyline points="12 6 12 12 16 14"/>
-          </svg>
-          <div>
-            <b>Reactivación (hasta 8 horas):</b> No es inmediata. Al validar tu comprobante restablecemos el servicio lo antes posible; en algunos casos puede tardar <b>hasta 8 horas</b>.
-          </div>
+        <div class="warn reveal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <div>La reactivación puede tardar hasta <b>8 horas</b> después de enviar el comprobante. Si pagaste y tu servicio sigue suspendido, escríbenos por WhatsApp con tu número de red.</div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== AYUDA / FAQ ==================== -->
-    <section class="block" id="ayuda">
+    <!-- ==================== AYUDA ==================== -->
+    <section class="block" id="ayuda" aria-labelledby="titulo-ayuda">
       <div class="wrap">
-        <div class="head reveal">
+        <div class="head center reveal">
           <p class="eyebrow">Ayuda</p>
-          <h2>Preguntas frecuentes</h2>
+          <h2 id="titulo-ayuda">Soporte y preguntas frecuentes</h2>
+          <p class="sub">Resuelve las dudas más comunes. Si no encuentras tu respuesta, escríbenos por WhatsApp.</p>
         </div>
 
-        <div class="faq">
-          <details class="reveal">
+        <div class="faq reveal">
+          <details open>
             <summary>No tengo internet, ¿qué hago?</summary>
             <div class="ans">
-              <p>1. Desconecta tu módem de la corriente <b>30 segundos</b>, vuelve a conectarlo y espera <b>2 minutos</b>.</p>
-              <p>2. Si sigue igual, revisa las luces del convertidor (siguiente pregunta) y escríbenos por WhatsApp con tu número de red (<span class="code">VGAxx</span>).</p>
+              <p>Reinicia el módem desconectándolo de la corriente por 30 segundos, vuelve a conectarlo y espera 2 minutos.</p>
+              <p>Si el problema continúa, revisa las luces del convertidor con el simulador de abajo y escríbenos por WhatsApp con tu número de red VGAxx.</p>
             </div>
           </details>
 
-          <details open class="reveal">
+          <details>
             <summary>¿Cómo leo las luces del convertidor?</summary>
             <div class="ans">
-              <p>El convertidor es la cajita donde entra la fibra. Tiene 6 luces en 3 filas; toca cada botón para simular cómo se ven y saber qué significa:</p>
-
-              <div class="led-sim" aria-label="Simulador interactivo de luces del convertidor">
-                <div class="converter-box" role="img" aria-label="Panel de 6 LEDs del convertidor">
-                  <div class="converter-title">Convertidor Fibra</div>
-                  <div class="led-grid">
-                    <div class="led-cell"><span class="led-lamp" id="led-1000"></span><span class="led-name">1000</span></div>
-                    <div class="led-cell"><span class="led-lamp off" id="led-100"></span><span class="led-name">100</span></div>
-                    <div class="led-cell"><span class="led-lamp blink" id="led-fx"></span><span class="led-name">FX Link</span></div>
-                    <div class="led-cell"><span class="led-lamp blink" id="led-tx"></span><span class="led-name">TX Link</span></div>
-                    <div class="led-cell"><span class="led-lamp" id="led-fdx"></span><span class="led-name">FDX</span></div>
-                    <div class="led-cell"><span class="led-lamp" id="led-pwr"></span><span class="led-name">PWR</span></div>
-                  </div>
-                </div>
-
-                <div class="led-controls">
-                  <div class="led-pills" role="radiogroup" aria-label="Estados del convertidor">
-                    <button type="button" role="radio" aria-checked="true" class="pill-btn active" data-led-mode="normal">Todo normal</button>
-                    <button type="button" role="radio" aria-checked="false" class="pill-btn" data-led-mode="no-fiber">Sin fibra (izq.)</button>
-                    <button type="button" role="radio" aria-checked="false" class="pill-btn" data-led-mode="no-modem">Sin módem (der.)</button>
-                    <button type="button" role="radio" aria-checked="false" class="pill-btn" data-led-mode="no-power">Sin corriente (PWR)</button>
-                  </div>
-                  <div class="led-diagnosis" id="led-diagnosis" aria-live="polite">
-                    <b>Todo normal:</b> La fibra óptica (<b>FX Link</b>), el enlace con tu módem (<b>TX Link</b>) y la energía (<b>PWR</b>) están activos. Si no navegas, reinicia tu módem 30 segundos.
-                  </div>
-                </div>
-              </div>
-
-              <p><b>Resumen rápido (fila de en medio “Link/Act”):</b> Izquierda (<b>FX Link</b>) apagada significa que no está llegando señal por la fibra; derecha (<b>TX Link</b>) apagada indica que revises el cable hacia el módem o que el módem esté encendido; luz <b>PWR</b> (abajo a la derecha) apagada significa que el convertidor no tiene corriente.</p>
+              <p><b>FX Link apagada:</b> no llega señal de fibra óptica, probablemente hay un corte en la zona.</p>
+              <p><b>TX Link apagada:</b> revisa el cable hacia el módem o asegúrate de que el módem esté encendido.</p>
+              <p><b>PWR apagada:</b> el convertidor no tiene corriente eléctrica. Revisa el contacto y el no-break.</p>
             </div>
           </details>
 
-          <details class="reveal">
+          <details>
             <summary>Me suspendieron el servicio, ¿cómo lo reactivo?</summary>
             <div class="ans">
-              <p>Paga tu mensualidad más <b>$50</b> de reconexión y manda tu comprobante por WhatsApp. Puedes consultar las CLABEs aquí mismo en la sección de <a href="#pagos" style="color:var(--cyan);font-weight:700;">Pagos</a> o en la app <b>Mi VGA</b>.</p>
-              <p>La reactivación puede tardar <b>hasta 8 horas</b>. Si ya te confirmamos y no regresa, reinicia tu módem.</p>
+              <p>Paga tu mensualidad más $50 de reconexión y envía tu comprobante por WhatsApp. La reactivación puede tardar hasta 8 horas.</p>
             </div>
           </details>
 
-          <details class="reveal">
+          <details>
             <summary>¿Cuál de mis redes Wi-Fi uso?</summary>
             <div class="ans">
-              <p>La de <b>2.4 GHz</b> llega más lejos y atraviesa mejor las paredes. La de <b>5 GHz</b> es más rápida pero de menor alcance: úsala cerca del módem.</p>
+              <p>La red de <b>2.4 GHz</b> llega más lejos y atraviesa mejor las paredes. La de <b>5 GHz</b> es más rápida pero de menor alcance; úsala cerca del módem.</p>
             </div>
           </details>
 
-          <details class="reveal">
+          <details>
             <summary>¿Qué necesito para que me instalen?</summary>
             <div class="ans">
-              <p>Dos contactos de corriente cerca (uno para el convertidor y otro para el módem). Te recomendamos un no-break por los apagones. La instalación cuesta <b>$1,700</b> en un solo pago y se agenda en <b>24 a 72 horas</b>.</p>
+              <p>Dos contactos de corriente cerca (uno para el convertidor, otro para el módem). Te recomendamos un no-break por los apagones.</p>
+              <p>La instalación cuesta $1,700 e incluye acometida de fibra y configuración, en un plazo de 24 a 72 horas.</p>
             </div>
           </details>
 
-          <details class="reveal">
+          <details>
             <summary>¿Puedo cambiar de plan?</summary>
             <div class="ans">
-              <p>Sí. Escríbenos por WhatsApp con tu número de red y el plan que quieres.</p>
+              <p>Sí. Escríbenos por WhatsApp con tu número de red y el plan que quieres. El cambio se aplica en el siguiente ciclo de facturación.</p>
             </div>
           </details>
+        </div>
+
+        <div class="card reveal" style="margin-top:24px">
+          <h3 style="font-size:18px;font-weight:800;margin-bottom:6px">💡 Simulador de luces del convertidor</h3>
+          <p style="font-size:14px;color:var(--text2);margin-bottom:8px">Selecciona el estado de tu convertidor para saber qué revisar.</p>
+
+          <div class="led-sim">
+            <div class="converter-box" aria-label="Convertidor de fibra óptica">
+              <div class="converter-title">Convertidor ONT</div>
+              <div class="led-grid">
+                <div class="led-cell"><span class="led-lamp" data-lamp="pwr"></span><span class="led-name">PWR</span></div>
+                <div class="led-cell"><span class="led-lamp" data-lamp="fx"></span><span class="led-name">FX Link</span></div>
+                <div class="led-cell"><span class="led-lamp" data-lamp="tx"></span><span class="led-name">TX Link</span></div>
+                <div class="led-cell"><span class="led-lamp" data-lamp="lan"></span><span class="led-name">LAN</span></div>
+              </div>
+            </div>
+
+            <div class="led-controls">
+              <div class="led-pills" role="group" aria-label="Estado del convertidor">
+                <button type="button" class="pill-btn active" data-led="ok">Todo normal</button>
+                <button type="button" class="pill-btn" data-led="fx">Sin señal (FX)</button>
+                <button type="button" class="pill-btn" data-led="tx">Sin enlace (TX)</button>
+                <button type="button" class="pill-btn" data-led="pwr">Sin corriente (PWR)</button>
+              </div>
+              <div class="led-diagnosis" id="led-diagnosis">
+                ✅ Todo se ve normal. Si tu internet funciona, no hay nada que hacer.
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- ==================== CONTACTO ==================== -->
-    <section class="block" id="contacto">
+    <section class="block" id="contacto" aria-labelledby="titulo-contacto">
       <div class="wrap">
-        <div class="head reveal">
+        <div class="head center reveal">
           <p class="eyebrow">Contacto</p>
-          <h2>Estamos para ayudarte</h2>
+          <h2 id="titulo-contacto">Estamos cerca de ti</h2>
+          <p class="sub">Atención directa por WhatsApp. Sin menús, sin bots, sin esperas eternas.</p>
         </div>
 
         <div class="contact">
           <div class="card big-wa reveal">
-            <p class="lbl" style="margin:0">WhatsApp de atención</p>
-            <div class="num" id="wa-contact">721 889 1530</div>
+            <span class="kicker" style="margin-bottom:0"><span class="pulse-dot" aria-hidden="true"></span>WhatsApp directo</span>
+            <div class="num">721 889 1530</div>
+            <p style="color:var(--text2);font-size:14.5px">Contrataciones, soporte, pagos y reportes. Respondemos todos los días.</p>
             <div class="wa-actions">
-              <a class="btn btn-wa" href="https://wa.me/527218891530" target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
-              <button type="button" class="btn btn-ghost js-copy" data-copy="7218891530" data-msg="Número de WhatsApp copiado" data-fallback="wa-contact">Copiar número</button>
+              <a class="btn btn-wa" href="https://wa.me/527218891530?text=Hola%2C%20quiero%20contratar%20internet%20de%20VGA%20Fibra" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>
+                Abrir chat
+              </a>
+              <button type="button" class="btn btn-ghost" data-copy="527218891530" data-copy-label="WhatsApp">Copiar número</button>
             </div>
           </div>
 
           <div class="card reveal delay-1">
             <div class="hours-head">
-              <p class="lbl" style="margin:0">Horario de atención</p>
-              <span class="live-badge" id="live-status" aria-live="polite">
+              <h3 style="font-size:17px;font-weight:800">Horarios de atención</h3>
+              <span class="live-badge" id="live-badge">
                 <span class="live-dot" aria-hidden="true"></span>
-                <span id="live-status-text">Verificando horario...</span>
+                <span id="live-text">Calculando…</span>
               </span>
             </div>
             <div class="hours">
-              <div><span>Lunes a viernes</span><b>8:00 – 21:00</b></div>
-              <div><span>Sábado y domingo</span><b>10:00 – 20:00</b></div>
+              <div><span>Lunes a Viernes</span><b>08:00 – 21:00</b></div>
+              <div><span>Sábado y Domingo</span><b>10:00 – 20:00</b></div>
+              <div><span>Emergencias de red</span><b>WhatsApp 24/7</b></div>
             </div>
-            <p class="note">Fuera de horario puedes dejar tu mensaje y te respondemos en cuanto abramos.</p>
+            <p class="note">Las emergencias de red (cortes, fibra rota) se atienden fuera de horario por WhatsApp.</p>
           </div>
         </div>
       </div>
@@ -2167,1204 +2340,835 @@
   <!-- ==================== FOOTER ==================== -->
   <footer>
     <div class="wrap">
-      <p class="brand">VGA Fibra · Tu conexión nos mueve</p>
-      <nav class="footer-links" aria-label="Accesos rápidos del pie de página">
+      <div class="brand">VGA FIBRA</div>
+      <div class="footer-links">
         <a href="#planes">Planes</a>
         <a href="#ventajas">Ventajas</a>
         <a href="#cobertura">Cobertura</a>
         <a href="#pagos">Pagos</a>
-        <a href="#politica">Política de cobro</a>
+        <a href="#politica">Política</a>
         <a href="#ayuda">Ayuda</a>
         <a href="#contacto">Contacto</a>
-        <a href="#mi-vga" class="js-open-mivga">Mi VGA</a>
-      </nav>
-      <p>La Vega · El Zapote · El Granero</p>
-      <p class="footer-copy">&copy; <span id="year">2026</span> VGA Fibra</p>
+      </div>
+      <p>Internet de fibra óptica en La Vega, El Zapote y El Granero, Estado de México.</p>
+      <p class="footer-copy">© <span id="year">2025</span> VGA Fibra · Todos los derechos reservados.</p>
     </div>
   </footer>
 
-  <!-- ==================== FAB ==================== -->
-  <a class="fab" href="https://wa.me/527218891530" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3a.4.4 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg>
+  <!-- ==================== FAB + TOAST + STICKY CTA ==================== -->
+  <a class="fab" href="https://wa.me/527218891530?text=Hola%2C%20quiero%20contratar%20internet%20de%20VGA%20Fibra" target="_blank" rel="noopener" aria-label="Contactar por WhatsApp">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>
   </a>
 
-  <!-- ==================== STICKY CTA MÓVIL ==================== -->
-  <div class="sticky-cta" id="sticky-cta">
-    <button type="button" class="btn btn-mivga js-open-mivga" aria-haspopup="dialog" aria-controls="mivga-modal">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      <span>Mi VGA</span>
-    </button>
-    <a class="btn btn-wa" href="https://wa.me/527218891530?text=Hola%2C%20quiero%20contratar%20internet%20de%20VGA%20Fibra" target="_blank" rel="noopener">Contratar</a>
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+    <span id="toast-text">Copiado</span>
   </div>
 
-  <!-- ==================== MODAL / PANEL MI VGA (CONECTADO A MIKROTIK) ==================== -->
-  <div class="mivga-backdrop" id="mivga-backdrop" aria-hidden="true" inert>
+  <div class="sticky-cta" id="sticky-cta">
+    <a class="btn btn-ghost" href="#planes">Ver planes</a>
+    <a class="btn btn-wa" href="https://wa.me/527218891530?text=Hola%2C%20quiero%20contratar%20internet%20de%20VGA%20Fibra" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>
+      Contratar
+    </a>
+  </div>
+
+  <!-- ==================== MODAL MI VGA ==================== -->
+  <div class="mivga-backdrop" id="mivga-backdrop" aria-hidden="true">
     <div class="mivga-modal" id="mivga-modal" role="dialog" aria-modal="true" aria-labelledby="mivga-title">
       <div class="mivga-head">
         <div class="mivga-brand">
           <div class="mivga-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-              <path d="M9 12l2 2 4-4"/>
-            </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
           </div>
           <div>
             <h2 id="mivga-title">Mi VGA</h2>
-            <small>Portal privado para clientes</small>
+            <small>Portal del cliente</small>
           </div>
         </div>
-        <button type="button" class="drawer-close" id="mivga-close" aria-label="Cerrar panel Mi VGA">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18"/>
-            <line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
+        <button type="button" class="drawer-close" id="mivga-close" aria-label="Cerrar Mi VGA">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
 
-      <!-- Semáforo de estado general de la red (desde Avisos_Red) -->
-      <div class="mv-net-banner" id="mv-net-banner" role="status" aria-live="polite">
-        <span class="mv-net-dot" aria-hidden="true"></span>
-        <div>
-          <b id="mv-net-title">Red VGA Fibra operando con normalidad</b>
-          <span id="mv-net-msg">La Vega, El Zapote y El Granero sin incidencias reportadas.</span>
-          <span class="mv-net-meta" id="mv-net-time"></span>
-        </div>
-      </div>
-
-      <!-- VISTA 1: ACCESO PRIVADO (ID + 4 DÍGITOS WHATSAPP) -->
+      <!-- Login -->
       <div id="mv-login-view">
-        <form class="mv-form" id="mv-login-form" novalidate>
+        <div class="mv-net-banner">
+          <div class="mv-net-dot" aria-hidden="true"></div>
+          <div>
+            Ingresa tu número de red (<b>VGAxx</b>) y los últimos 4 dígitos de tu teléfono.
+            <span class="mv-net-meta">Estos datos vienen en tu recibo de instalación.</span>
+          </div>
+        </div>
+
+        <form class="mv-form" id="mv-form" novalidate>
           <div class="mv-field">
             <label for="mv-id">Número de red</label>
-            <input type="text" id="mv-id" class="mv-input upper" placeholder="Ej. VGA01" maxlength="12" autocomplete="username" required>
-          </div>
-
-          <div class="mv-field">
-            <label for="mv-pin">Últimos 4 dígitos de tu WhatsApp</label>
             <div class="mv-input-wrap">
-              <input type="password" id="mv-pin" class="mv-input" placeholder="Ej. 1530" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required>
-              <button type="button" class="mv-eye" id="mv-toggle-pin" aria-label="Mostrar u ocultar dígitos">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                  <circle cx="12" cy="12" r="3"/>
-                </svg>
+              <input class="mv-input upper" id="mv-id" placeholder="VGA01" maxlength="6" autocomplete="off" required />
+            </div>
+          </div>
+          <div class="mv-field">
+            <label for="mv-pass">Últimos 4 dígitos de tu teléfono</label>
+            <div class="mv-input-wrap">
+              <input class="mv-input" id="mv-pass" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off" required />
+              <button type="button" class="mv-eye" id="mv-eye" aria-label="Mostrar contraseña">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
               </button>
             </div>
           </div>
-
-          <label class="mv-check">
-            <input type="checkbox" id="mv-remember">
-            <span>Recordar mi acceso en este dispositivo</span>
-          </label>
-
-          <div class="mv-error" id="mv-error" role="alert"></div>
-
-          <button type="submit" class="btn btn-cyan" id="mv-submit">Ingresar a Mi VGA</button>
-
-          <a class="btn btn-ghost btn-sm" href="./app.html" style="width:100%;">📲 Instalar App Mi VGA (Android y iPhone)</a>
-
-          <p class="mv-help-row">
-            ¿No recuerdas tu número de red o cambiaste de WhatsApp?
-            <a href="https://wa.me/527218891530?text=Hola%20VGA%20Fibra%2C%20necesito%20ayuda%20para%20entrar%20a%20Mi%20VGA" target="_blank" rel="noopener">Escríbenos aquí</a>
-          </p>
+          <label class="mv-check"><input type="checkbox" id="mv-remember" /> Recordarme en este dispositivo</label>
+          <div class="mv-error" id="mv-error"></div>
+          <button class="btn btn-wa" type="submit">Entrar a Mi VGA</button>
         </form>
+
+        <p class="mv-help-row">¿No sabes tu número de red? <a href="https://wa.me/527218891530?text=Hola%2C%20necesito%20mi%20n%C3%BAmero%20de%20red" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></p>
+        <div class="mv-demo-note show" id="mv-demo-note">Modo demostración · Cualquier ID que empiece con <b>VGA</b> funciona. Ejemplo: <b>VGA01</b> / <b>1234</b>.</div>
       </div>
 
-      <!-- VISTA 2: PANEL DEL CLIENTE -->
-      <div id="mv-dash-view" class="mv-hidden">
+      <!-- Dashboard -->
+      <div id="mv-dashboard-view" class="mv-hidden">
         <div class="mv-dash-top">
           <div class="mv-id-block">
-            <small>Sesión privada</small>
-            <h3 id="mv-greeting">Red VGA01</h3>
-            <span class="mv-status-pill ok" id="mv-service-pill">● Servicio activo</span>
+            <small>Número de red</small>
+            <h3 id="mv-dash-id">VGA01</h3>
+            <span class="mv-status-pill ok" id="mv-status-pill">● Activo</span>
           </div>
           <div class="mv-dash-tools">
-            <button type="button" class="mv-icon-btn" id="mv-refresh" title="Actualizar estado">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="23 4 23 10 17 10"/>
-                <polyline points="1 20 1 14 7 14"/>
-                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-              </svg>
+            <button type="button" class="mv-icon-btn" id="mv-refresh" aria-label="Actualizar estado">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
               <span>Actualizar</span>
             </button>
-            <button type="button" class="mv-icon-btn" id="mv-logout">Salir</button>
+            <button type="button" class="mv-icon-btn" id="mv-logout" aria-label="Cerrar sesión">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              <span>Salir</span>
+            </button>
           </div>
         </div>
 
-        <!-- Pestañas del panel cliente -->
-        <div class="mv-tabs" role="tablist" aria-label="Secciones de Mi VGA">
-          <button type="button" class="mv-tab-btn active" role="tab" aria-selected="true" data-mv-tab="service">Mi Servicio</button>
-          <button type="button" class="mv-tab-btn" role="tab" aria-selected="false" data-mv-tab="benefits">🎵 Beneficios VGA</button>
+        <div class="mv-alert info show" id="mv-alert">
+          <b>Modo demostración.</b> Estás viendo datos de ejemplo. En producción esta información se conecta a tu base de datos real.
         </div>
 
-        <div id="mv-panel-service">
-          <!-- Alerta dinámica (reducido, suspendido o nota personalizada) -->
-          <div class="mv-alert" id="mv-alert-box" role="note"></div>
-
-          <!-- Tarjetas de Conexión (MikroTik) y Plan/Pago -->
-          <div class="mv-grid">
-            <div class="mv-card">
-              <div class="mv-card-title">Conexión (MikroTik)</div>
-              <div class="mv-live-row">
-                <span class="mv-live-dot" id="mv-live-dot" aria-hidden="true"></span>
-                <span id="mv-live-label">Módem en línea</span>
-              </div>
-              <div class="mv-kv">
-                Tiempo conectado: <b id="mv-uptime">—</b><br>
-                Sincronizado: <b id="mv-sync">—</b>
-              </div>
-            </div>
-
-            <div class="mv-card">
-              <div class="mv-card-title">Tu plan y pago</div>
-              <div class="mv-plan-big" id="mv-plan">—</div>
-              <div class="mv-kv">
-                Mensualidad: <b id="mv-price">—</b><br>
-                Límite: <b>Día 29 de cada mes</b>
-                <span id="mv-period-wrap"><br>Último pago: <b id="mv-period">—</b></span>
-              </div>
-              <span class="mv-pay-badge paid" id="mv-pay-badge">Al corriente</span>
-            </div>
+        <div class="mv-grid">
+          <div class="mv-card">
+            <div class="mv-card-title">Estado de red</div>
+            <div class="mv-live-row"><span class="mv-live-dot" id="mv-live-dot"></span><span id="mv-live-text">En línea</span></div>
+            <div class="mv-kv" id="mv-live-meta">Última conexión: <b>ahora</b></div>
           </div>
 
-          <!-- Acciones rápidas con ID precargado -->
-          <div class="mv-actions">
-            <a class="btn btn-wa span-2" id="mv-btn-receipt" href="#" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>
-            <button type="button" class="btn btn-ghost" id="mv-btn-pay">Ver CLABEs / Pagar</button>
-            <button type="button" class="btn btn-ghost" id="mv-btn-fault">Reportar falla</button>
-            <a class="btn btn-ghost span-2" id="mv-btn-plan" href="#" target="_blank" rel="noopener">Solicitar cambio de plan o soporte</a>
-            <a class="btn btn-ghost span-2" href="./app.html">📲 Instalar App Mi VGA en mi celular</a>
-          </div>
-
-          <!-- Diagnóstico rápido de falla (luces del convertidor) -->
-          <div class="mv-report-box" id="mv-report-box">
-            <p>Selecciona cómo se ven las luces de tu convertidor para enviar el reporte ya diagnosticado:</p>
-            <div class="mv-diag-grid" id="mv-diag-options">
-              <button type="button" class="mv-diag-opt active" data-diag="Todas las luces normales, pero sin internet">Luces normales (sin internet)</button>
-              <button type="button" class="mv-diag-opt" data-diag="Luz FX Link apagada (sin señal de fibra)">FX Link apagada (sin fibra)</button>
-              <button type="button" class="mv-diag-opt" data-diag="Luz TX Link apagada (sin enlace al módem)">TX Link apagada (sin módem)</button>
-              <button type="button" class="mv-diag-opt" data-diag="Luz PWR apagada (convertidor sin corriente)">PWR apagada (sin corriente)</button>
-            </div>
-            <button type="button" class="btn btn-cyan btn-sm" id="mv-send-fault" style="width:100%">Enviar reporte por WhatsApp</button>
+          <div class="mv-card">
+            <div class="mv-card-title">Plan contratado</div>
+            <div class="mv-plan-big" id="mv-plan-big">40 Mbps</div>
+            <div class="mv-kv">Fibra óptica simétrica · Sin plazo forzoso</div>
+            <span class="mv-pay-badge paid" id="mv-pay-badge">● Pagado</span>
           </div>
         </div>
 
-        <div id="mv-panel-benefits" class="mv-hidden">
+        <div class="mv-actions">
+          <button type="button" class="btn btn-wa" id="mv-report-open">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Reportar falla
+          </button>
+          <a class="btn btn-ghost" id="mv-pay-wa" href="#" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            Enviar comprobante
+          </a>
+        </div>
+
+        <div class="mv-report-box" id="mv-report-box">
+          <p><b>¿Qué falla tienes?</b> Selecciona una opción para generar tu reporte.</p>
+          <div class="mv-diag-grid" id="mv-diag-grid">
+            <button type="button" class="mv-diag-opt active" data-diag="no-internet">No tengo internet</button>
+            <button type="button" class="mv-diag-opt" data-diag="lento">Internet lento</button>
+            <button type="button" class="mv-diag-opt" data-diag="wifi">Wi-Fi no aparece</button>
+            <button type="button" class="mv-diag-opt" data-diag="cortes">Cortes intermitentes</button>
+          </div>
+          <a class="btn btn-wa" id="mv-report-send" href="#" target="_blank" rel="noopener" style="width:100%">Generar reporte por WhatsApp</a>
+        </div>
+
+        <div class="mv-tabs" role="tablist" aria-label="Beneficios y descargas">
+          <button type="button" class="mv-tab-btn active" data-tab="benefits" role="tab" aria-selected="true">Beneficios</button>
+          <button type="button" class="mv-tab-btn" data-tab="downloads" role="tab" aria-selected="false">Descargas</button>
+        </div>
+
+        <div id="mv-tab-benefits">
           <div class="mv-benefit-hero">
-            <span class="mv-benefit-tag">★ Otro beneficio de ser VGA</span>
-            <h4>Disfruta de YouTube Music Premium sin comerciales y sin interrupciones</h4>
-            <p>Instala ambas apps en tu Android siguiendo el orden para escuchar música sin anuncios y con la pantalla apagada.</p>
+            <span class="mv-benefit-tag">Exclusivo clientes</span>
+            <h4>🎁 Promo Navideña activa</h4>
+            <p>Clientes con pago puntual participan en el sorteo de un año de internet gratis. Consulta bases por WhatsApp.</p>
           </div>
-
           <div class="mv-dl-list">
             <div class="mv-dl-item">
-              <div class="mv-dl-item-top">
-                <h5>1. MicroGo</h5>
-                <span class="tag t-cyan" style="margin:0;">Instalar primero</span>
-              </div>
-              <p>Complemento necesario para iniciar sesión con tu cuenta en YouTube Music Premium.</p>
-              <a class="btn btn-cyan btn-sm" href="https://drive.google.com/file/d/1RZGf2JN6FpnTxlG3IBrRkkejc_MJbkP2/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Descargar MicroGo</a>
+              <div class="mv-dl-item-top"><h5>📶 Prioridad de soporte</h5></div>
+              <p>Los reportes desde Mi VGA tienen prioridad sobre WhatsApp.</p>
             </div>
-
             <div class="mv-dl-item">
-              <div class="mv-dl-item-top">
-                <h5>2. YouTube Music Premium</h5>
-                <span class="tag t-purple" style="margin:0;">Instalar después</span>
-              </div>
-              <p>Tu música favorita sin comerciales, sin interrupciones y en segundo plano.</p>
-              <a class="btn btn-purple btn-sm" href="https://drive.google.com/file/d/1O9gDlKGeMooULb3Q2El-B-ftquF-jtrW/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">Descargar YouTube Music Premium</a>
+              <div class="mv-dl-item-top"><h5>⚡ Cambio de plan sin costo</h5></div>
+              <p>Sube o baja de plan cuando quieras, sin penalización.</p>
             </div>
           </div>
+        </div>
 
-          <div class="mv-dl-note">
-            <b>Solo para Android:</b> Instala primero <b>MicroGo</b> y después <b>YouTube Music Premium</b>. Si tu celular pide permiso para instalar aplicaciones desconocidas, actívalo para continuar.
+        <div id="mv-tab-downloads" class="mv-hidden">
+          <div class="mv-dl-list">
+            <div class="mv-dl-item">
+              <div class="mv-dl-item-top"><h5>Manual de tu módem</h5></div>
+              <p>Guía rápida de instalación y configuración de tu equipo.</p>
+              <a class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener">Descargar PDF</a>
+            </div>
+            <div class="mv-dl-item">
+              <div class="mv-dl-item-top"><h5>Guía de Wi-Fi</h5></div>
+              <p>Cómo elegir entre 2.4 y 5 GHz, cambiar contraseña y mejorar cobertura.</p>
+              <a class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener">Descargar PDF</a>
+            </div>
           </div>
+          <div class="mv-dl-note">🔒 Los archivos se actualizan periódicamente. Si necesitas una versión específica, escríbenos.</div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast flotante accesible -->
-  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <polyline points="20 6 9 17 4 12"/>
-    </svg>
-    <span id="toast-text">Copiado</span>
-  </div>
-
+  <!-- ==================== SCRIPTS ==================== -->
   <script>
     (function () {
-      "use strict";
+      'use strict';
 
-      /* -------------------- 1. TOAST Y REDUCED MOTION -------------------- */
-      var toastEl = document.getElementById("toast");
-      var toastTextEl = document.getElementById("toast-text");
-      var toastTimer = null;
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const $ = (s, r) => (r || document).querySelector(s);
+      const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 
-      function showToast(message) {
-        if (!toastEl || !toastTextEl) return;
-        toastTextEl.textContent = message;
-        toastEl.classList.add("on");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { toastEl.classList.remove("on"); }, 2500);
-      }
-
-      function prefersReducedMotion() {
-        return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      }
-
-      var yearEl = document.getElementById("year");
+      /* ---------- Año ---------- */
+      const yearEl = $('#year');
       if (yearEl) yearEl.textContent = new Date().getFullYear();
 
-      /* -------------------- 2. SCROLL PROGRESS + STICKY CTA -------------------- */
-      var progressEl = document.getElementById("scroll-progress");
-      var stickyCta = document.getElementById("sticky-cta");
-      var scrollTick = false;
-
-      function onScrollUI() {
-        var h = document.documentElement;
-        var y = window.scrollY || window.pageYOffset || 0;
-        if (progressEl) {
-          var ratio = y / Math.max(1, h.scrollHeight - h.clientHeight);
-          progressEl.style.width = (Math.min(1, Math.max(0, ratio)) * 100) + "%";
-        }
-        if (stickyCta) {
-          stickyCta.classList.toggle("visible", y > 460);
-        }
+      /* ---------- Toast ---------- */
+      const toast = $('#toast');
+      const toastText = $('#toast-text');
+      let toastTimer;
+      function showToast(msg) {
+        if (!toast) return;
+        toastText.textContent = msg || 'Copiado';
+        toast.classList.add('on');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('on'), 2200);
       }
 
-      window.addEventListener("scroll", function () {
-        if (scrollTick) return;
-        scrollTick = true;
-        window.requestAnimationFrame(function () {
-          onScrollUI();
-          scrollTick = false;
+      /* ---------- Copiar ---------- */
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text);
+        }
+        return new Promise((resolve, reject) => {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            resolve();
+          } catch (e) { reject(e); }
         });
-      }, { passive: true });
-      onScrollUI();
+      }
 
-      /* -------------------- 3. REVEAL ON SCROLL + CONTADORES -------------------- */
-      var revealEls = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
-      if ("IntersectionObserver" in window && revealEls.length && !prefersReducedMotion()) {
-        var revObs = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("is-visible");
-              revObs.unobserve(entry.target);
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-copy]');
+        if (!btn) return;
+        const value = btn.getAttribute('data-copy');
+        const label = btn.getAttribute('data-copy-label') || 'Copiado';
+        if (!value) return;
+        copyText(value).then(() => {
+          const original = btn.textContent;
+          btn.classList.add('copied');
+          if (btn.classList.contains('inline-copy-wa')) {
+            btn.innerHTML = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> ¡Copiado!';
+          } else {
+            btn.textContent = '¡Copiado!';
+          }
+          showToast(label + ' copiada');
+          setTimeout(() => {
+            btn.classList.remove('copied');
+            if (btn.classList.contains('inline-copy-wa')) {
+              btn.innerHTML = '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg> Copiar';
+            } else {
+              btn.textContent = original;
+            }
+          }, 1800);
+        }).catch(() => showToast('No se pudo copiar'));
+      });
+
+      /* ---------- Menú móvil ---------- */
+      const menuToggle = $('#menu-toggle');
+      const drawer = $('#mobile-drawer');
+      const drawerBackdrop = $('#drawer-backdrop');
+      const drawerClose = $('#drawer-close');
+
+      function openDrawer() {
+        drawer.classList.add('open');
+        drawerBackdrop.classList.add('open');
+        drawer.setAttribute('aria-hidden', 'false');
+        drawer.removeAttribute('inert');
+        menuToggle.setAttribute('aria-expanded', 'true');
+        document.body.classList.add('menu-open');
+      }
+      function closeDrawer() {
+        drawer.classList.remove('open');
+        drawerBackdrop.classList.remove('open');
+        drawer.setAttribute('aria-hidden', 'true');
+        drawer.setAttribute('inert', '');
+        menuToggle.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('menu-open');
+      }
+      if (menuToggle) menuToggle.addEventListener('click', () => {
+        drawer.classList.contains('open') ? closeDrawer() : openDrawer();
+      });
+      if (drawerClose) drawerClose.addEventListener('click', closeDrawer);
+      if (drawerBackdrop) drawerBackdrop.addEventListener('click', closeDrawer);
+      $$('#mobile-drawer .drawer-nav a').forEach(a => a.addEventListener('click', closeDrawer));
+
+      /* ---------- Scroll progress ---------- */
+      const progress = $('#scroll-progress');
+      function updateProgress() {
+        const h = document.documentElement;
+        const scrolled = h.scrollTop || document.body.scrollTop;
+        const total = h.scrollHeight - h.clientHeight;
+        const pct = total > 0 ? (scrolled / total) * 100 : 0;
+        if (progress) progress.style.width = pct + '%';
+      }
+      window.addEventListener('scroll', updateProgress, { passive: true });
+      updateProgress();
+
+      /* ---------- Scrollspy ---------- */
+      const navLinks = $$('nav.menu a[data-nav], .drawer-nav a[data-nav]');
+      const spySections = $$('section[id]');
+      function updateSpy() {
+        const y = window.scrollY + 120;
+        let current = '';
+        spySections.forEach(s => {
+          if (s.offsetTop <= y) current = s.id;
+        });
+        navLinks.forEach(a => {
+          a.classList.toggle('active', a.getAttribute('data-nav') === current);
+        });
+      }
+      window.addEventListener('scroll', updateSpy, { passive: true });
+      updateSpy();
+
+      /* ---------- Reveal ---------- */
+      const reveals = $$('.reveal');
+      if ('IntersectionObserver' in window && !reduceMotion) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach(en => {
+            if (en.isIntersecting) {
+              en.target.classList.add('is-visible');
+              io.unobserve(en.target);
             }
           });
-        }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
-        revealEls.forEach(function (el) { revObs.observe(el); });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        reveals.forEach(el => io.observe(el));
       } else {
-        revealEls.forEach(function (el) { el.classList.add("is-visible"); });
+        reveals.forEach(el => el.classList.add('is-visible'));
       }
 
-      function animateCounter(el) {
-        var target = parseInt(el.getAttribute("data-count"), 10);
-        var suffix = el.getAttribute("data-suffix") || "";
-        if (isNaN(target)) return;
-        if (prefersReducedMotion()) {
-          el.textContent = target + suffix;
-          return;
-        }
-        var duration = 1200;
-        var start = performance.now();
-        function tick(now) {
-          var p = Math.min(1, (now - start) / duration);
-          var eased = 1 - Math.pow(1 - p, 3);
-          el.textContent = Math.round(target * eased) + suffix;
-          if (p < 1) window.requestAnimationFrame(tick);
-        }
-        window.requestAnimationFrame(tick);
-      }
-
-      var counters = Array.prototype.slice.call(document.querySelectorAll("[data-count]"));
-      if ("IntersectionObserver" in window && counters.length) {
-        var countObs = new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              animateCounter(entry.target);
-              countObs.unobserve(entry.target);
+      /* ---------- Contadores ---------- */
+      const counters = $$('[data-count]');
+      if ('IntersectionObserver' in window && !reduceMotion) {
+        const co = new IntersectionObserver((entries) => {
+          entries.forEach(en => {
+            if (!en.isIntersecting) return;
+            const el = en.target;
+            const target = parseInt(el.getAttribute('data-count'), 10);
+            const suffix = el.getAttribute('data-suffix') || '';
+            const dur = 1200;
+            const start = performance.now();
+            function tick(t) {
+              const p = Math.min(1, (t - start) / dur);
+              const eased = 1 - Math.pow(1 - p, 3);
+              el.textContent = Math.round(target * eased) + suffix;
+              if (p < 1) requestAnimationFrame(tick);
             }
+            requestAnimationFrame(tick);
+            co.unobserve(el);
           });
         }, { threshold: 0.5 });
-        counters.forEach(function (c) { countObs.observe(c); });
+        counters.forEach(el => co.observe(el));
       } else {
-        counters.forEach(animateCounter);
+        counters.forEach(el => {
+          el.textContent = el.getAttribute('data-count') + (el.getAttribute('data-suffix') || '');
+        });
       }
 
-      /* -------------------- 4. CANVAS PARTÍCULAS DE FIBRA -------------------- */
-      (function initCanvas() {
-        var canvas = document.getElementById("bg-canvas");
-        if (!canvas || prefersReducedMotion()) return;
-        var ctx = canvas.getContext("2d");
-        if (!ctx) return;
+      /* ---------- Carrusel ---------- */
+      const track = $('#plans-track');
+      const tabs = $$('.plan-tab');
+      const cards = $$('.plan-card');
+      const prevBtn = $('#carousel-prev');
+      const nextBtn = $('#carousel-next');
+      const dotsWrap = $('#carousel-dots');
 
-        var w = 0, h = 0, dpr = 1, particles = [], rafId = null, isVisible = true;
-
-        function spawnParticles() {
-          var count = Math.min(42, Math.floor((w * h) / 28000));
-          particles = [];
-          for (var i = 0; i < count; i++) {
-            particles.push({
-              x: Math.random() * w,
-              y: Math.random() * h,
-              vx: (Math.random() - 0.5) * 0.35,
-              vy: (Math.random() - 0.5) * 0.35,
-              r: Math.random() * 1.8 + 0.6,
-              hue: Math.random() < 0.5 ? 190 : (Math.random() < 0.5 ? 160 : 265),
-              alpha: Math.random() * 0.5 + 0.3
-            });
-          }
+      function buildDots() {
+        if (!dotsWrap) return;
+        dotsWrap.innerHTML = '';
+        cards.forEach((c, i) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'carousel-dot' + (i === 1 ? ' active' : '');
+          b.setAttribute('aria-label', 'Ir al plan ' + (i + 1));
+          b.addEventListener('click', () => scrollToCard(i));
+          dotsWrap.appendChild(b);
+        });
+      }
+      function scrollToCard(i) {
+        if (!cards[i]) return;
+        cards[i].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        setActive(i);
+      }
+      function setActive(i) {
+        cards.forEach((c, idx) => c.classList.toggle('is-active', idx === i));
+        tabs.forEach((t, idx) => {
+          const isActive = idx === i;
+          t.classList.toggle('active', isActive);
+          t.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+        if (dotsWrap) {
+          $$('.carousel-dot', dotsWrap).forEach((d, idx) => d.classList.toggle('active', idx === i));
         }
+        if (prevBtn) prevBtn.disabled = i <= 0;
+        if (nextBtn) nextBtn.disabled = i >= cards.length - 1;
+      }
+      function currentIndex() {
+        if (!track) return 1;
+        const trackRect = track.getBoundingClientRect();
+        const trackCenter = trackRect.left + trackRect.width / 2;
+        let best = 0, bestDist = Infinity;
+        cards.forEach((c, i) => {
+          const r = c.getBoundingClientRect();
+          const center = r.left + r.width / 2;
+          const d = Math.abs(center - trackCenter);
+          if (d < bestDist) { bestDist = d; best = i; }
+        });
+        return best;
+      }
 
-        function resize() {
-          dpr = Math.min(window.devicePixelRatio || 1, 2);
-          w = window.innerWidth;
-          h = window.innerHeight;
-          canvas.width = w * dpr;
-          canvas.height = h * dpr;
-          canvas.style.width = w + "px";
-          canvas.style.height = h + "px";
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          spawnParticles();
-        }
+      if (track) {
+        buildDots();
+        setActive(1);
 
-        function draw() {
-          if (!isVisible) { rafId = null; return; }
-          ctx.clearRect(0, 0, w, h);
+        tabs.forEach(t => t.addEventListener('click', () => scrollToCard(parseInt(t.getAttribute('data-index'), 10))));
+        cards.forEach((c, i) => c.addEventListener('click', () => {
+          if (c.classList.contains('is-active')) return;
+          scrollToCard(i);
+        }));
+        if (prevBtn) prevBtn.addEventListener('click', () => scrollToCard(Math.max(0, currentIndex() - 1)));
+        if (nextBtn) nextBtn.addEventListener('click', () => scrollToCard(Math.min(cards.length - 1, currentIndex() + 1)));
 
-          for (var i = 0; i < particles.length; i++) {
-            for (var j = i + 1; j < particles.length; j++) {
-              var a = particles[i], b = particles[j];
-              var dx = a.x - b.x, dy = a.y - b.y;
-              var dist2 = dx * dx + dy * dy;
-              if (dist2 < 14000) {
-                var alpha = (1 - dist2 / 14000) * 0.18;
-                ctx.strokeStyle = "rgba(0, 229, 255," + alpha + ")";
-                ctx.lineWidth = 0.5;
-                ctx.beginPath();
-                ctx.moveTo(a.x, a.y);
-                ctx.lineTo(b.x, b.y);
-                ctx.stroke();
-              }
-            }
-          }
-
-          for (var k = 0; k < particles.length; k++) {
-            var p = particles[k];
-            p.x += p.vx;
-            p.y += p.vy;
-            if (p.x < 0 || p.x > w) p.vx *= -1;
-            if (p.y < 0 || p.y > h) p.vy *= -1;
-            ctx.beginPath();
-            ctx.fillStyle = "hsla(" + p.hue + ", 100%, 65%," + p.alpha + ")";
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          rafId = window.requestAnimationFrame(draw);
-        }
-
-        function start() { if (rafId === null) rafId = window.requestAnimationFrame(draw); }
-        function stop() { if (rafId !== null) { window.cancelAnimationFrame(rafId); rafId = null; } }
-
-        resize();
-        start();
-
-        var resizeTimer = null;
-        window.addEventListener("resize", function () {
-          clearTimeout(resizeTimer);
-          resizeTimer = setTimeout(resize, 200);
+        let scrollTimer;
+        track.addEventListener('scroll', () => {
+          clearTimeout(scrollTimer);
+          scrollTimer = setTimeout(() => setActive(currentIndex()), 90);
         }, { passive: true });
 
-        document.addEventListener("visibilitychange", function () {
-          isVisible = !document.hidden;
-          if (isVisible) start(); else stop();
-        });
-      })();
-
-      /* -------------------- 5. DRAWER MÓVIL ACCESIBLE -------------------- */
-      var menuToggle = document.getElementById("menu-toggle");
-      var drawer = document.getElementById("mobile-drawer");
-      var backdrop = document.getElementById("drawer-backdrop");
-      var drawerClose = document.getElementById("drawer-close");
-      var lastFocused = null;
-
-      function setDrawerState(open) {
-        if (!drawer || !backdrop || !menuToggle) return;
-        drawer.classList.toggle("open", open);
-        backdrop.classList.toggle("open", open);
-        document.body.classList.toggle("menu-open", open);
-        menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
-        drawer.setAttribute("aria-hidden", open ? "false" : "true");
-        backdrop.setAttribute("aria-hidden", open ? "false" : "true");
-
-        if (open) {
-          drawer.removeAttribute("inert");
-          lastFocused = document.activeElement;
-          setTimeout(function () {
-            var first = drawer.querySelector("a, button");
-            if (first) first.focus();
-          }, 80);
-        } else {
-          drawer.setAttribute("inert", "");
-          if (lastFocused && typeof lastFocused.focus === "function") {
-            try { lastFocused.focus(); } catch (e) {}
-          }
-          lastFocused = null;
-        }
-      }
-
-      if (menuToggle) {
-        menuToggle.addEventListener("click", function () {
-          setDrawerState(!(drawer && drawer.classList.contains("open")));
-        });
-      }
-      if (drawerClose) drawerClose.addEventListener("click", function () { setDrawerState(false); });
-      if (backdrop) backdrop.addEventListener("click", function () { setDrawerState(false); });
-      if (drawer) {
-        drawer.querySelectorAll("a").forEach(function (link) {
-          link.addEventListener("click", function () { setDrawerState(false); });
+        track.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowLeft') { e.preventDefault(); scrollToCard(Math.max(0, currentIndex() - 1)); }
+          if (e.key === 'ArrowRight') { e.preventDefault(); scrollToCard(Math.min(cards.length - 1, currentIndex() + 1)); }
         });
       }
 
-      document.addEventListener("keydown", function (e) {
-        if (!drawer || !drawer.classList.contains("open")) return;
-        if (e.key === "Escape") { setDrawerState(false); return; }
-        if (e.key !== "Tab") return;
-        var focusables = drawer.querySelectorAll('a, button, [tabindex="0"]');
-        if (!focusables.length) return;
-        var first = focusables[0];
-        var last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      });
-
-      /* -------------------- 6. SCROLL SPY -------------------- */
-      try {
-        var navSections = ["planes", "ventajas", "cobertura", "pagos", "politica", "ayuda", "contacto"];
-        var sectionEls = navSections.map(function (id) { return document.getElementById(id); }).filter(Boolean);
-
-        function setActiveNav(sectionId) {
-          document.querySelectorAll("[data-nav]").forEach(function (link) {
-            var isMatch = link.getAttribute("data-nav") === sectionId;
-            link.classList.toggle("active", isMatch);
-            if (isMatch) link.setAttribute("aria-current", "location");
-            else link.removeAttribute("aria-current");
-          });
-        }
-
-        if ("IntersectionObserver" in window && sectionEls.length > 0) {
-          var observer = new IntersectionObserver(function (entries) {
-            entries.forEach(function (entry) {
-              if (entry.isIntersecting) setActiveNav(entry.target.id);
-            });
-          }, { rootMargin: "-25% 0px -60% 0px", threshold: 0.01 });
-          sectionEls.forEach(function (sec) { observer.observe(sec); });
-        }
-      } catch (err) {}
-
-      /* -------------------- 7. CARRUSEL COVERFLOW DE PLANES -------------------- */
-      var track = document.getElementById("plans-track");
-      var planCards = track ? Array.prototype.slice.call(track.querySelectorAll(".plan-card")) : [];
-      var planTabs = Array.prototype.slice.call(document.querySelectorAll(".plan-tab"));
-      var planDots = Array.prototype.slice.call(document.querySelectorAll(".carousel-dot"));
-      var prevBtn = document.getElementById("carousel-prev");
-      var nextBtn = document.getElementById("carousel-next");
-
-      var activePlanIndex = 1;
-      var scrollRaf = null;
-
-      function getCardCenterLeft(card) {
-        return card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2;
-      }
-
-      function syncPlanUI(index) {
-        activePlanIndex = index;
-        planCards.forEach(function (card, i) { card.classList.toggle("is-active", i === index); });
-        planTabs.forEach(function (tab, i) {
-          var selected = i === index;
-          tab.classList.toggle("active", selected);
-          tab.setAttribute("aria-selected", selected ? "true" : "false");
-        });
-        planDots.forEach(function (dot, i) { dot.classList.toggle("active", i === index); });
-        if (prevBtn) prevBtn.disabled = index <= 0;
-        if (nextBtn) nextBtn.disabled = index >= planCards.length - 1;
-      }
-
-      function goToPlan(index, smooth) {
-        if (!track || !planCards.length) return;
-        var clamped = Math.max(0, Math.min(planCards.length - 1, index));
-        var targetLeft = getCardCenterLeft(planCards[clamped]);
-        syncPlanUI(clamped);
-        if (smooth && !prefersReducedMotion()) {
-          track.scrollTo({ left: targetLeft, behavior: "smooth" });
-        } else {
-          var prevBehavior = track.style.scrollBehavior;
-          track.style.scrollBehavior = "auto";
-          track.scrollLeft = targetLeft;
-          track.style.scrollBehavior = prevBehavior;
-        }
-      }
-
-      function detectCenteredPlan() {
-        if (!track || !planCards.length) return;
-        var viewportCenter = track.scrollLeft + track.clientWidth / 2;
-        var bestIdx = activePlanIndex;
-        var bestDist = Infinity;
-        planCards.forEach(function (card, i) {
-          var cardCenter = card.offsetLeft + card.offsetWidth / 2;
-          var dist = Math.abs(viewportCenter - cardCenter);
-          if (dist < bestDist) { bestDist = dist; bestIdx = i; }
-        });
-        if (bestIdx !== activePlanIndex) syncPlanUI(bestIdx);
-      }
-
-      if (track && planCards.length > 0) {
-        window.requestAnimationFrame(function () { goToPlan(1, false); });
-        window.addEventListener("load", function () { goToPlan(activePlanIndex, false); });
-
-        var resizePlanTimer = null;
-        window.addEventListener("resize", function () {
-          clearTimeout(resizePlanTimer);
-          resizePlanTimer = setTimeout(function () { goToPlan(activePlanIndex, false); }, 120);
-        });
-
-        track.addEventListener("scroll", function () {
-          if (scrollRaf) return;
-          scrollRaf = window.requestAnimationFrame(function () {
-            detectCenteredPlan();
-            scrollRaf = null;
-          });
-        }, { passive: true });
-
-        planCards.forEach(function (card, i) {
-          card.addEventListener("click", function (e) {
-            if (i !== activePlanIndex) {
-              e.preventDefault();
-              goToPlan(i, true);
-            }
-          });
-        });
-
-        planTabs.forEach(function (tab) {
-          tab.addEventListener("click", function () {
-            var idx = parseInt(tab.getAttribute("data-index"), 10);
-            if (!isNaN(idx)) goToPlan(idx, true);
-          });
-          tab.addEventListener("keydown", function (e) {
-            if (e.key === "ArrowLeft") {
-              e.preventDefault();
-              var prev = Math.max(0, activePlanIndex - 1);
-              goToPlan(prev, true);
-              if (planTabs[prev]) planTabs[prev].focus();
-            } else if (e.key === "ArrowRight") {
-              e.preventDefault();
-              var next = Math.min(planCards.length - 1, activePlanIndex + 1);
-              goToPlan(next, true);
-              if (planTabs[next]) planTabs[next].focus();
-            }
-          });
-        });
-
-        planDots.forEach(function (dot) {
-          dot.addEventListener("click", function () {
-            var idx = parseInt(dot.getAttribute("data-index"), 10);
-            if (!isNaN(idx)) goToPlan(idx, true);
-          });
-        });
-
-        if (prevBtn) prevBtn.addEventListener("click", function () { goToPlan(activePlanIndex - 1, true); });
-        if (nextBtn) nextBtn.addEventListener("click", function () { goToPlan(activePlanIndex + 1, true); });
-
-        track.addEventListener("keydown", function (e) {
-          if (e.key === "ArrowLeft") { e.preventDefault(); goToPlan(activePlanIndex - 1, true); }
-          else if (e.key === "ArrowRight") { e.preventDefault(); goToPlan(activePlanIndex + 1, true); }
-        });
-      }
-
-      /* -------------------- 8. COPIAR CLABES Y WHATSAPP -------------------- */
-      function copyLegacy(text) {
-        var area = document.createElement("textarea");
-        area.value = text;
-        area.setAttribute("readonly", "");
-        area.style.position = "fixed";
-        area.style.top = "0";
-        area.style.left = "-9999px";
-        area.style.opacity = "0";
-        area.style.fontSize = "16px";
-        document.body.appendChild(area);
-        var ok = false;
-        try {
-          area.focus();
-          area.select();
-          area.setSelectionRange(0, 99999);
-          ok = document.execCommand("copy");
-        } catch (err) { ok = false; }
-        finally { document.body.removeChild(area); }
-        return ok;
-      }
-
-      function selectFallbackElement(elId) {
-        try {
-          if (!elId || !window.getSelection) return;
-          var el = document.getElementById(elId);
-          if (!el) return;
-          var range = document.createRange();
-          range.selectNodeContents(el);
-          var sel = window.getSelection();
-          sel.removeAllRanges();
-          sel.addRange(range);
-        } catch (err) {}
-      }
-
-      document.querySelectorAll(".js-copy").forEach(function (btn) {
-        var defaultLabel = btn.textContent;
-        var resetTimer = null;
-        btn.addEventListener("click", function () {
-          var text = btn.getAttribute("data-copy") || "";
-          var msg = btn.getAttribute("data-msg") || "Copiado";
-          var fallbackId = btn.getAttribute("data-fallback") || "";
-
-          function onCopied() {
-            clearTimeout(resetTimer);
-            btn.classList.add("copied");
-            btn.textContent = "¡Copiado!";
-            showToast(msg);
-            resetTimer = setTimeout(function () {
-              btn.classList.remove("copied");
-              btn.textContent = defaultLabel;
-            }, 2400);
-          }
-          function onFailed() {
-            selectFallbackElement(fallbackId);
-            showToast("Mantén presionado el número para copiarlo");
-          }
-
-          if (copyLegacy(text)) { onCopied(); return; }
-          try {
-            if (navigator.clipboard && window.isSecureContext) {
-              navigator.clipboard.writeText(text).then(onCopied, onFailed);
-              return;
-            }
-          } catch (err) {}
-          onFailed();
-        });
-      });
-
-      /* -------------------- 9. ENVÍO RÁPIDO DE COMPROBANTE -------------------- */
-      var receiptForm = document.getElementById("receipt-form");
-      var netIdInput = document.getElementById("net-id");
-
-      if (netIdInput) {
-        netIdInput.addEventListener("input", function () {
-          netIdInput.value = netIdInput.value.toUpperCase().replace(/[^A-Z0-9_-]/g, "");
-        });
-      }
-
+      /* ---------- Receipt form ---------- */
+      const receiptForm = $('#receipt-form');
       if (receiptForm) {
-        receiptForm.addEventListener("submit", function (e) {
+        receiptForm.addEventListener('submit', (e) => {
           e.preventDefault();
-          var netId = netIdInput ? netIdInput.value.trim().toUpperCase() : "";
-          var message = netId
-            ? "Hola VGA Fibra, te envío mi comprobante de pago para la red " + netId + "."
-            : "Hola VGA Fibra, te envío mi comprobante de pago mensual.";
-          window.open("https://wa.me/527218891530?text=" + encodeURIComponent(message), "_blank", "noopener,noreferrer");
+          const id = ($('#receipt-id').value || '').trim().toUpperCase();
+          if (!/^VGA\d{1,3}$/i.test(id)) {
+            showToast('Ingresa un número de red válido (VGA01)');
+            $('#receipt-id').focus();
+            return;
+          }
+          const msg = encodeURIComponent('Hola, envío mi comprobante de pago. Mi número de red es ' + id + '.');
+          window.open('https://wa.me/527218891530?text=' + msg, '_blank', 'noopener');
         });
       }
 
-      /* -------------------- 10. SIMULADOR DE 6 LEDs DEL CONVERTIDOR -------------------- */
-      var ledNodes = {
-        l1000: document.getElementById("led-1000"),
-        l100: document.getElementById("led-100"),
-        fx: document.getElementById("led-fx"),
-        tx: document.getElementById("led-tx"),
-        fdx: document.getElementById("led-fdx"),
-        pwr: document.getElementById("led-pwr")
+      /* ---------- LED simulator ---------- */
+      const ledState = {
+        ok:  { pwr: 'on',  fx: 'on',  tx: 'on',  lan: 'on'  },
+        fx:  { pwr: 'on',  fx: 'off', tx: 'on',  lan: 'on'  },
+        tx:  { pwr: 'on',  fx: 'on',  tx: 'off', lan: 'off' },
+        pwr: { pwr: 'off', fx: 'off', tx: 'off', lan: 'off' }
       };
-      var ledDiag = document.getElementById("led-diagnosis");
-      var ledModeBtns = document.querySelectorAll("[data-led-mode]");
-
-      var ledStates = {
-        normal: {
-          on: ["l1000", "fx", "tx", "fdx", "pwr"],
-          blink: ["fx", "tx"], ring: [], tone: "",
-          html: "<b>Todo normal:</b> La fibra óptica (<b>FX Link</b>), el enlace con tu módem (<b>TX Link</b>) y la energía (<b>PWR</b>) están activos. Si no navegas, reinicia tu módem 30 segundos."
-        },
-        "no-fiber": {
-          on: ["l1000", "tx", "fdx", "pwr"],
-          blink: ["tx"], ring: ["fx"], tone: "is-danger",
-          html: "<b>Sin señal de fibra (FX Link apagada):</b> No está llegando luz por el cable de fibra óptica. Escríbenos por WhatsApp con tu número de red, puede ser un cable dañado o mantenimiento en la zona."
-        },
-        "no-modem": {
-          on: ["fx", "pwr"],
-          blink: ["fx"], ring: ["tx"], tone: "is-warn",
-          html: "<b>Sin conexión al módem (TX Link apagada):</b> La fibra sí llega bien, pero el convertidor no detecta tu módem. Verifica que el módem esté encendido y que el cable de red entre ambos esté bien conectado."
-        },
-        "no-power": {
-          on: [], blink: [], ring: ["pwr"], tone: "is-danger",
-          html: "<b>Sin corriente eléctrica (PWR apagada):</b> Todas las luces están apagadas. Revisa que el eliminador del convertidor esté bien enchufado o prueba en otro contacto de corriente."
-        }
+      const ledDiag = {
+        ok:  { cls: '', text: '✅ Todo se ve normal. Si tu internet funciona, no hay nada que hacer.' },
+        fx:  { cls: 'is-warn', text: '⚠️ FX Link apagada: no llega señal de fibra. Puede haber un corte en la zona. Escríbenos por WhatsApp con tu número de red.' },
+        tx:  { cls: 'is-warn', text: '⚠️ TX Link apagada: revisa el cable del convertidor al módem y que el módem esté encendido. Si persiste, escríbenos.' },
+        pwr: { cls: 'is-danger', text: '🔌 PWR apagada: el convertidor no tiene corriente. Revisa el contacto, el no-break o la llave de luz.' }
       };
-
-      function applyLedState(mode) {
-        var cfg = ledStates[mode];
-        if (!cfg || !ledDiag) return;
-        Object.keys(ledNodes).forEach(function (key) {
-          var el = ledNodes[key];
+      function renderLED(state) {
+        const config = ledState[state] || ledState.ok;
+        Object.keys(config).forEach(k => {
+          const el = document.querySelector('[data-lamp="' + k + '"]');
           if (!el) return;
-          el.classList.toggle("off", cfg.on.indexOf(key) === -1);
-          el.classList.toggle("blink", cfg.blink.indexOf(key) !== -1);
-          el.classList.toggle("alert-ring", cfg.ring.indexOf(key) !== -1);
+          el.classList.toggle('off', config[k] === 'off');
+          el.classList.toggle('blink', config[k] === 'blink');
+          el.classList.remove('alert-ring');
         });
-        ledDiag.className = "led-diagnosis" + (cfg.tone ? " " + cfg.tone : "");
-        ledDiag.innerHTML = cfg.html;
-      }
-
-      ledModeBtns.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          ledModeBtns.forEach(function (b) {
-            b.classList.remove("active");
-            b.setAttribute("aria-checked", "false");
-          });
-          btn.classList.add("active");
-          btn.setAttribute("aria-checked", "true");
-          applyLedState(btn.getAttribute("data-led-mode"));
-        });
-      });
-
-      /* -------------------- 11. HORARIO EN VIVO + SERVICE WORKER -------------------- */
-      function updateBusinessHoursBadge() {
-        var badge = document.getElementById("live-status");
-        var label = document.getElementById("live-status-text");
-        if (!badge || !label) return;
-
-        var dayIndex = 1, hour = 12;
-        try {
-          var fmt = new Intl.DateTimeFormat("en-US", {
-            timeZone: "America/Mexico_City", weekday: "short", hour: "numeric", hour12: false
-          });
-          var weekdayStr = "";
-          fmt.formatToParts(new Date()).forEach(function (p) {
-            if (p.type === "weekday") weekdayStr = p.value;
-            if (p.type === "hour") hour = parseInt(p.value, 10);
-          });
-          if (hour === 24) hour = 0;
-          var mapDay = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-          dayIndex = typeof mapDay[weekdayStr] === "number" ? mapDay[weekdayStr] : new Date().getDay();
-        } catch (err) {
-          var d = new Date(); dayIndex = d.getDay(); hour = d.getHours();
+        const d = ledDiag[state] || ledDiag.ok;
+        const box = $('#led-diagnosis');
+        if (box) {
+          box.className = 'led-diagnosis ' + d.cls;
+          box.textContent = d.text;
         }
+      }
+      $$('[data-led]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          $$('[data-led]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderLED(btn.getAttribute('data-led'));
+        });
+      });
+      renderLED('ok');
 
-        var isWeekend = dayIndex === 0 || dayIndex === 6;
-        var isOpen = isWeekend ? (hour >= 10 && hour < 20) : (hour >= 8 && hour < 21);
+      /* ---------- Horario en vivo ---------- */
+      const liveBadge = $('#live-badge');
+      const liveText = $('#live-text');
+      function updateHours() {
+        if (!liveBadge || !liveText) return;
+        const now = new Date();
+        const day = now.getDay(); // 0 dom, 1 lun...
+        const h = now.getHours() + now.getMinutes() / 60;
+        let open = false;
+        if (day >= 1 && day <= 5) open = h >= 8 && h < 21;
+        else open = h >= 10 && h < 20;
+        liveBadge.classList.toggle('is-open', open);
+        liveText.textContent = open ? 'Abierto ahora' : 'Cerrado';
+      }
+      updateHours();
+      setInterval(updateHours, 60000);
 
-        badge.classList.toggle("is-open", isOpen);
-        label.textContent = isOpen
-          ? "En horario de atención"
-          : "Fuera de horario · Te respondemos al abrir";
+      /* ---------- Sticky CTA ---------- */
+      const sticky = $('#sticky-cta');
+      const heroEl = document.querySelector('.hero');
+      if (sticky && heroEl) {
+        const so = new IntersectionObserver((entries) => {
+          entries.forEach(en => {
+            sticky.classList.toggle('visible', !en.isIntersecting);
+          });
+        }, { threshold: 0.01 });
+        so.observe(heroEl);
       }
 
-      updateBusinessHoursBadge();
-      setInterval(updateBusinessHoursBadge, 60000);
+      /* ---------- Mi VGA Modal ---------- */
+      const mivgaBackdrop = $('#mivga-backdrop');
+      const mivgaClose = $('#mivga-close');
+      const loginView = $('#mv-login-view');
+      const dashView = $('#mv-dashboard-view');
+      const mvForm = $('#mv-form');
+      const mvError = $('#mv-error');
+      const mvIdInput = $('#mv-id');
+      const mvPassInput = $('#mv-pass');
+      const mvEye = $('#mv-eye');
+      const mvRemember = $('#mv-remember');
+      const mvDashId = $('#mv-dash-id');
+      const mvLogout = $('#mv-logout');
+      const mvRefresh = $('#mv-refresh');
+      const mvPlanBig = $('#mv-plan-big');
+      const mvStatusPill = $('#mv-status-pill');
+      const mvPayBadge = $('#mv-pay-badge');
+      const mvLiveText = $('#mv-live-text');
+      const mvLiveDot = $('#mv-live-dot');
+      const mvLiveMeta = $('#mv-live-meta');
+      const mvPayWa = $('#mv-pay-wa');
+      const mvReportOpen = $('#mv-report-open');
+      const mvReportBox = $('#mv-report-box');
+      const mvReportSend = $('#mv-report-send');
 
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", function () {
-          navigator.serviceWorker.register("./sw.js").catch(function () {});
+      let lastFocus = null;
+
+      function openModal() {
+        if (!mivgaBackdrop) return;
+        lastFocus = document.activeElement;
+        mivgaBackdrop.classList.add('open');
+        mivgaBackdrop.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('modal-open');
+        setTimeout(() => mvIdInput && mvIdInput.focus(), 200);
+      }
+      function closeModal() {
+        if (!mivgaBackdrop) return;
+        mivgaBackdrop.classList.remove('open');
+        mivgaBackdrop.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('modal-open');
+        if (lastFocus && lastFocus.focus) lastFocus.focus();
+      }
+      $$('.js-open-mivga').forEach(b => b.addEventListener('click', openModal));
+      if (mivgaClose) mivgaClose.addEventListener('click', closeModal);
+      if (mivgaBackdrop) {
+        mivgaBackdrop.addEventListener('click', (e) => {
+          if (e.target === mivgaBackdrop) closeModal();
         });
       }
-
-      /* -------------------- 12. MODAL PRIVADO "MI VGA" (APPS SCRIPT + MIKROTIK) -------------------- */
-      var MI_VGA_API_URL = "https://script.google.com/macros/s/AKfycbzhQa3-rTnsdn-SKKOkVDJlLDkPiAcUz7REKhlYhTX9HypuSKy6f-RMnfGqLBHba4sY_w/exec";
-      var MI_VGA_STORAGE_KEY = "vgafibra_mivga_auth_v1";
-
-      var mvBackdrop = document.getElementById("mivga-backdrop");
-      var mvModal = document.getElementById("mivga-modal");
-      var mvClose = document.getElementById("mivga-close");
-
-      var mvNetBanner = document.getElementById("mv-net-banner");
-      var mvNetTitle = document.getElementById("mv-net-title");
-      var mvNetMsg = document.getElementById("mv-net-msg");
-      var mvNetTime = document.getElementById("mv-net-time");
-
-      var mvLoginView = document.getElementById("mv-login-view");
-      var mvDashView = document.getElementById("mv-dash-view");
-      var mvLoginForm = document.getElementById("mv-login-form");
-      var mvIdInput = document.getElementById("mv-id");
-      var mvPinInput = document.getElementById("mv-pin");
-      var mvTogglePin = document.getElementById("mv-toggle-pin");
-      var mvRemember = document.getElementById("mv-remember");
-      var mvError = document.getElementById("mv-error");
-      var mvSubmit = document.getElementById("mv-submit");
-
-      var mvGreeting = document.getElementById("mv-greeting");
-      var mvServicePill = document.getElementById("mv-service-pill");
-      var mvRefresh = document.getElementById("mv-refresh");
-      var mvLogout = document.getElementById("mv-logout");
-      var mvAlertBox = document.getElementById("mv-alert-box");
-
-      var mvLiveDot = document.getElementById("mv-live-dot");
-      var mvLiveLabel = document.getElementById("mv-live-label");
-      var mvUptime = document.getElementById("mv-uptime");
-      var mvSync = document.getElementById("mv-sync");
-      var mvPlan = document.getElementById("mv-plan");
-      var mvPrice = document.getElementById("mv-price");
-      var mvPeriodWrap = document.getElementById("mv-period-wrap");
-      var mvPeriod = document.getElementById("mv-period");
-      var mvPayBadge = document.getElementById("mv-pay-badge");
-
-      var mvBtnReceipt = document.getElementById("mv-btn-receipt");
-      var mvBtnPay = document.getElementById("mv-btn-pay");
-      var mvBtnFault = document.getElementById("mv-btn-fault");
-      var mvBtnPlan = document.getElementById("mv-btn-plan");
-      var mvReportBox = document.getElementById("mv-report-box");
-      var mvSendFault = document.getElementById("mv-send-fault");
-      var mvDiagBtns = document.querySelectorAll(".mv-diag-opt");
-      var mvTabBtns = document.querySelectorAll("[data-mv-tab]");
-      var mvPanelService = document.getElementById("mv-panel-service");
-      var mvPanelBenefits = document.getElementById("mv-panel-benefits");
-
-      var mvCurrentAuth = null;
-      var mvSelectedDiag = "Todas las luces normales, pero sin internet";
-      var mvLastFocused = null;
-      var mvStatusLoaded = false;
-
-      function setMvTab(tabName) {
-        var isBenefits = tabName === "benefits";
-        if (mvPanelService) mvPanelService.classList.toggle("mv-hidden", isBenefits);
-        if (mvPanelBenefits) mvPanelBenefits.classList.toggle("mv-hidden", !isBenefits);
-        mvTabBtns.forEach(function (b) {
-          var active = b.getAttribute("data-mv-tab") === tabName;
-          b.classList.toggle("active", active);
-          b.setAttribute("aria-selected", active ? "true" : "false");
-        });
-      }
-      mvTabBtns.forEach(function (btn) {
-        btn.addEventListener("click", function () { setMvTab(btn.getAttribute("data-mv-tab")); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && mivgaBackdrop && mivgaBackdrop.classList.contains('open')) closeModal();
       });
 
-      function setMvError(msg) {
+      if (mvEye) {
+        mvEye.addEventListener('click', () => {
+          mvPassInput.type = mvPassInput.type === 'password' ? 'text' : 'password';
+        });
+      }
+
+      /* Restaurar sesión demo */
+      try {
+        const saved = localStorage.getItem('vga_sesion');
+        if (saved) {
+          const data = JSON.parse(saved);
+          if (data && data.id) {
+            setTimeout(() => showDashboard(data.id, true), 300);
+          }
+        }
+      } catch (e) {}
+
+      function showError(msg) {
         if (!mvError) return;
-        mvError.textContent = msg || "";
-        mvError.classList.toggle("show", Boolean(msg));
+        mvError.textContent = msg;
+        mvError.classList.add('show');
+      }
+      function hideError() {
+        if (!mvError) return;
+        mvError.classList.remove('show');
       }
 
-      function renderNetworkBanner(red) {
-        if (!red || !mvNetBanner) return;
-        var estado = String(red.estado || "Normal").toLowerCase();
-        mvNetBanner.classList.remove("is-warn", "is-danger");
-        var title = "Red VGA Fibra operando con normalidad";
-        if (estado.indexOf("mantenimiento") !== -1) {
-          mvNetBanner.classList.add("is-warn");
-          title = "Mantenimiento programado" + (red.zona ? " · " + red.zona : "");
-        } else if (estado.indexOf("incidencia") !== -1 || estado.indexOf("falla") !== -1) {
-          mvNetBanner.classList.add("is-danger");
-          title = "Incidencia en revisión" + (red.zona ? " · " + red.zona : "");
-        }
-        if (mvNetTitle) mvNetTitle.textContent = title;
-        if (mvNetMsg) mvNetMsg.textContent = red.mensaje || "La Vega, El Zapote y El Granero sin incidencias reportadas.";
-        if (mvNetTime) mvNetTime.textContent = red.actualizado ? "Actualizado: " + red.actualizado : "";
-      }
+      if (mvForm) {
+        mvForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          hideError();
+          const id = (mvIdInput.value || '').trim().toUpperCase();
+          const pass = (mvPassInput.value || '').trim();
 
-      function fetchNetworkStatus() {
-        if (mvStatusLoaded) return;
-        mvStatusLoaded = true;
-        fetch(MI_VGA_API_URL + "?action=status")
-          .then(function (r) { return r.json(); })
-          .then(function (data) {
-            if (data && data.ok && data.red) renderNetworkBanner(data.red);
-          })
-          .catch(function () {});
-      }
-
-      function renderClientDashboard(data) {
-        var c = data.cliente;
-        if (data.red) renderNetworkBanner(data.red);
-
-        if (mvGreeting) mvGreeting.textContent = "Red " + c.id;
-
-        var st = String(c.estado_servicio || "activo").toLowerCase();
-        if (mvServicePill) {
-          mvServicePill.classList.remove("ok", "warn", "danger");
-          if (st === "suspendido") {
-            mvServicePill.classList.add("danger");
-            mvServicePill.textContent = "● Servicio suspendido";
-          } else if (st === "reducido") {
-            mvServicePill.classList.add("warn");
-            mvServicePill.textContent = "● Velocidad reducida (1 Mbps)";
-          } else {
-            mvServicePill.classList.add("ok");
-            mvServicePill.textContent = "● Servicio activo";
-          }
-        }
-
-        if (mvAlertBox) {
-          mvAlertBox.className = "mv-alert";
-          var alertHtml = "";
-          if (st === "suspendido") {
-            mvAlertBox.classList.add("show", "danger");
-            alertHtml = "<b>Tu servicio está suspendido:</b> Para reactivar, realiza el pago de tu mensualidad más <b>$50 de reconexión</b> y envía tu comprobante por WhatsApp (reactivación en hasta 8 horas).";
-          } else if (st === "reducido") {
-            mvAlertBox.classList.add("show", "warn");
-            alertHtml = "<b>Velocidad reducida (1 Mbps):</b> No tenemos registrado tu pago del periodo actual. Paga hoy y envía tu comprobante para evitar la suspensión el día 1.";
-          } else if (c.nota) {
-            mvAlertBox.classList.add("show", "info");
-            alertHtml = "<b>Aviso para tu red:</b> " + c.nota;
-          }
-          if (c.nota && (st === "suspendido" || st === "reducido")) {
-            alertHtml += "<br><br><b>Nota:</b> " + c.nota;
-          }
-          mvAlertBox.innerHTML = alertHtml;
-        }
-
-        var online = Boolean(c.en_linea);
-        if (mvLiveDot) mvLiveDot.classList.toggle("off", !online);
-        if (mvLiveLabel) mvLiveLabel.textContent = online ? "Módem en línea" : "Sin conexión PPPoE";
-        if (mvUptime) mvUptime.textContent = online && c.uptime ? c.uptime : "Desconectado";
-        if (mvSync) mvSync.textContent = c.ultima_sync || "Pendiente";
-
-        if (mvPlan) mvPlan.textContent = c.plan_nombre || "Fibra óptica VGA";
-        if (mvPrice) mvPrice.textContent = c.mensualidad ? ("$" + c.mensualidad + " / mes") : "Consultar por WhatsApp";
-
-        if (mvPeriodWrap && mvPeriod) {
-          if (c.periodo_pagado) {
-            mvPeriodWrap.style.display = "";
-            mvPeriod.textContent = c.periodo_pagado;
-          } else {
-            mvPeriodWrap.style.display = "none";
-          }
-        }
-
-        if (mvPayBadge) {
-          var ep = String(c.estatus_pago || "Al corriente");
-          var epLow = ep.toLowerCase();
-          mvPayBadge.className = "mv-pay-badge";
-          if (epLow.indexOf("vencid") !== -1) mvPayBadge.classList.add("overdue");
-          else if (epLow.indexOf("pendient") !== -1) mvPayBadge.classList.add("pending");
-          else mvPayBadge.classList.add("paid");
-          mvPayBadge.textContent = ep;
-        }
-
-        var waBase = "https://wa.me/527218891530?text=";
-        if (mvBtnReceipt) {
-          mvBtnReceipt.href = waBase + encodeURIComponent("Hola VGA Fibra, te envío mi comprobante de pago para la red " + c.id + ".");
-        }
-        if (mvBtnPlan) {
-          mvBtnPlan.href = waBase + encodeURIComponent("Hola VGA Fibra, soy de la red " + c.id + " y quiero consultar sobre un cambio de plan o soporte.");
-        }
-
-        if (mvLoginView) mvLoginView.classList.add("mv-hidden");
-        if (mvDashView) mvDashView.classList.remove("mv-hidden");
-        if (mvReportBox) mvReportBox.classList.remove("open");
-        setMvTab("service");
-      }
-
-      function queryClient(id, pin, isRefresh) {
-        setMvError("");
-        if (isRefresh && mvRefresh) mvRefresh.classList.add("spinning");
-        if (!isRefresh && mvSubmit) {
-          mvSubmit.disabled = true;
-          mvSubmit.textContent = "Verificando...";
-        }
-
-        function finish() {
-          if (mvRefresh) mvRefresh.classList.remove("spinning");
-          if (mvSubmit) {
-            mvSubmit.disabled = false;
-            mvSubmit.textContent = "Ingresar a Mi VGA";
-          }
-        }
-
-        var url = MI_VGA_API_URL + "?action=consulta&id=" + encodeURIComponent(id) + "&pin=" + encodeURIComponent(pin);
-        fetch(url)
-          .then(function (r) { return r.json(); })
-          .then(function (res) {
-            finish();
-            if (!res || !res.ok) {
-              setMvError((res && res.error) ? res.error : "No pudimos validar tu acceso. Verifica tu número de red y los últimos 4 dígitos de tu WhatsApp.");
-              if (isRefresh) showToast("No se pudo actualizar en este momento");
-              return;
-            }
-            mvCurrentAuth = { id: id, pin: pin };
-            if (mvRemember && mvRemember.checked) {
-              try { localStorage.setItem(MI_VGA_STORAGE_KEY, JSON.stringify(mvCurrentAuth)); } catch (e) {}
-            }
-            renderClientDashboard(res);
-            if (isRefresh) showToast("Estado actualizado");
-          })
-          .catch(function () {
-            finish();
-            setMvError("Error de conexión con el servidor. Intenta de nuevo en unos segundos.");
-          });
-      }
-
-      function openMiVgaModal() {
-        if (!mvBackdrop) return;
-        setDrawerState(false);
-        mvBackdrop.classList.add("open");
-        mvBackdrop.setAttribute("aria-hidden", "false");
-        mvBackdrop.removeAttribute("inert");
-        document.body.classList.add("modal-open");
-        mvLastFocused = document.activeElement;
-        fetchNetworkStatus();
-
-        if (!mvCurrentAuth) {
-          try {
-            var saved = JSON.parse(localStorage.getItem(MI_VGA_STORAGE_KEY) || "null");
-            if (saved && saved.id && saved.pin) {
-              if (mvIdInput) mvIdInput.value = saved.id;
-              if (mvPinInput) mvPinInput.value = saved.pin;
-              if (mvRemember) mvRemember.checked = true;
-              queryClient(saved.id, saved.pin, false);
-              return;
-            }
-          } catch (e) {}
-        }
-
-        setTimeout(function () {
-          if (mvDashView && !mvDashView.classList.contains("mv-hidden")) {
-            if (mvClose) mvClose.focus();
-          } else if (mvIdInput) {
+          if (!/^VGA\d{1,3}$/.test(id)) {
+            showError('El número de red debe tener el formato VGA01.');
             mvIdInput.focus();
-          }
-        }, 90);
-      }
-
-      function closeMiVgaModal() {
-        if (!mvBackdrop) return;
-        mvBackdrop.classList.remove("open");
-        mvBackdrop.setAttribute("aria-hidden", "true");
-        mvBackdrop.setAttribute("inert", "");
-        document.body.classList.remove("modal-open");
-        if (window.location.hash === "#mi-vga" && window.history && window.history.replaceState) {
-          try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
-        }
-        if (mvLastFocused && typeof mvLastFocused.focus === "function") {
-          try { mvLastFocused.focus(); } catch (e) {}
-        }
-        mvLastFocused = null;
-      }
-
-      document.querySelectorAll(".js-open-mivga").forEach(function (trigger) {
-        trigger.addEventListener("click", function (e) {
-          e.preventDefault();
-          openMiVgaModal();
-        });
-      });
-
-      if (mvClose) mvClose.addEventListener("click", closeMiVgaModal);
-      if (mvBackdrop) {
-        mvBackdrop.addEventListener("click", function (e) {
-          if (e.target === mvBackdrop) closeMiVgaModal();
-        });
-      }
-
-      document.addEventListener("keydown", function (e) {
-        if (!mvBackdrop || !mvBackdrop.classList.contains("open")) return;
-        if (e.key === "Escape") { closeMiVgaModal(); return; }
-        if (e.key !== "Tab" || !mvModal) return;
-        var list = Array.prototype.slice.call(
-          mvModal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
-        ).filter(function (el) { return !el.disabled && el.offsetParent !== null; });
-        if (!list.length) return;
-        var first = list[0], last = list[list.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      });
-
-      if (mvIdInput) {
-        mvIdInput.addEventListener("input", function () {
-          mvIdInput.value = mvIdInput.value.toUpperCase().replace(/[^A-Z0-9_-]/g, "");
-        });
-      }
-      if (mvPinInput) {
-        mvPinInput.addEventListener("input", function () {
-          mvPinInput.value = mvPinInput.value.replace(/[^0-9]/g, "").slice(0, 4);
-        });
-      }
-      if (mvTogglePin && mvPinInput) {
-        mvTogglePin.addEventListener("click", function () {
-          mvPinInput.type = mvPinInput.type === "password" ? "text" : "password";
-        });
-      }
-
-      if (mvLoginForm) {
-        mvLoginForm.addEventListener("submit", function (e) {
-          e.preventDefault();
-          var id = mvIdInput ? mvIdInput.value.trim().toUpperCase() : "";
-          var pin = mvPinInput ? mvPinInput.value.trim() : "";
-          if (!id || id.length < 3) {
-            setMvError("Escribe tu número de red (por ejemplo VGA01).");
-            if (mvIdInput) mvIdInput.focus();
             return;
           }
-          if (!/^[0-9]{4}$/.test(pin)) {
-            setMvError("Escribe los últimos 4 dígitos de tu WhatsApp registrado.");
-            if (mvPinInput) mvPinInput.focus();
+          if (!/^\d{4}$/.test(pass)) {
+            showError('Ingresa los últimos 4 dígitos de tu teléfono.');
+            mvPassInput.focus();
             return;
           }
-          queryClient(id, pin, false);
+
+          /* Modo demo: acepta cualquier combinación válida */
+          if (mvRemember.checked) {
+            try { localStorage.setItem('vga_sesion', JSON.stringify({ id })); } catch (e) {}
+          }
+          showDashboard(id, false);
+        });
+      }
+
+      function showDashboard(id, auto) {
+        loginView.classList.add('mv-hidden');
+        dashView.classList.remove('mv-hidden');
+        if (mvDashId) mvDashId.textContent = id;
+
+        /* Datos demo en base al número */
+        const num = parseInt((id.match(/\d+/) || [1])[0], 10);
+        const plans = [
+          { speed: '20 Mbps', price: '$300/mes', pay: 'paid', payLabel: 'Pagado' },
+          { speed: '40 Mbps', price: '$400/mes', pay: 'paid', payLabel: 'Pagado' },
+          { speed: '60 Mbps', price: '$500/mes', pay: 'pending', payLabel: 'Pago pendiente' },
+          { speed: '80 Mbps', price: '$600/mes', pay: 'overdue', payLabel: 'Vencido' }
+        ];
+        const plan = plans[num % plans.length];
+
+        if (mvPlanBig) mvPlanBig.textContent = plan.speed;
+        if (mvPayBadge) {
+          mvPayBadge.className = 'mv-pay-badge ' + plan.pay;
+          mvPayBadge.textContent = '● ' + plan.payLabel;
+        }
+        if (mvStatusPill) {
+          if (plan.pay === 'overdue') {
+            mvStatusPill.className = 'mv-status-pill danger';
+            mvStatusPill.textContent = '● Suspendido';
+          } else {
+            mvStatusPill.className = 'mv-status-pill ok';
+            mvStatusPill.textContent = '● Activo';
+          }
+        }
+        if (mvLiveText) mvLiveText.textContent = plan.pay === 'overdue' ? 'Suspendido' : 'En línea';
+        if (mvLiveDot) mvLiveDot.classList.toggle('off', plan.pay === 'overdue');
+        if (mvLiveMeta) mvLiveMeta.innerHTML = 'Última conexión: <b>hace 2 min</b>';
+        if (mvPayWa) {
+          const msg = encodeURIComponent('Hola, envío mi comprobante de pago. Mi número de red es ' + id + '.');
+          mvPayWa.href = 'https://wa.me/527218891530?text=' + msg;
+        }
+        if (mvReportOpen) {
+          mvReportBox.classList.remove('open');
+        }
+        if (auto) showToast('Sesión restaurada');
+      }
+
+      if (mvLogout) {
+        mvLogout.addEventListener('click', () => {
+          try { localStorage.removeItem('vga_sesion'); } catch (e) {}
+          dashView.classList.add('mv-hidden');
+          loginView.classList.remove('mv-hidden');
+          mvForm.reset();
+          hideError();
+          showToast('Sesión cerrada');
         });
       }
 
       if (mvRefresh) {
-        mvRefresh.addEventListener("click", function () {
-          if (mvCurrentAuth) queryClient(mvCurrentAuth.id, mvCurrentAuth.pin, true);
+        mvRefresh.addEventListener('click', () => {
+          mvRefresh.classList.add('spinning');
+          setTimeout(() => {
+            mvRefresh.classList.remove('spinning');
+            if (mvLiveMeta) mvLiveMeta.innerHTML = 'Última conexión: <b>ahora mismo</b>';
+            showToast('Estado actualizado');
+          }, 900);
         });
       }
 
-      if (mvLogout) {
-        mvLogout.addEventListener("click", function () {
-          mvCurrentAuth = null;
-          try { localStorage.removeItem(MI_VGA_STORAGE_KEY); } catch (e) {}
-          if (mvDashView) mvDashView.classList.add("mv-hidden");
-          if (mvLoginView) mvLoginView.classList.remove("mv-hidden");
-          if (mvPinInput) mvPinInput.value = "";
-          if (mvRemember) mvRemember.checked = false;
-          setMvError("");
-          showToast("Sesión cerrada");
-          if (mvIdInput) mvIdInput.focus();
+      if (mvReportOpen) {
+        mvReportOpen.addEventListener('click', () => {
+          mvReportBox.classList.toggle('open');
+        });
+      }
+      $$('#mv-diag-grid .mv-diag-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          $$('#mv-diag-grid .mv-diag-opt').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+      if (mvReportSend) {
+        mvReportSend.addEventListener('click', (e) => {
+          e.preventDefault();
+          const active = $('#mv-diag-grid .mv-diag-opt.active');
+          const diag = active ? active.textContent.trim() : 'No especificado';
+          const id = (mvDashId && mvDashId.textContent) || 'VGA01';
+          const msg = encodeURIComponent('Hola, reporto una falla. Red: ' + id + '. Tipo: ' + diag + '.');
+          window.open('https://wa.me/527218891530?text=' + msg, '_blank', 'noopener');
         });
       }
 
-      if (mvBtnPay) {
-        mvBtnPay.addEventListener("click", function () {
-          if (mvCurrentAuth && netIdInput) netIdInput.value = mvCurrentAuth.id;
-          closeMiVgaModal();
-          var pagosSec = document.getElementById("pagos");
-          if (pagosSec) pagosSec.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth" });
-        });
-      }
-
-      if (mvBtnFault && mvReportBox) {
-        mvBtnFault.addEventListener("click", function () {
-          mvReportBox.classList.toggle("open");
-        });
-      }
-
-      mvDiagBtns.forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          mvDiagBtns.forEach(function (b) { b.classList.remove("active"); });
-          btn.classList.add("active");
-          mvSelectedDiag = btn.getAttribute("data-diag") || mvSelectedDiag;
+      /* Tabs dashboard */
+      $$('.mv-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          $$('.mv-tab-btn').forEach(b => {
+            b.classList.toggle('active', b === btn);
+            b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+          });
+          const benefits = $('#mv-tab-benefits');
+          const downloads = $('#mv-tab-downloads');
+          if (benefits) benefits.classList.toggle('mv-hidden', target !== 'benefits');
+          if (downloads) downloads.classList.toggle('mv-hidden', target !== 'downloads');
         });
       });
 
-      if (mvSendFault) {
-        mvSendFault.addEventListener("click", function () {
-          var cid = mvCurrentAuth ? mvCurrentAuth.id : "";
-          var msg = "Hola VGA Fibra, reporto una falla en mi red " + cid + ". Diagnóstico de luces del convertidor: " + mvSelectedDiag + ".";
-          window.open("https://wa.me/527218891530?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer");
-        });
-      }
+      /* ---------- Canvas de fondo ---------- */
+      (function initCanvas() {
+        const canvas = $('#bg-canvas');
+        if (!canvas || reduceMotion) return;
+        const ctx = canvas.getContext('2d');
+        let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+        let particles = [];
 
-      if (window.location.hash === "#mi-vga") {
-        setTimeout(openMiVgaModal, 220);
-      }
-      window.addEventListener("hashchange", function () {
-        if (window.location.hash === "#mi-vga") openMiVgaModal();
-      });
+        function resize() {
+          w = window.innerWidth;
+          h = window.innerHeight;
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+          canvas.style.width = w + 'px';
+          canvas.style.height = h + 'px';
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        function init() {
+          const count = Math.min(55, Math.floor(w / 28));
+          const colors = ['#00e5ff', '#9b5cff', '#10b981', '#38bdf8'];
+          particles = Array.from({ length: count }, () => ({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: (Math.random() - 0.5) * 0.35,
+            r: 1 + Math.random() * 2,
+            c: colors[Math.floor(Math.random() * colors.length)]
+          }));
+        }
+        function draw() {
+          ctx.clearRect(0, 0, w, h);
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0 || p.x > w) p.vx *= -1;
+            if (p.y < 0 || p.y > h) p.vy *= -1;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.c;
+            ctx.globalAlpha = 0.7;
+            ctx.fill();
+
+            for (let j = i + 1; j < particles.length; j++) {
+              const q = particles[j];
+              const dx = p.x - q.x, dy = p.y - q.y;
+              const dist = Math.sqrt(dx * dx + dy * dy);
+              if (dist < 130) {
+                ctx.beginPath();
+                ctx.strokeStyle = p.c;
+                ctx.globalAlpha = (1 - dist / 130) * 0.22;
+                ctx.lineWidth = 0.7;
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(q.x, q.y);
+                ctx.stroke();
+              }
+            }
+          }
+          ctx.globalAlpha = 1;
+          requestAnimationFrame(draw);
+        }
+        resize();
+        init();
+        draw();
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => { resize(); init(); }, 200);
+        });
+      })();
+
+      /* ---------- NAVIDAD: nieve + focos ---------- */
+      (function initChristmas() {
+        const snowEl = $('#snow-overlay');
+        if (snowEl && !reduceMotion) {
+          const count = window.innerWidth < 640 ? 35 : 70;
+          let flakes = '';
+          for (let i = 0; i < count; i++) {
+            const size = 6 + Math.random() * 10;
+            const left = Math.random() * 100;
+            const delay = -Math.random() * 12;
+            const dur = 9 + Math.random() * 12;
+            const drift = (Math.random() - 0.5) * 80;
+            const opacity = 0.4 + Math.random() * 0.5;
+            flakes += '<span class="snowflake" style="left:' + left + '%;font-size:' + size + 'px;animation-delay:' + delay + 's;animation-duration:' + dur + 's;--drift:' + drift + 'px;opacity:' + opacity + ';">❄</span>';
+          }
+          snowEl.innerHTML = flakes;
+        }
+
+        const bulbsEl = $('#cl-bulbs');
+        if (bulbsEl) {
+          const colors = ['b-red', 'b-green', 'b-gold', 'b-blue', 'b-purple'];
+          const count = Math.max(12, Math.min(24, Math.floor(window.innerWidth / 55)));
+          let html = '';
+          for (let i = 0; i < count; i++) {
+            html += '<span class="cl-bulb ' + colors[i % colors.length] + '"></span>';
+          }
+          bulbsEl.innerHTML = html;
+        }
+      })();
+
     })();
   </script>
 </body>
