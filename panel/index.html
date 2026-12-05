@@ -476,6 +476,11 @@ textarea.inp{
   </header>
 
   <!-- LOGIN -->
+  <section class="card hidden" id="vCargando" aria-live="polite">
+    <h2 class="card-title">Conectando</h2>
+    <p class="nota">Verificando tu clave con el servidor…</p>
+  </section>
+
   <section class="card" id="vLogin">
     <h2 class="card-title">Acceso</h2>
     <label for="clave">Clave de administrador</label>
@@ -720,6 +725,7 @@ textarea.inp{
   }
 
   function mostrarPanel(v) {
+    $('vCargando').classList.add('hidden');
     $('vLogin').classList.toggle('hidden', v);
     $('vPanel').classList.toggle('hidden', !v);
     $('salir').classList.toggle('hidden', !v);
@@ -1093,7 +1099,7 @@ textarea.inp{
 
   function entrar() {
     if ($('entrar').disabled) return;
-    var clave = $('clave').value.trim();
+    var clave = $('clave').value.trim() || leerClave();
     if (!clave) { $('clave').focus(); return; }
 
     state.clave = clave;
@@ -1128,23 +1134,35 @@ textarea.inp{
     });
   }
 
+  function mostrarLogin(msg) {
+    $('vCargando').classList.add('hidden');
+    $('vLogin').classList.remove('hidden');
+    setSub('Uso interno · ejecución en menos de 1 min');
+    $('msgLogin').className = 'msg err';
+    $('msgLogin').textContent = msg;
+  }
+
   function autoEntrar() {
     var guardada = leerClave();
     if (!guardada) return;
 
     state.clave = guardada;
-    $('msgLogin').className = 'msg';
-    $('msgLogin').textContent = 'Conectando…';
+    $('vLogin').classList.add('hidden');
+    $('vCargando').classList.remove('hidden');
+    setSub('Conectando…');
 
     api({ accion: 'listar' }).then(function (res) {
       if (!res || !res.ok) {
         state.clave = '';
-        if (res && res.auth) borrarClave();
-        $('msgLogin').className = 'msg err';
-        $('msgLogin').textContent = (res && res.error) || 'Escribe tu clave.';
+        if (res && res.auth) {
+          borrarClave();
+          mostrarLogin(res.error || 'Clave incorrecta o sesión expirada. Escríbela de nuevo.');
+        } else {
+          /* Error de red o del servidor: la clave se conserva para reintentar */
+          mostrarLogin((res && res.error || 'No se pudo conectar con el servidor.') + ' Toca Entrar para reintentar.');
+        }
         return;
       }
-      $('msgLogin').textContent = '';
       aplicar(res);
       mostrarPanel(true);
       pintar();
@@ -1153,8 +1171,7 @@ textarea.inp{
 
     }).catch(function (err) {
       state.clave = '';
-      $('msgLogin').className = 'msg err';
-      $('msgLogin').textContent = mensajeError(err);
+      mostrarLogin(mensajeError(err) + ' Toca Entrar para reintentar.');
     });
   }
 
