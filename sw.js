@@ -1,5 +1,5 @@
 /* Mi VGA — Service Worker (Raíz de vgafibra.github.io) */
-const CACHE_NAME = "mi-vga-pwa-v7";
+const CACHE_NAME = "mi-vga-pwa-v8";
 
 const APP_SHELL = [
   "./app.html",
