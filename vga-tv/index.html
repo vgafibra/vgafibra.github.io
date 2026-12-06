@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v12</title>
+  <title>VGA TV · Panel Personal · v13</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1086,7 +1086,7 @@
           🎄 Edición Navideña · ¡Felices Fiestas!
         </div>
         <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-          🚀 Versión en curso: v12
+          🚀 Versión en curso: v13
         </button>
       </div>
 
@@ -1125,7 +1125,6 @@
     <div class="tabs">
       <button id="btnRecomendados" type="button" class="tab-btn activo" onclick="cambiarSeccion('recomendados')">Recomendados</button>
       <button id="btnPlex" type="button" class="tab-btn" onclick="cambiarSeccion('plex')">VGA PLUS</button>
-      <button id="btnVerificacion" type="button" class="tab-btn" onclick="cambiarSeccion('verificacion')">EN VERIFICACIÓN</button>
     </div>
 
     <div class="search-container">
@@ -1146,7 +1145,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v12</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v13</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
       </div>
@@ -1156,7 +1155,7 @@
     <!-- 🎁 Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v12 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v13 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1195,26 +1194,35 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v12";
+    const VERSION_ACTUAL = "v13";
 
     const BITACORA_VERSIONES = [
       {
-        version: "v12",
+        version: "v13",
         estado: "Versión en curso",
         actual: true,
         cambios: [
-          "Se habilitó soporte en parsearM3U para enlaces HTTP (http://) en listas externas, pasándolos automáticamente por el proxy de Cloudflare (conProxy) para evitar bloqueos de contenido mixto.",
-          "Se añadió el indicador visible de la versión en curso (v12) en el encabezado superior, en el pie de página y en la bitácora interactiva.",
-          "Se integró esta bitácora completa con el historial de cambios de todas las versiones del panel."
+          "Se movieron a Recomendados los tres canales aprobados desde EN VERIFICACIÓN: ADN40|MX, Multimedios CDMX y Teleritmo MX.",
+          "Se eliminó por completo la pestaña EN VERIFICACIÓN y todas las demás listas/canales de prueba que no se conservaron.",
+          "Se actualizó la versión visible en curso a v13 en el encabezado, el pie de página y la bitácora."
+        ]
+      },
+      {
+        version: "v12",
+        estado: "Soporte HTTP y bitácora",
+        actual: false,
+        cambios: [
+          "Se habilitó soporte en parsearM3U para enlaces HTTP (http://) en listas externas, pasándolos automáticamente por el proxy de Cloudflare (conProxy).",
+          "Se añadió el indicador visible de versión en curso y la bitácora completa de cambios al final del panel."
         ]
       },
       {
         version: "v11.5",
-        estado: "Base anterior",
+        estado: "Pantalla de carga",
         actual: false,
         cambios: [
           "Se incorporó la pantalla de carga inicial (#cargaInicial) sincronizada con la descarga de canales y la guía EPG (con límite máximo de 20 segundos).",
-          "Se añadió la pestaña EN VERIFICACIÓN con descarga directa y respaldo por proxy para M3U.CL México, Alplox Combinada, Alplox México y Deportes en español."
+          "Se probó temporalmente la pestaña EN VERIFICACIÓN para filtrar fuentes externas en español."
         ]
       },
       {
@@ -1340,6 +1348,8 @@
     const URL_MOVIES = "https://iptv-org.github.io/iptv/categories/movies.m3u";
     const URL_FREETV = "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_mexico.m3u8";
     const URL_PLEX = "https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/plex_mx.m3u";
+    const URL_ALPLOX_MX = "https://raw.githubusercontent.com/Alplox/json-teles/refs/heads/main/m3u-playlists/mx.m3u";
+    const URL_M3UCL_MX = "https://www.m3u.cl/lista/MX.m3u";
 
     const TAMANO_BLOQUE = 60;
 
@@ -1400,16 +1410,23 @@
       { match: "amc thrillers", nombreOficial: "AMC Thrillers" }
     ];
 
+    // Canales promovidos desde EN VERIFICACIÓN
+    const PROMOVIDOS_VERIFICACION = [
+      { match: "adn40|mx", nombreOficial: "ADN40|MX", etiqueta: "Noticias" },
+      { match: "adn40", nombreOficial: "ADN40|MX", etiqueta: "Noticias" },
+      { match: "multimedios cdmx", nombreOficial: "Multimedios CDMX", etiqueta: "México" },
+      { match: "teleritmo mx", nombreOficial: "Teleritmo MX", etiqueta: "Música" },
+      { match: "teleritmo", nombreOficial: "Teleritmo MX", etiqueta: "Música" }
+    ];
+
     const cache = {
       recomendados: null,
-      plex: null,
-      verificacion: null
+      plex: null
     };
 
     const indiceBloque = {
       recomendados: 0,
-      plex: 0,
-      verificacion: 0
+      plex: 0
     };
 
     let seccionActual = "recomendados";
@@ -1419,7 +1436,6 @@
     const buscar = document.getElementById("buscar");
     const btnRecomendados = document.getElementById("btnRecomendados");
     const btnPlex = document.getElementById("btnPlex");
-    const btnVerificacion = document.getElementById("btnVerificacion");
     const paginacion = document.getElementById("paginacion");
     const paginaInfo = document.getElementById("paginaInfo");
     const modal = document.getElementById("modal");
@@ -1986,7 +2002,7 @@
           resultado.push({
             nombre: regla.nombreOficial,
             logo: c.logo || logosRespaldo[regla.nombreOficial] || "",
-            categoria: nuevaEtiqueta,
+            categoria: regla.etiqueta || nuevaEtiqueta,
             url: c.url
           });
         }
@@ -2012,41 +2028,6 @@
         renderizarCortina();
         enfocarCortina(cortinaIndiceActivo, false);
       }
-    }
-
-    /* 🔎 EN VERIFICACIÓN: listas externas que todavía se están probando */
-    const VERIFICACION_FUENTES = [
-      { etiqueta: "M3U.CL México", url: "https://www.m3u.cl/lista/MX.m3u", soloEspanol: false },
-      { etiqueta: "Alplox Combinada", url: "https://raw.githubusercontent.com/Alplox/json-teles/refs/heads/main/channels.m3u", soloEspanol: false },
-      { etiqueta: "Alplox México", url: "https://raw.githubusercontent.com/Alplox/json-teles/refs/heads/main/m3u-playlists/mx.m3u", soloEspanol: false },
-      { etiqueta: "Deportes en español", url: "https://iptv-org.github.io/iptv/categories/sports.m3u", soloEspanol: true }
-    ];
-
-    const PAISES_HISPANOHABLANTES = ["MX", "ES", "AR", "CO", "CL", "PE", "VE", "EC", "GT", "CU", "DO", "HN", "PY", "UY", "BO", "SV", "NI", "CR", "PA", "PR"];
-
-    function esHablaEspanol(extinf) {
-      const atributo = (nombre) => {
-        const m = extinf.match(new RegExp(`${nombre}="([^"]*)"`, "i"));
-        return m ? m[1] : "";
-      };
-      const idiomas = atributo("tvg-language").split(/[;,\s]+/).map(normalizarTexto);
-      if (idiomas.some((i) => ["spanish", "espanol", "es"].includes(i))) return true;
-      const paises = atributo("tvg-country").toUpperCase().split(/[;,\s]+/);
-      return paises.some((p) => PAISES_HISPANOHABLANTES.includes(p));
-    }
-
-    function filtrarM3UEspanol(texto) {
-      const lineas = texto.split("\n").map((l) => l.trim());
-      const salida = ["#EXTM3U"];
-      for (let i = 0; i < lineas.length; i++) {
-        if (!lineas[i].startsWith("#EXTINF:")) continue;
-        let j = i + 1;
-        while (j < lineas.length && (lineas[j] === "" || lineas[j].startsWith("#"))) j++;
-        if (j >= lineas.length) break;
-        if (esHablaEspanol(lineas[i])) salida.push(lineas[i], lineas[j]);
-        i = j;
-      }
-      return salida.join("\n");
     }
 
     async function descargarLista(url) {
@@ -2088,11 +2069,21 @@
             resPlex.text()
           ]);
 
+          // Descarga de respaldo en paralelo para los 3 canales promovidos (ADN40|MX, Multimedios CDMX, Teleritmo MX)
+          const [resAlploxMx, resM3uclMx] = await Promise.allSettled([
+            descargarLista(URL_ALPLOX_MX),
+            descargarLista(URL_M3UCL_MX)
+          ]);
+
           const listaMx = parsearM3U(txtMx, "MX");
           const listaEnt = parsearM3U(txtEnt, "Entertainment");
           const listaMov = parsearM3U(txtMov, "Movies");
           const listaFree = parsearM3U(txtFree, "Free-TV");
           cache.plex = parsearM3U(txtPlex, "VGA PLUS");
+
+          const listaAlploxMx = resAlploxMx.status === "fulfilled" ? parsearM3U(resAlploxMx.value, "México", true) : [];
+          const listaM3uclMx = resM3uclMx.status === "fulfilled" ? parsearM3U(resM3uclMx.value, "México", true) : [];
+          const poolPromovidos = [...listaAlploxMx, ...listaM3uclMx, ...listaMx, ...listaFree, ...cache.plex];
 
           const canalEstrellasMx = listaMx.find(item => item.nombre.toLowerCase().includes("las estrellas"));
           const logosRespaldo = {
@@ -2142,7 +2133,7 @@
             ...filtrarLista(listaMx, IMAGEN_MX, "Imagen", agregados, logosRespaldo)
           ];
 
-          // 4. Resto de canales + canales verificados
+          // 4. Resto de canales + canales verificados + promovidos (ADN40|MX, Multimedios CDMX, Teleritmo MX)
           const bloqueResto = [
             {
               nombre: "Investigation Discovery",
@@ -2180,6 +2171,7 @@
               categoria: "Películas",
               url: conProxy("https://streaming.onnethn.com/CINEMAX/playlist.m3u8")
             },
+            ...filtrarLista(poolPromovidos, PROMOVIDOS_VERIFICACION, "México", agregados, logosRespaldo),
             ...filtrarLista(listaMx, RESTO_MX, "México", agregados, logosRespaldo),
             ...filtrarLista(listaFree, RESTO_FREETV, "México", agregados, logosRespaldo),
             ...filtrarLista(cache.plex, RESTO_PLEX, "VGA PLUS", agregados, logosRespaldo),
@@ -2195,28 +2187,6 @@
           ];
 
           sincronizarLogosCortina(cache.recomendados);
-        } else if (seccion === "verificacion") {
-          const resultados = await Promise.allSettled(
-            VERIFICACION_FUENTES.map(async (fuente) => {
-              const texto = await descargarLista(fuente.url);
-              const contenido = fuente.soloEspanol ? filtrarM3UEspanol(texto) : texto;
-              return parsearM3U(contenido, fuente.etiqueta, true);
-            })
-          );
-          resultados.forEach((r, i) => {
-            if (r.status === "rejected") {
-              console.warn(`No se pudo leer ${VERIFICACION_FUENTES[i].etiqueta}:`, r.reason);
-            }
-          });
-          const listas = resultados.filter((r) => r.status === "fulfilled").map((r) => r.value);
-          if (listas.length === 0) throw new Error("Ninguna fuente respondió");
-
-          const vistos = new Set();
-          cache.verificacion = listas.flat().filter((c) => {
-            if (!c.url || vistos.has(c.url)) return false;
-            vistos.add(c.url);
-            return true;
-          });
         } else {
           const res = await fetch(URL_PLEX);
           const texto = await res.text();
@@ -2234,7 +2204,6 @@
       indiceBloque[seccion] = 0;
       btnRecomendados.classList.toggle("activo", seccion === "recomendados");
       btnPlex.classList.toggle("activo", seccion === "plex");
-      btnVerificacion.classList.toggle("activo", seccion === "verificacion");
       cargarSeccion(seccion);
     }
 
@@ -2311,8 +2280,7 @@
 
       const etiquetas = {
         plex: "VGA PLUS",
-        recomendados: "Recomendados",
-        verificacion: "EN VERIFICACIÓN"
+        recomendados: "Recomendados"
       };
       const etiquetaSeccion = etiquetas[seccionActual] || "Recomendados";
 
