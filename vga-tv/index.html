@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v16</title>
+  <title>VGA TV · Panel Personal · v18</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1177,7 +1177,7 @@
           🎄 Edición Navideña · ¡Felices Fiestas!
         </div>
         <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-          🚀 Versión en curso: v16
+          🚀 Versión en curso: v18
         </button>
       </div>
 
@@ -1216,10 +1216,7 @@
     <div class="tabs">
       <button id="btnRecomendados" type="button" class="tab-btn activo" onclick="cambiarSeccion('recomendados')">Recomendados</button>
       <button id="btnPlex" type="button" class="tab-btn" onclick="cambiarSeccion('plex')">VGA PLUS</button>
-      <button id="btnPeliculas" type="button" class="tab-btn" onclick="cambiarSeccion('peliculas')">🎬 PELÍCULAS</button>
-      <button id="btnKingtv" type="button" class="tab-btn" onclick="cambiarSeccion('kingtv')">KingTV</button>
-      <button id="btnNubetv" type="button" class="tab-btn" onclick="cambiarSeccion('nubetv')">NubeTV</button>
-      <button id="btnPortales" type="button" class="tab-btn" onclick="cambiarSeccion('portales')">Portales</button>
+      <button id="btnMx" type="button" class="tab-btn" onclick="cambiarSeccion('mx')">MX</button>
     </div>
 
     <div class="search-container">
@@ -1240,7 +1237,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v16</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v18</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
       </div>
@@ -1250,7 +1247,7 @@
     <!-- 🎁 Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v16 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v18 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1289,17 +1286,34 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v16";
+    const VERSION_ACTUAL = "v18";
 
     const BITACORA_VERSIONES = [
       {
-        version: "v16",
+        version: "v18",
         estado: "Versión en curso",
         actual: true,
         cambios: [
-          "Se incorporó la pestaña PELÍCULAS cargando https://tecnotv.club/prje/peliculas.m3u (con respaldo vía proxy si aplica).",
-          "Se agregaron las pestañas / listas KingTV, NubeTV y Portales (Portal 1 a Portal 5), enviando automáticamente los enlaces HTTP por el proxy de Cloudflare (conProxy).",
-          "Se actualizó la versión visible en curso a v16 y se registró este cambio en la bitácora."
+          "Se agregó la pestaña MX cargando https://iptv-org.github.io/iptv/countries/mx.m3u con soporte automático de proxy para enlaces HTTP y paginación por bloques.",
+          "Se mantuvieron intactos Recomendados, VGA PLUS, la cortina superior, la cartelera EPG y la bitácora de versiones.",
+          "Se actualizó el indicador de versión en curso a v18 y se registró este cambio en la bitácora."
+        ]
+      },
+      {
+        version: "v17",
+        estado: "Limpieza de fuentes inestables",
+        actual: false,
+        cambios: [
+          "Se retiraron las pestañas y fuentes inestables de v16 (PELÍCULAS, KingTV, NubeTV y Portales 1 a 5) tras comprobar que no cargaban o no reproducían.",
+          "Se conservó el núcleo funcional en Recomendados, VGA PLUS con paginación, la cortina superior y la cartelera EPG."
+        ]
+      },
+      {
+        version: "v16",
+        estado: "Prueba de listas externas y portales",
+        actual: false,
+        cambios: [
+          "Se probaron temporalmente PELÍCULAS, KingTV, NubeTV y Portales 1 a 5; solo NubeTV listó canales sin reproducción funcional y el resto no cargó."
         ]
       },
       {
@@ -1472,18 +1486,6 @@
 
     const TAMANO_BLOQUE = 60;
 
-    const URL_PELICULAS = "https://tecnotv.club/prje/peliculas.m3u";
-    const URL_KINGTV = "http://kingtv.net/get.php?username=Abdell@h123&password=9cf4z6ZRmTxtlV7&type=m3u_plus";
-    const URL_NUBETV = "http://tv.nube-x.xyz:8080/get.php?username=AntonioCristi&password=rv4R7wbE&type=m3u";
-
-    const PORTALES_FUENTES = [
-      { etiqueta: "Portal 1", url: "http://31.43.191.125:8080/get.php?username=restream&password=restream&type=m3u_plus" },
-      { etiqueta: "Portal 2", url: "http://205.235.6.29:8000/playlist.m3u8" },
-      { etiqueta: "Portal 3", url: "http://181.78.0.107:8006/playlist.m3u8" },
-      { etiqueta: "Portal 4", url: "http://tecnotv.club/pmcs/lista1.m3u" },
-      { etiqueta: "Portal 5", url: "http://tecnotv.club/pmcs/geomex.m3u" }
-    ];
-
     // Orden tipo Sky: 1) Televisa, 2) Azteca, 3) Imagen, 4) Resto de canales
     const TELEVISA_MX = [
       { match: "las estrellas", nombreOficial: "Las Estrellas" },
@@ -1553,19 +1555,13 @@
     const cache = {
       recomendados: null,
       plex: null,
-      peliculas: null,
-      kingtv: null,
-      nubetv: null,
-      portales: null
+      mx: null
     };
 
     const indiceBloque = {
       recomendados: 0,
       plex: 0,
-      peliculas: 0,
-      kingtv: 0,
-      nubetv: 0,
-      portales: 0
+      mx: 0
     };
 
     let seccionActual = "recomendados";
@@ -1575,10 +1571,7 @@
     const buscar = document.getElementById("buscar");
     const btnRecomendados = document.getElementById("btnRecomendados");
     const btnPlex = document.getElementById("btnPlex");
-    const btnPeliculas = document.getElementById("btnPeliculas");
-    const btnKingtv = document.getElementById("btnKingtv");
-    const btnNubetv = document.getElementById("btnNubetv");
-    const btnPortales = document.getElementById("btnPortales");
+    const btnMx = document.getElementById("btnMx");
     const paginacion = document.getElementById("paginacion");
     const paginaInfo = document.getElementById("paginaInfo");
     const modal = document.getElementById("modal");
@@ -2330,30 +2323,9 @@
           ];
 
           sincronizarLogosCortina(cache.recomendados);
-        } else if (seccion === "peliculas") {
-          const texto = await descargarLista(URL_PELICULAS);
-          cache.peliculas = parsearM3U(texto, "PELÍCULAS", true);
-        } else if (seccion === "kingtv") {
-          const texto = await descargarLista(URL_KINGTV);
-          cache.kingtv = parsearM3U(texto, "KingTV", true);
-        } else if (seccion === "nubetv") {
-          const texto = await descargarLista(URL_NUBETV);
-          cache.nubetv = parsearM3U(texto, "NubeTV", true);
-        } else if (seccion === "portales") {
-          const resultados = await Promise.allSettled(
-            PORTALES_FUENTES.map(async (p) => {
-              const texto = await descargarLista(p.url);
-              return parsearM3U(texto, p.etiqueta, true);
-            })
-          );
-          const listas = resultados.filter((r) => r.status === "fulfilled").map((r) => r.value);
-          if (!listas.length) throw new Error("Ningún portal respondió");
-          const vistos = new Set();
-          cache.portales = listas.flat().filter((c) => {
-            if (!c.url || vistos.has(c.url)) return false;
-            vistos.add(c.url);
-            return true;
-          });
+        } else if (seccion === "mx") {
+          const texto = await descargarLista(URL_MX);
+          cache.mx = parsearM3U(texto, "MX", true);
         } else {
           const res = await fetch(URL_PLEX);
           const texto = await res.text();
@@ -2371,10 +2343,7 @@
       indiceBloque[seccion] = 0;
       btnRecomendados.classList.toggle("activo", seccion === "recomendados");
       btnPlex.classList.toggle("activo", seccion === "plex");
-      btnPeliculas.classList.toggle("activo", seccion === "peliculas");
-      btnKingtv.classList.toggle("activo", seccion === "kingtv");
-      btnNubetv.classList.toggle("activo", seccion === "nubetv");
-      btnPortales.classList.toggle("activo", seccion === "portales");
+      btnMx.classList.toggle("activo", seccion === "mx");
       cargarSeccion(seccion);
     }
 
@@ -2452,10 +2421,7 @@
       const etiquetas = {
         plex: "VGA PLUS",
         recomendados: "Recomendados",
-        peliculas: "PELÍCULAS",
-        kingtv: "KingTV",
-        nubetv: "NubeTV",
-        portales: "Portales"
+        mx: "MX"
       };
       const etiquetaSeccion = etiquetas[seccionActual] || "Recomendados";
 
