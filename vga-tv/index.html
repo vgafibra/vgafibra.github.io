@@ -113,7 +113,7 @@
 
     header {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       animation: fadeInDown 0.8s ease;
       position: relative;
     }
@@ -211,6 +211,249 @@
       color: var(--text-muted);
       text-transform: uppercase;
       margin-top: 8px;
+    }
+
+    /* 🎠 CORTINA / CARRUSEL DESTACADO AL INICIO */
+    .curtain-section {
+      margin: 0 auto 24px;
+      padding: 16px 14px 14px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(16, 22, 48, 0.72) 0%, rgba(10, 14, 34, 0.82) 100%);
+      border: 1px solid rgba(0, 210, 255, 0.22);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+      animation: fadeInUp 0.7s ease;
+    }
+
+    .curtain-header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .curtain-kicker {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 2px;
+    }
+
+    .curtain-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .curtain-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      justify-content: flex-start;
+      padding: 4px 2px 10px;
+      scrollbar-width: none;
+    }
+    .curtain-pills::-webkit-scrollbar { display: none; }
+
+    @media (min-width: 760px) {
+      .curtain-pills {
+        justify-content: center;
+      }
+    }
+
+    .curtain-pill {
+      flex: 0 0 auto;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-glass);
+      background: rgba(15, 20, 44, 0.85);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+    }
+
+    .curtain-pill.activo {
+      background: linear-gradient(90deg, rgba(0, 210, 255, 0.24), rgba(157, 78, 221, 0.28));
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(0, 210, 255, 0.25);
+    }
+
+    .curtain-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .curtain-track {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding: 10px calc(50% - 125px);
+      width: 100%;
+      scrollbar-width: none;
+    }
+    .curtain-track::-webkit-scrollbar { display: none; }
+
+    .curtain-card {
+      flex: 0 0 250px;
+      scroll-snap-align: center;
+      border-radius: 18px;
+      padding: 16px 14px 14px;
+      background: linear-gradient(180deg, rgba(20, 28, 60, 0.9) 0%, rgba(12, 16, 38, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #fff;
+      text-align: center;
+      position: relative;
+      cursor: pointer;
+      transform: scale(0.92);
+      opacity: 0.68;
+      transition: transform 0.28s ease, opacity 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .curtain-card.activo {
+      transform: scale(1);
+      opacity: 1;
+      border-color: var(--cyan);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65), 0 0 22px rgba(0, 210, 255, 0.26);
+    }
+
+    .curtain-card-badge {
+      align-self: center;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(0, 245, 212, 0.14);
+      color: var(--green);
+      border: 1px solid rgba(0, 245, 212, 0.28);
+    }
+
+    .curtain-card.activo .curtain-card-badge {
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .curtain-logo-box {
+      height: 76px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .curtain-logo-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.55));
+    }
+
+    .curtain-card-name {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.2;
+      color: #fff;
+    }
+
+    .curtain-card-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .curtain-play-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .curtain-card.activo .curtain-play-btn {
+      background: linear-gradient(90deg, #00c896, #00a8e8);
+      border-color: transparent;
+      color: #04131c;
+      box-shadow: 0 4px 14px rgba(0, 210, 255, 0.35);
+    }
+
+    .curtain-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 5;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(10, 14, 34, 0.88);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .curtain-arrow:hover {
+      border-color: var(--cyan);
+      transform: translateY(-50%) scale(1.06);
+    }
+    .curtain-arrow.prev { left: 4px; }
+    .curtain-arrow.next { right: 4px; }
+
+    .curtain-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .curtain-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .curtain-dot.activo {
+      width: 20px;
+      background: var(--cyan);
+    }
+
+    .curtain-hint {
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin: 6px 0 0;
     }
 
     .tabs {
@@ -637,6 +880,25 @@
       <p class="slogan">Con el poder de la fibra óptica</p>
     </header>
 
+    <!-- 🎠 CORTINA DE CANALES DESTACADOS AL INICIO -->
+    <section class="curtain-section" aria-label="Canales principales en vivo">
+      <div class="curtain-header">
+        <span class="curtain-kicker">TV Abierta Nacional</span>
+        <h2 class="curtain-title">Canales principales en vivo</h2>
+      </div>
+
+      <div id="curtainPills" class="curtain-pills"></div>
+
+      <div class="curtain-stage">
+        <button type="button" class="curtain-arrow prev" aria-label="Canal anterior" onclick="moverCortina(-1)">‹</button>
+        <div id="curtainTrack" class="curtain-track"></div>
+        <button type="button" class="curtain-arrow next" aria-label="Canal siguiente" onclick="moverCortina(1)">›</button>
+      </div>
+
+      <div id="curtainDots" class="curtain-dots"></div>
+      <p class="curtain-hint">Desliza o toca una tarjeta lateral para cambiar de canal</p>
+    </section>
+
     <!-- Pestañas -->
     <div class="tabs">
       <button id="btnRecomendados" type="button" class="tab-btn activo" onclick="cambiarSeccion('recomendados')">Recomendados</button>
@@ -702,176 +964,229 @@
     const LOGO_AZTECA7 = "./azteca7.png";
     const LOGO_CANAL5 = "./canal5.png";
 
-    const CANALES_PRUEBA = [
-      // 🌟 Canal de las Estrellas
+    // Cortina inicial con los 7 canales solicitados
+    const CORTINA_CANALES = [
       {
-        nombre: "Las Estrellas (Akamai)",
+        nombre: "Las Estrellas",
+        etiqueta: "CANAL 2 · TELEVISA",
+        subtitulo: "Telenovelas, espectáculos y noticias",
         logo: "",
         categoria: "Televisa",
-        url: conProxy("https://channel01-onlymex.akamaized.net/hls/live/2022749/event01/index.m3u8")
+        url: conProxy("http://15.204.246.24:8080/LasEstrellasHD/index.m3u8"),
+        matchBuscador: "las estrellas"
       },
       {
-        nombre: "Las Estrellas (Akamai index_1)",
+        nombre: "Canal 5",
+        etiqueta: "CANAL 5 · TELEVISA",
+        subtitulo: "Cine, series y entretenimiento",
+        logo: LOGO_CANAL5,
+        categoria: "Televisa",
+        url: conProxy("http://45.5.118.152:8000/play/a03i/index.m3u8"),
+        matchBuscador: "canal 5"
+      },
+      {
+        nombre: "NU9VE",
+        etiqueta: "CANAL 9 · GALAVISIÓN",
+        subtitulo: "Deportes, series y variedades",
         logo: "",
         categoria: "Televisa",
-        url: conProxy("https://channel01-onlymex.akamaized.net/hls/live/2022749/event01/index_1.m3u8")
+        url: conProxy("http://168.228.44.241:9997/play/a09e/index.m3u8"),
+        matchBuscador: "nu9ve"
       },
       {
-        nombre: "Las Estrellas (IP 1080p)",
+        nombre: "Azteca Uno",
+        etiqueta: "CANAL 1 · TV AZTECA",
+        subtitulo: "Realities, noticias y entretenimiento",
         logo: "",
-        categoria: "Televisa",
-        url: conProxy("http://38.194.226.190:8000/play/a01j/index.m3u8")
+        categoria: "TV Azteca",
+        url: "",
+        matchBuscador: "azteca uno"
       },
       {
-        nombre: "Las Estrellas HD (AutoM3U)",
+        nombre: "Azteca 7",
+        etiqueta: "CANAL 7 · TV AZTECA",
+        subtitulo: "Cine, deportes y series",
+        logo: LOGO_AZTECA7,
+        categoria: "TV Azteca",
+        url: conProxy("http://187.245.231.226:8000/play/a0uz/index.m3u8"),
+        matchBuscador: "azteca 7"
+      },
+      {
+        nombre: "Imagen",
+        etiqueta: "CANAL 3 · IMAGEN TV",
+        subtitulo: "Noticias, series y programación nacional",
         logo: "",
-        categoria: "Televisa",
-        url: conProxy("http://15.204.246.24:8080/LasEstrellasHD/index.m3u8")
+        categoria: "Imagen",
+        url: "",
+        matchBuscador: "imagen tv"
       },
-      // 📺 Galavisión / NU9VE
       {
-        nombre: "NU9VE (Galavisión)",
+        nombre: "Mexiquense",
+        etiqueta: "EDOMÉX · TV PÚBLICA",
+        subtitulo: "Cultura, noticias y programación estatal",
         logo: "",
-        categoria: "Televisa",
-        url: conProxy("http://168.228.44.241:9997/play/a09e/index.m3u8")
-      },
-      // 📰 ForoTV
-      {
-        nombre: "ForoTV",
-        logo: "",
-        categoria: "Noticias",
-        url: conProxy("http://fortv.cc:8080/live/A5aaXj/235081/58847.m3u8")
-      },
-      // ⚽ Deportes
-      {
-        nombre: "TUDN (ViX)",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("https://streaming-live-fcdn.api.prd.univisionnow.com/zona/zona.isml/hls/zona.m3u8")
-      },
-      {
-        nombre: "ESPN HD",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://168.232.168.242:4000/play/a05e/index.m3u8")
-      },
-      {
-        nombre: "ESPN 2 HD",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://168.232.168.242:4000/play/a05q/index.m3u8")
-      },
-      {
-        nombre: "Fox Sports 3 HD",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://168.232.168.242:4000/play/a01v/index.m3u8")
-      },
-      {
-        nombre: "TVC Deportes",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://190.11.225.124:5000/deportes_tvc_hd/playlist.m3u8")
-      },
-      {
-        nombre: "Claro Sports",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://kstv.us:8080/N427DpynGE/7049166651/47091")
-      },
-      {
-        nombre: "AyM Deportes",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("https://aym-as.otteravision.com/aym/as/as.m3u8")
-      },
-      // 🍿 Series y Entretenimiento
-      {
-        nombre: "Warner HD",
-        logo: "",
-        categoria: "Series",
-        url: conProxy("http://168.232.168.242:4000/play/a00x/index.m3u8")
-      },
-      {
-        nombre: "AXN HD",
-        logo: "",
-        categoria: "Series",
-        url: conProxy("http://live.lcdn.claro.net.co/Content/hls/Live/Channel(AXN_HD)/Stream(03)/index.m3u8")
-      },
-      {
-        nombre: "Sony Latino",
-        logo: "https://raw.githubusercontent.com/jeepeers/player/main/img/sonychannel.png",
-        categoria: "Series",
-        url: conProxy("https://raw.githubusercontent.com/jeepeers/player/main/img/sonychannel.png")
-      },
-      {
-        nombre: "A&E HD",
-        logo: "",
-        categoria: "Series",
-        url: conProxy("http://168.232.168.242:4000/play/a00x/index.m3u8")
-      },
-      // 🎵 Música
-      {
-        nombre: "Telehit",
-        logo: "",
-        categoria: "Música",
-        url: conProxy("https://bud122.budtv.tv/liverobos/telehit_p3/playlist.m3u8")
-      },
-      {
-        nombre: "MTV",
-        logo: "",
-        categoria: "Música",
-        url: conProxy("https://bud122.budtv.tv/liverobos/mtv_p3/playlist.m3u8")
-      },
-      {
-        nombre: "MTV Hits",
-        logo: "",
-        categoria: "Música",
-        url: conProxy("https://bud122.budtv.tv/liverobos/mtv_hits_p3/playlist.m3u8")
-      },
-      {
-        nombre: "Ritmoson",
-        logo: "",
-        categoria: "Música",
-        url: conProxy("https://bud122.budtv.tv/liverobos/ritmoson_p3/playlist.m3u8")
-      },
-      {
-        nombre: "Bandamax",
-        logo: "",
-        categoria: "Música",
-        url: conProxy("https://restream-live.realiptv.to/live/33741215/82527298/1617.m3u8")
-      },
-      // 🔞 Adultos (al final)
-      {
-        nombre: "Playboy TV HD",
-        logo: "",
-        categoria: "Adultos +18",
-        url: conProxy("http://85.11.144.9:50999/47")
-      },
-      {
-        nombre: "Penthouse Gold HD",
-        logo: "",
-        categoria: "Adultos +18",
-        url: conProxy("http://85.11.144.9:50999/40")
-      },
-      {
-        nombre: "Hot 1 HD",
-        logo: "",
-        categoria: "Adultos +18",
-        url: conProxy("http://85.11.144.9:50999/34")
-      },
-      {
-        nombre: "Hustler HD",
-        logo: "",
-        categoria: "Adultos +18",
-        url: conProxy("http://85.11.144.9:50999/30")
-      },
-      {
-        nombre: "Redlight HD",
-        logo: "",
-        categoria: "Adultos +18",
-        url: conProxy("http://85.11.144.9:50999/39")
+        categoria: "México",
+        url: "",
+        matchBuscador: "mexiquense tv"
       }
+    ];
+
+    let cortinaIndiceActivo = 0;
+
+    // Canales de prueba separados: directos vs los que pasan por Cloudflare (conProxy)
+    const CANALES_PRUEBA_DIRECTOS = [
+      {
+        nombre: "DAZN Fight Sports (Directo)",
+        logo: "",
+        categoria: "Deportes · Directo",
+        url: "https://dazn-fight-sports-1-us.plex.wurl.tv/playlist.m3u8"
+      },
+      {
+        nombre: "Fight Sports (Directo)",
+        logo: "",
+        categoria: "Deportes · Directo",
+        url: "https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5f8f18d6c8a8d80007d65f5c/master.m3u8"
+      },
+      {
+        nombre: "Claro Sports (Directo)",
+        logo: "",
+        categoria: "Deportes · Directo",
+        url: "https://d1q1k2v2p2z3w4.cloudfront.net/clarosports/index.m3u8"
+      },
+      {
+        nombre: "Pluto TV Series (Directo)",
+        logo: "",
+        categoria: "Series · Directo",
+        url: "https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5f8f1a1a0f2e8d0007c2e7e8/master.m3u8"
+      },
+      {
+        nombre: "Pluto TV Novelas (Directo)",
+        logo: "",
+        categoria: "Novelas · Directo",
+        url: "https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5f8f18d6c8a8d80007d65f5c/master.m3u8"
+      },
+      {
+        nombre: "Sony Canal FAST (Directo)",
+        logo: "https://raw.githubusercontent.com/jeepeers/player/main/img/sonychannel.png",
+        categoria: "Series · Directo",
+        url: "https://sony-canal-tv-fast-global.plex.wurl.tv/playlist.m3u8"
+      },
+      {
+        nombre: "SNL (Directo)",
+        logo: "",
+        categoria: "Comedia · Directo",
+        url: "https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5f8f18d6c8a8d80007d65f5c/master.m3u8"
+      },
+      {
+        nombre: "Vevo Pop (Directo)",
+        logo: "",
+        categoria: "Música · Directo",
+        url: "https://vevopop-plex.wurl.tv/playlist.m3u8"
+      },
+      {
+        nombre: "Vevo Latino (Directo)",
+        logo: "",
+        categoria: "Música · Directo",
+        url: "https://vevolatino-plex.wurl.tv/playlist.m3u8"
+      },
+      {
+        nombre: "Vevo 80s (Directo)",
+        logo: "",
+        categoria: "Música · Directo",
+        url: "https://vevo80s-plex.wurl.tv/playlist.m3u8"
+      },
+      {
+        nombre: "MTV Pluto TV (Directo)",
+        logo: "",
+        categoria: "Música · Directo",
+        url: "https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5f8f1a1a0f2e8d0007c2e7e8/master.m3u8"
+      },
+      {
+        nombre: "Pluto TV Música (Directo)",
+        logo: "",
+        categoria: "Música · Directo",
+        url: "https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5f8f18d6c8a8d80007d65f5c/master.m3u8"
+      }
+    ];
+
+    const CANALES_PRUEBA_CLOUDFLARE = [
+      {
+        nombre: "Claro Sports (Cloudflare)",
+        logo: "",
+        categoria: "Deportes · Cloudflare",
+        url: conProxy("https://d1q1k2v2p2z3w4.cloudfront.net/clarosports/index.m3u8")
+      },
+      {
+        nombre: "DAZN Fight Sports (Cloudflare)",
+        logo: "",
+        categoria: "Deportes · Cloudflare",
+        url: conProxy("https://dazn-fight-sports-1-us.plex.wurl.tv/playlist.m3u8")
+      },
+      {
+        nombre: "Fight Sports (Cloudflare)",
+        logo: "",
+        categoria: "Deportes · Cloudflare",
+        url: conProxy("https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5f8f18d6c8a8d80007d65f5c/master.m3u8")
+      },
+      {
+        nombre: "Pluto TV Series (Cloudflare)",
+        logo: "",
+        categoria: "Series · Cloudflare",
+        url: conProxy("https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5f8f1a1a0f2e8d0007c2e7e8/master.m3u8")
+      },
+      {
+        nombre: "Pluto TV Novelas (Cloudflare)",
+        logo: "",
+        categoria: "Novelas · Cloudflare",
+        url: conProxy("https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5f8f18d6c8a8d80007d65f5c/master.m3u8")
+      },
+      {
+        nombre: "Sony Canal FAST (Cloudflare)",
+        logo: "https://raw.githubusercontent.com/jeepeers/player/main/img/sonychannel.png",
+        categoria: "Series · Cloudflare",
+        url: conProxy("https://sony-canal-tv-fast-global.plex.wurl.tv/playlist.m3u8")
+      },
+      {
+        nombre: "SNL (Cloudflare)",
+        logo: "",
+        categoria: "Comedia · Cloudflare",
+        url: conProxy("https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5f8f18d6c8a8d80007d65f5c/master.m3u8")
+      },
+      {
+        nombre: "Vevo Pop (Cloudflare)",
+        logo: "",
+        categoria: "Música · Cloudflare",
+        url: conProxy("https://vevopop-plex.wurl.tv/playlist.m3u8")
+      },
+      {
+        nombre: "Vevo Latino (Cloudflare)",
+        logo: "",
+        categoria: "Música · Cloudflare",
+        url: conProxy("https://vevolatino-plex.wurl.tv/playlist.m3u8")
+      },
+      {
+        nombre: "Vevo 80s (Cloudflare)",
+        logo: "",
+        categoria: "Música · Cloudflare",
+        url: conProxy("https://vevo80s-plex.wurl.tv/playlist.m3u8")
+      },
+      {
+        nombre: "MTV Pluto TV (Cloudflare)",
+        logo: "",
+        categoria: "Música · Cloudflare",
+        url: conProxy("https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5f8f1a1a0f2e8d0007c2e7e8/master.m3u8")
+      },
+      {
+        nombre: "Pluto TV Música (Cloudflare)",
+        logo: "",
+        categoria: "Música · Cloudflare",
+        url: conProxy("https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5f8f18d6c8a8d80007d65f5c/master.m3u8")
+      }
+    ];
+
+    const CANALES_PRUEBA = [
+      ...CANALES_PRUEBA_DIRECTOS,
+      ...CANALES_PRUEBA_CLOUDFLARE
     ];
 
     const URL_MX = "https://iptv-org.github.io/iptv/countries/mx.m3u";
@@ -965,6 +1280,10 @@
     const titulo = document.getElementById("titulo");
     const videoEl = document.getElementById("videoEl");
 
+    const curtainPills = document.getElementById("curtainPills");
+    const curtainTrack = document.getElementById("curtainTrack");
+    const curtainDots = document.getElementById("curtainDots");
+
     const epgBadge = document.getElementById("epgBadge");
     const epgHora = document.getElementById("epgHora");
     const epgActual = document.getElementById("epgActual");
@@ -1005,14 +1324,174 @@
       container.appendChild(frag);
     })();
 
+    /* 🎠 RENDERIZAR Y CONTROLAR LA CORTINA DEL INICIO */
+    function renderizarCortina() {
+      if (!curtainTrack || !curtainPills || !curtainDots) return;
+
+      curtainPills.innerHTML = "";
+      curtainTrack.innerHTML = "";
+      curtainDots.innerHTML = "";
+
+      CORTINA_CANALES.forEach((item, idx) => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = "curtain-pill" + (idx === cortinaIndiceActivo ? " activo" : "");
+        pill.textContent = idx === cortinaIndiceActivo ? `${item.nombre} ★` : item.nombre;
+        pill.onclick = () => enfocarCortina(idx, true);
+        curtainPills.appendChild(pill);
+
+        const card = document.createElement("article");
+        card.className = "curtain-card" + (idx === cortinaIndiceActivo ? " activo" : "");
+        card.onclick = () => {
+          if (idx !== cortinaIndiceActivo) {
+            enfocarCortina(idx, true);
+          } else {
+            abrirDesdeCortina(item);
+          }
+        };
+
+        const badge = document.createElement("span");
+        badge.className = "curtain-card-badge";
+        badge.textContent = item.etiqueta;
+
+        const logoBox = document.createElement("div");
+        logoBox.className = "curtain-logo-box";
+        if (item.logo) {
+          const img = document.createElement("img");
+          img.src = item.logo;
+          img.alt = item.nombre;
+          img.loading = "lazy";
+          img.onerror = () => {
+            logoBox.innerHTML = `<span class="logo-fallback">${obtenerIniciales(item.nombre)}</span>`;
+          };
+          logoBox.appendChild(img);
+        } else {
+          logoBox.innerHTML = `<span class="logo-fallback">${obtenerIniciales(item.nombre)}</span>`;
+        }
+
+        const title = document.createElement("h3");
+        title.className = "curtain-card-name";
+        title.textContent = item.nombre;
+
+        const sub = document.createElement("p");
+        sub.className = "curtain-card-sub";
+        sub.textContent = item.subtitulo;
+
+        const playBtn = document.createElement("button");
+        playBtn.type = "button";
+        playBtn.className = "curtain-play-btn";
+        playBtn.textContent = idx === cortinaIndiceActivo ? "▶ Ver canal en vivo" : "Seleccionar canal";
+        playBtn.onclick = (e) => {
+          e.stopPropagation();
+          if (idx !== cortinaIndiceActivo) {
+            enfocarCortina(idx, true);
+          } else {
+            abrirDesdeCortina(item);
+          }
+        };
+
+        card.appendChild(badge);
+        card.appendChild(logoBox);
+        card.appendChild(title);
+        card.appendChild(sub);
+        card.appendChild(playBtn);
+        curtainTrack.appendChild(card);
+
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "curtain-dot" + (idx === cortinaIndiceActivo ? " activo" : "");
+        dot.setAttribute("aria-label", `Ir a ${item.nombre}`);
+        dot.onclick = () => enfocarCortina(idx, true);
+        curtainDots.appendChild(dot);
+      });
+    }
+
+    function actualizarEstadoVisualCortina(indice) {
+      if (indice === cortinaIndiceActivo) return;
+      cortinaIndiceActivo = indice;
+
+      const pills = curtainPills.querySelectorAll(".curtain-pill");
+      pills.forEach((p, idx) => {
+        p.classList.toggle("activo", idx === indice);
+        p.textContent = idx === indice ? `${CORTINA_CANALES[idx].nombre} ★` : CORTINA_CANALES[idx].nombre;
+      });
+
+      const cards = curtainTrack.querySelectorAll(".curtain-card");
+      cards.forEach((c, idx) => {
+        c.classList.toggle("activo", idx === indice);
+        const btn = c.querySelector(".curtain-play-btn");
+        if (btn) btn.textContent = idx === indice ? "▶ Ver canal en vivo" : "Seleccionar canal";
+      });
+
+      const dots = curtainDots.querySelectorAll(".curtain-dot");
+      dots.forEach((d, idx) => d.classList.toggle("activo", idx === indice));
+    }
+
+    function enfocarCortina(indice, suave = true) {
+      const total = CORTINA_CANALES.length;
+      const objetivo = ((indice % total) + total) % total;
+      actualizarEstadoVisualCortina(objetivo);
+      const cards = curtainTrack.querySelectorAll(".curtain-card");
+      const targetCard = cards[objetivo];
+      if (targetCard) {
+        const left = targetCard.offsetLeft - (curtainTrack.clientWidth / 2) + (targetCard.offsetWidth / 2);
+        curtainTrack.scrollTo({ left, behavior: suave ? "smooth" : "auto" });
+      }
+    }
+
+    function moverCortina(delta) {
+      enfocarCortina(cortinaIndiceActivo + delta, true);
+    }
+
+    function abrirDesdeCortina(item) {
+      if (item.url) {
+        abrir(item);
+        return;
+      }
+      const listaRec = cache.recomendados || [];
+      const encontrado = listaRec.find(c => c.nombre.toLowerCase().includes(item.matchBuscador));
+      if (encontrado) {
+        abrir(encontrado);
+      } else {
+        buscar.value = item.nombre;
+        cambiarSeccion("recomendados");
+        grid.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    if (curtainTrack) {
+      let scrollDebounce = null;
+      curtainTrack.addEventListener("scroll", () => {
+        clearTimeout(scrollDebounce);
+        scrollDebounce = setTimeout(() => {
+          const cards = curtainTrack.querySelectorAll(".curtain-card");
+          if (!cards.length) return;
+          const centroTrack = curtainTrack.scrollLeft + (curtainTrack.clientWidth / 2);
+          let masCercano = 0;
+          let menorDist = Infinity;
+          cards.forEach((card, idx) => {
+            const centroCard = card.offsetLeft + (card.offsetWidth / 2);
+            const dist = Math.abs(centroTrack - centroCard);
+            if (dist < menorDist) {
+              menorDist = dist;
+              masCercano = idx;
+            }
+          });
+          actualizarEstadoVisualCortina(masCercano);
+        }, 70);
+      });
+    }
+
     function normalizarTexto(str) {
       return (str || "")
         .toLowerCase()
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .replace(/\(opción\s*\d+\)/gi, "")
-        .replace(/\(akamai.*?\)|\(ip.*?\)|\(autom3u.*?\)/gi, "")
-        .replace(/\b(hd|fhd|sd|latino|mexico|mx|tv|canal|vix)\b/gi, " ")
+        .replace(/\(galavisión\)/gi, "")
+        .replace(/\(vix\)/gi, "")
+        .replace(/\(directo\)|\(cloudflare\)/gi, "")
+        .replace(/\b(hd|fhd|sd|latino|mexico|mx|tv|canal|vix|fast|oficial|proxy|pluto|directo|cloudflare)\b/gi, " ")
         .replace(/[^a-z0-9]+/g, " ")
         .trim();
     }
@@ -1300,6 +1779,26 @@
       return resultado;
     }
 
+    function sincronizarLogosCortina(listaRecomendados) {
+      let huboCambio = false;
+      CORTINA_CANALES.forEach((item) => {
+        const match = listaRecomendados.find(c => c.nombre.toLowerCase().includes(item.matchBuscador));
+        if (match) {
+          if (!item.logo && match.logo) {
+            item.logo = match.logo;
+            huboCambio = true;
+          }
+          if (!item.url && match.url) {
+            item.url = match.url;
+          }
+        }
+      });
+      if (huboCambio) {
+        renderizarCortina();
+        enfocarCortina(cortinaIndiceActivo, false);
+      }
+    }
+
     async function cargarSeccion(seccion) {
       estado.style.color = "var(--cyan)";
 
@@ -1350,6 +1849,18 @@
               categoria: "Televisa",
               url: conProxy("http://45.5.118.152:8000/play/a03i/index.m3u8")
             },
+            {
+              nombre: "Las Estrellas HD",
+              logo: (canalEstrellasMx && canalEstrellasMx.logo) || "",
+              categoria: "Televisa",
+              url: conProxy("http://15.204.246.24:8080/LasEstrellasHD/index.m3u8")
+            },
+            {
+              nombre: "Nu9ve (Galavisión)",
+              logo: "",
+              categoria: "Televisa",
+              url: conProxy("http://168.228.44.241:9997/play/a09e/index.m3u8")
+            },
             ...filtrarLista(listaMx, TELEVISA_MX, "Televisa", agregados, logosRespaldo),
             ...filtrarLista(listaFree, TELEVISA_FREETV, "Televisa", agregados, logosRespaldo)
           ];
@@ -1371,13 +1882,25 @@
             ...filtrarLista(listaMx, IMAGEN_MX, "Imagen", agregados, logosRespaldo)
           ];
 
-          // 4. Resto de canales + Cine Premium, Cine Familiar y Cinemax en Recomendados
+          // 4. Resto de canales + canales verificados
           const bloqueResto = [
             {
               nombre: "Investigation Discovery",
               logo: LOGO_ID,
               categoria: "Documentales",
               url: `${PROXY_URL}/play/a0yt/index.m3u8?hls`
+            },
+            {
+              nombre: "TUDN (VIX)",
+              logo: "",
+              categoria: "Deportes",
+              url: conProxy("https://streaming-live-fcdn.api.prd.univisionnow.com/zona/zona.isml/hls/zona.m3u8")
+            },
+            {
+              nombre: "AyM Deportes",
+              logo: "",
+              categoria: "Deportes",
+              url: conProxy("https://aym-as.otteravision.com/aym/as/as.m3u8")
             },
             {
               nombre: "Cine Premium",
@@ -1410,6 +1933,8 @@
             ...bloqueImagen,
             ...bloqueResto
           ];
+
+          sincronizarLogosCortina(cache.recomendados);
         } else {
           const res = await fetch(URL_PLEX);
           const texto = await res.text();
@@ -1574,6 +2099,7 @@
       renderizar();
     });
 
+    renderizarCortina();
     cargarSeccion("recomendados");
   </script>
 </body>
