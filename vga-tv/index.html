@@ -433,7 +433,7 @@
     <!-- Pestañas -->
     <div class="tabs">
       <button id="btnVerificados" class="tab-btn activo" onclick="cambiarSeccion('verificados')">Verificados</button>
-      <button id="btnPrueba" class="tab-btn" onclick="cambiarSeccion('prueba')">Prueba · IPTVPlayer24</button>
+      <button id="btnPrueba" class="tab-btn" onclick="cambiarSeccion('prueba')">Prueba · Plex MX</button>
     </div>
 
     <div class="search-container">
@@ -463,7 +463,7 @@
     const URL_ENTERTAINMENT = "https://iptv-org.github.io/iptv/categories/entertainment.m3u";
     const URL_MOVIES = "https://iptv-org.github.io/iptv/categories/movies.m3u";
     const URL_FREETV = "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_mexico.m3u8";
-    const URL_PRUEBA = "https://api.allorigins.win/raw?url=https://iptvplayer24.com/public-iptv-playlist/mexico/";
+    const URL_PRUEBA = "https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/plex_mx.m3u";
 
     const PERMITIDOS_MX = [
       { match: "adn 40", nombreOficial: "ADN 40" },
@@ -607,7 +607,7 @@
         } else {
           const res = await fetch(URL_PRUEBA);
           const texto = await res.text();
-          cache.prueba = parsearM3U(texto, "Prueba");
+          cache.prueba = parsearM3U(texto, "Plex MX");
         }
         renderizar();
       } catch (e) {
@@ -627,9 +627,14 @@
       const filtro = buscar.value.trim().toLowerCase();
       const origen = cache[seccionActual] || [];
 
-      const filtrados = origen.filter(c =>
+      let filtrados = origen.filter(c =>
         !filtro || c.nombre.toLowerCase().includes(filtro) || c.categoria.toLowerCase().includes(filtro)
       );
+
+      const totalEncontrados = filtrados.length;
+      if (seccionActual === "prueba" && !filtro && filtrados.length > 60) {
+        filtrados = filtrados.slice(0, 60);
+      }
 
       grid.innerHTML = "";
       filtrados.forEach((c) => {
@@ -668,7 +673,11 @@
         grid.appendChild(btn);
       });
 
-      estado.textContent = `${filtrados.length} canales disponibles`;
+      if (seccionActual === "prueba" && !filtro && totalEncontrados > 60) {
+        estado.textContent = `Plex MX: mostrando 60 de ${totalEncontrados} canales (usa el buscador).`;
+      } else {
+        estado.textContent = `${filtrados.length} canales disponibles`;
+      }
     }
 
     function abrir(canal) {
