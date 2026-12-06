@@ -107,7 +107,7 @@
   <div class="controles">
     <button id="btnVerificados" class="tab-btn activo" onclick="cambiarSeccion('verificados')">Verificados</button>
     <button id="btnSpa" class="tab-btn" onclick="cambiarSeccion('spa')">Por verificar · SPA</button>
-    <button id="btnRegio" class="tab-btn" onclick="cambiarSeccion('regio')">Por verificar · RegioTV</button>
+    <button id="btnMx" class="tab-btn" onclick="cambiarSeccion('mx')">Por verificar · MX</button>
     <input id="buscar" class="buscador" type="search" placeholder="Buscar canal..." />
   </div>
 
@@ -128,7 +128,6 @@
   <script>
     const URL_MX = "https://iptv-org.github.io/iptv/countries/mx.m3u";
     const URL_SPA = "https://iptv-org.github.io/iptv/languages/spa.m3u";
-    const URL_REGIO = "https://srregio.online/php/regiotv.m3u?usuario=regio36&clave=regio36";
 
     const PERMITIDOS_VERIFICADOS = [
       "adn 40 (720p)",
@@ -146,7 +145,7 @@
     const cache = {
       verificados: null,
       spa: null,
-      regio: null
+      mx: null
     };
 
     let seccionActual = "verificados";
@@ -156,7 +155,7 @@
     const buscar = document.getElementById("buscar");
     const btnVerificados = document.getElementById("btnVerificados");
     const btnSpa = document.getElementById("btnSpa");
-    const btnRegio = document.getElementById("btnRegio");
+    const btnMx = document.getElementById("btnMx");
     const modal = document.getElementById("modal");
     const titulo = document.getElementById("titulo");
     const videoEl = document.getElementById("videoEl");
@@ -194,26 +193,25 @@
       grid.innerHTML = "";
 
       try {
-        if (seccion === "verificados") {
+        if (seccion === "verificados" || seccion === "mx") {
           const res = await fetch(URL_MX);
           const texto = await res.text();
-          const todosMx = parsearM3U(texto, "Verificado · MX");
-          cache.verificados = todosMx.filter(c => {
-            const n = c.nombre.toLowerCase();
-            return PERMITIDOS_VERIFICADOS.some(p => n.startsWith(p));
-          });
+          const todosMx = parsearM3U(texto, "Por verificar · MX");
+          cache.mx = todosMx;
+          cache.verificados = todosMx
+            .filter(c => {
+              const n = c.nombre.toLowerCase();
+              return PERMITIDOS_VERIFICADOS.some(p => n.startsWith(p));
+            })
+            .map(c => ({ ...c, categoria: "Verificado · MX" }));
         } else if (seccion === "spa") {
           const res = await fetch(URL_SPA);
           const texto = await res.text();
           cache.spa = parsearM3U(texto, "Por verificar · SPA");
-        } else if (seccion === "regio") {
-          const res = await fetch(URL_REGIO);
-          const texto = await res.text();
-          cache.regio = parsearM3U(texto, "Por verificar · RegioTV");
         }
         renderizar();
       } catch (e) {
-        estado.textContent = "Error al cargar la lista (posible bloqueo CORS o enlace caído).";
+        estado.textContent = "Error al cargar la lista.";
       }
     }
 
@@ -221,7 +219,7 @@
       seccionActual = seccion;
       btnVerificados.classList.toggle("activo", seccion === "verificados");
       btnSpa.classList.toggle("activo", seccion === "spa");
-      btnRegio.classList.toggle("activo", seccion === "regio");
+      btnMx.classList.toggle("activo", seccion === "mx");
       cargarSeccion(seccion);
     }
 
@@ -235,7 +233,7 @@
 
       const totalEncontrados = filtrados.length;
 
-      if (seccionActual !== "verificados" && !filtro && filtrados.length > 50) {
+      if (seccionActual === "spa" && !filtro && filtrados.length > 50) {
         filtrados = filtrados.slice(0, 50);
       }
 
@@ -250,8 +248,8 @@
 
       if (seccionActual === "verificados") {
         estado.textContent = `Verificados: ${filtrados.length} canales.`;
-      } else if (!filtro && totalEncontrados > 50) {
-        estado.textContent = `Mostrando 50 de ${totalEncontrados} canales (usa el buscador para filtrar).`;
+      } else if (seccionActual === "spa" && !filtro && totalEncontrados > 50) {
+        estado.textContent = `Mostrando 50 de ${totalEncontrados} canales en español (usa el buscador para filtrar).`;
       } else {
         estado.textContent = `Mostrando ${filtrados.length} canales.`;
       }
