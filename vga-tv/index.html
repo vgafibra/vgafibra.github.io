@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Personal de Canales</title>
+  <title>VGA TV · Panel Personal</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, sans-serif; }
-    body { margin: 0; background: #0f1117; color: #f3f4f6; padding: 20px; }
+    body { margin: 0; background: #0d1017; color: #f3f4f6; padding: 20px; }
     h1 { margin: 0 0 6px; font-size: 1.35rem; }
     p { color: #9ca3af; font-size: 0.9rem; margin: 0 0 18px; }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
       gap: 12px;
     }
     .canal-btn {
-      background: #1a1f2b;
-      border: 1px solid #2c3548;
+      background: #171c28;
+      border: 1px solid #2a3346;
       color: #fff;
       padding: 14px;
       border-radius: 10px;
@@ -31,7 +32,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.85);
+      background: rgba(0, 0, 0, 0.86);
       z-index: 1000;
       align-items: center;
       justify-content: center;
@@ -44,13 +45,13 @@
       background: #000;
       border-radius: 12px;
       overflow: hidden;
-      border: 1px solid #2c3548;
+      border: 1px solid #2a3346;
     }
     .barra {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #161b26;
+      background: #141923;
       padding: 10px 14px;
     }
     .cerrar {
@@ -63,13 +64,14 @@
       font-weight: 600;
     }
     .wrap { aspect-ratio: 16 / 9; width: 100%; background: #000; }
-    iframe { width: 100%; height: 100%; border: none; }
+    video, iframe { width: 100%; height: 100%; border: none; display: none; }
+    video.visible, iframe.visible { display: block; }
   </style>
 </head>
 <body>
 
-  <h1>Panel Personal de Canales</h1>
-  <p>Prueba inicial con el canal 967 antes de sumar más señales.</p>
+  <h1>VGA TV</h1>
+  <p>Panel personal de canales en ventana emergente.</p>
 
   <div id="grid" class="grid"></div>
 
@@ -80,6 +82,7 @@
         <button class="cerrar" onclick="cerrar()">Cerrar</button>
       </div>
       <div class="wrap">
+        <video id="videoEl" controls autoplay playsinline></video>
         <iframe id="visor" allowfullscreen allow="autoplay; encrypted-media"></iframe>
       </div>
     </div>
@@ -89,16 +92,20 @@
     const canales = [
       {
         nombre: "Canal 967",
-        categoria: "México TV",
+        categoria: "México TV · Ventana",
         url: "https://www.mexicotv.live/tv/?channel=967",
-        modo: "modal" // Cambia a "popup" si el sitio bloquea iframe
+        modo: "popup"
       }
+      // Ejemplo para canales con enlace directo .m3u8:
+      // { nombre: "Canal Abierto", categoria: "HLS", url: "https://ejemplo.com/stream.m3u8", modo: "hls" }
     ];
 
     const grid = document.getElementById("grid");
     const modal = document.getElementById("modal");
     const titulo = document.getElementById("titulo");
+    const videoEl = document.getElementById("videoEl");
     const visor = document.getElementById("visor");
+    let hlsInstance = null;
 
     canales.forEach((c) => {
       const btn = document.createElement("button");
@@ -110,18 +117,50 @@
 
     function abrir(canal) {
       if (canal.modo === "popup") {
-        window.open(canal.url, "CanalTV", "width=900,height=520,resizable=yes");
+        window.open(canal.url, "VGATV_" + canal.nombre.replace(/\s+/g, "_"), "width=900,height=520,resizable=yes");
         return;
       }
+
+      limpiar();
       titulo.textContent = canal.nombre;
-      visor.src = canal.url;
       modal.classList.add("activo");
+
+      if (canal.modo === "hls") {
+        videoEl.classList.add("visible");
+        if (Hls.isSupported()) {
+          hlsInstance = new Hls();
+          hlsInstance.loadSource(canal.url);
+          hlsInstance.attachMedia(videoEl);
+          hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => videoEl.play().catch(() => {}));
+        } else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
+          videoEl.src = canal.url;
+          videoEl.play().catch(() => {});
+        }
+      } else {
+        visor.classList.add("visible");
+        visor.src = canal.url;
+      }
+    }
+
+    function limpiar() {
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+      videoEl.pause();
+      videoEl.removeAttribute("src");
+      videoEl.load();
+      videoEl.classList.remove("visible");
+
+      visor.src = "";
+      visor.classList.remove("visible");
     }
 
     function cerrar() {
       modal.classList.remove("activo");
-      visor.src = "";
+      limpiar();
     }
   </script>
 </body>
 </html>
+
