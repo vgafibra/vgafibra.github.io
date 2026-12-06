@@ -41,7 +41,6 @@
       margin: 0 auto;
     }
 
-    /* --- HEADER / LOGO --- */
     header {
       text-align: center;
       margin-bottom: 24px;
@@ -105,7 +104,6 @@
       margin-top: 8px;
     }
 
-    /* --- PESTAÑAS --- */
     .tabs {
       display: flex;
       justify-content: center;
@@ -133,7 +131,6 @@
       box-shadow: 0 4px 15px rgba(0, 210, 255, 0.25);
     }
 
-    /* --- BUSCADOR --- */
     .search-container {
       display: flex;
       justify-content: center;
@@ -163,7 +160,6 @@
       background: rgba(20, 24, 50, 0.8);
     }
 
-    /* --- ESTADO --- */
     #estado {
       text-align: center;
       color: var(--cyan);
@@ -172,7 +168,6 @@
       font-weight: 600;
     }
 
-    /* --- CUADRÍCULA DE CANALES --- */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
@@ -267,7 +262,6 @@
       display: block;
     }
 
-    /* --- MODALES --- */
     .modal {
       display: none;
       position: fixed;
@@ -418,7 +412,7 @@
       <span class="welcome-badge">Beneficio Exclusivo</span>
       <h2>Este es un beneficio más de ser cliente VGA.</h2>
       <p>Gracias por tu preferencia.</p>
-      <button class="btn-entrar" onclick="cerrarBienvenida()">Continuar</button>
+      <button type="button" class="btn-entrar" onclick="document.getElementById('modalBienvenida').style.display='none'">Continuar</button>
     </div>
   </div>
 
@@ -439,8 +433,7 @@
     <!-- Pestañas -->
     <div class="tabs">
       <button id="btnVerificados" class="tab-btn activo" onclick="cambiarSeccion('verificados')">Verificados</button>
-      <button id="btnFreetv" class="tab-btn" onclick="cambiarSeccion('freetv')">Prueba · Free-TV MX</button>
-      <button id="btnIptvplayer" class="tab-btn" onclick="cambiarSeccion('iptvplayer')">Prueba · IPTVPlayer24</button>
+      <button id="btnPrueba" class="tab-btn" onclick="cambiarSeccion('prueba')">Prueba · IPTVPlayer24</button>
     </div>
 
     <div class="search-container">
@@ -469,17 +462,8 @@
     const URL_MX = "https://iptv-org.github.io/iptv/countries/mx.m3u";
     const URL_ENTERTAINMENT = "https://iptv-org.github.io/iptv/categories/entertainment.m3u";
     const URL_MOVIES = "https://iptv-org.github.io/iptv/categories/movies.m3u";
-
-    const URLS_PRUEBA = {
-      freetv: {
-        url: "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_mexico.m3u8",
-        etiqueta: "Free-TV MX"
-      },
-      iptvplayer: {
-        url: "https://iptvplayer24.com/public-iptv-playlist/mexico/",
-        etiqueta: "IPTVPlayer24"
-      }
-    };
+    const URL_FREETV = "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_mexico.m3u8";
+    const URL_PRUEBA = "https://api.allorigins.win/raw?url=https://iptvplayer24.com/public-iptv-playlist/mexico/";
 
     const PERMITIDOS_MX = [
       { match: "adn 40", nombreOficial: "ADN 40" },
@@ -504,10 +488,15 @@
       { match: "amc thrillers", nombreOficial: "AMC Thrillers" }
     ];
 
+    const PERMITIDOS_FREETV = [
+      { match: "las estrellas", nombreOficial: "Las Estrellas (Opción 2)" },
+      { match: "mexico travel", nombreOficial: "México Travel TV" },
+      { match: "méxico travel", nombreOficial: "México Travel TV" }
+    ];
+
     const cache = {
       verificados: null,
-      freetv: null,
-      iptvplayer: null
+      prueba: null
     };
 
     let seccionActual = "verificados";
@@ -515,11 +504,8 @@
     const grid = document.getElementById("grid");
     const estado = document.getElementById("estado");
     const buscar = document.getElementById("buscar");
-    const botones = {
-      verificados: document.getElementById("btnVerificados"),
-      freetv: document.getElementById("btnFreetv"),
-      iptvplayer: document.getElementById("btnIptvplayer")
-    };
+    const btnVerificados = document.getElementById("btnVerificados");
+    const btnPrueba = document.getElementById("btnPrueba");
     const modal = document.getElementById("modal");
     const modalBienvenida = document.getElementById("modalBienvenida");
     const titulo = document.getElementById("titulo");
@@ -527,7 +513,7 @@
     let hlsInstance = null;
 
     function cerrarBienvenida() {
-      modalBienvenida.classList.remove("activo");
+      modalBienvenida.style.display = "none";
     }
 
     function obtenerIniciales(nombre) {
@@ -573,7 +559,7 @@
 
       for (const c of lista) {
         const n = c.nombre.toLowerCase();
-        const regla = permitidos.find(p => n.startsWith(p.match));
+        const regla = permitidos.find(p => n.includes(p.match));
         if (regla && !agregados.has(regla.nombreOficial)) {
           agregados.add(regla.nombreOficial);
           resultado.push({
@@ -600,35 +586,40 @@
 
       try {
         if (seccion === "verificados") {
-          const [resMx, resEnt, resMov] = await Promise.all([
-            fetch(URL_MX), fetch(URL_ENTERTAINMENT), fetch(URL_MOVIES)
+          const [resMx, resEnt, resMov, resFree] = await Promise.all([
+            fetch(URL_MX),
+            fetch(URL_ENTERTAINMENT),
+            fetch(URL_MOVIES),
+            fetch(URL_FREETV)
           ]);
-          const [txtMx, txtEnt, txtMov] = await Promise.all([
-            resMx.text(), resEnt.text(), resMov.text()
+          const [txtMx, txtEnt, txtMov, txtFree] = await Promise.all([
+            resMx.text(),
+            resEnt.text(),
+            resMov.text(),
+            resFree.text()
           ]);
           cache.verificados = [
             ...filtrarLista(parsearM3U(txtMx, "MX"), PERMITIDOS_MX, "México"),
+            ...filtrarLista(parsearM3U(txtFree, "Free-TV"), PERMITIDOS_FREETV, "México"),
             ...filtrarLista(parsearM3U(txtEnt, "Entertainment"), PERMITIDOS_ENTERTAINMENT, "Entretenimiento"),
             ...filtrarLista(parsearM3U(txtMov, "Movies"), PERMITIDOS_MOVIES, "Películas")
           ];
         } else {
-          const config = URLS_PRUEBA[seccion];
-          const res = await fetch(config.url);
+          const res = await fetch(URL_PRUEBA);
           const texto = await res.text();
-          cache[seccion] = parsearM3U(texto, config.etiqueta);
+          cache.prueba = parsearM3U(texto, "Prueba");
         }
         renderizar();
       } catch (e) {
-        estado.textContent = "No se pudo cargar esta lista (bloqueo CORS o no es un archivo M3U directo).";
+        estado.textContent = "No se pudo cargar esta lista.";
         estado.style.color = "#f87171";
       }
     }
 
     function cambiarSeccion(seccion) {
       seccionActual = seccion;
-      Object.keys(botones).forEach(k => {
-        botones[k].classList.toggle("activo", k === seccion);
-      });
+      btnVerificados.classList.toggle("activo", seccion === "verificados");
+      btnPrueba.classList.toggle("activo", seccion === "prueba");
       cargarSeccion(seccion);
     }
 
