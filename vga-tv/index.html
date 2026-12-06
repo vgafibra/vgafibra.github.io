@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v14</title>
+  <title>VGA TV · Panel Personal · v16</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1177,7 +1177,7 @@
           🎄 Edición Navideña · ¡Felices Fiestas!
         </div>
         <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-          🚀 Versión en curso: v14
+          🚀 Versión en curso: v16
         </button>
       </div>
 
@@ -1216,7 +1216,10 @@
     <div class="tabs">
       <button id="btnRecomendados" type="button" class="tab-btn activo" onclick="cambiarSeccion('recomendados')">Recomendados</button>
       <button id="btnPlex" type="button" class="tab-btn" onclick="cambiarSeccion('plex')">VGA PLUS</button>
-      <button id="btnVerificacion" type="button" class="tab-btn" onclick="cambiarSeccion('verificacion')">EN VERIFICACIÓN</button>
+      <button id="btnPeliculas" type="button" class="tab-btn" onclick="cambiarSeccion('peliculas')">🎬 PELÍCULAS</button>
+      <button id="btnKingtv" type="button" class="tab-btn" onclick="cambiarSeccion('kingtv')">KingTV</button>
+      <button id="btnNubetv" type="button" class="tab-btn" onclick="cambiarSeccion('nubetv')">NubeTV</button>
+      <button id="btnPortales" type="button" class="tab-btn" onclick="cambiarSeccion('portales')">Portales</button>
     </div>
 
     <div class="search-container">
@@ -1237,7 +1240,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v14</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v16</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
       </div>
@@ -1247,7 +1250,7 @@
     <!-- 🎁 Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v14 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v16 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1257,21 +1260,6 @@
       <div class="carga-spinner" aria-hidden="true"></div>
       <p class="carga-titulo">Preparando tu panel…</p>
       <p id="cargaDetalle" class="carga-detalle">Actualizando canales y cartelera</p>
-    </div>
-  </div>
-
-  <!-- 🔐 Modal de contraseña para Lista 7 -->
-  <div id="modalPassword" class="modal">
-    <div class="pass-box">
-      <span class="pass-badge">🔒 Acceso Protegido</span>
-      <h3>Lista 7 (Privada)</h3>
-      <p>Ingresa la contraseña para desbloquear y cargar los canales de Lista 7.</p>
-      <input id="inputPasswordLista7" class="pass-input" type="password" placeholder="Contraseña..." autocomplete="off" />
-      <p id="errorPasswordLista7" class="pass-error"></p>
-      <div class="pass-actions">
-        <button type="button" class="pass-btn-cancel" onclick="cerrarModalPassword()">Cancelar</button>
-        <button type="button" class="pass-btn-ok" onclick="confirmarPasswordLista7()">Desbloquear</button>
-      </div>
     </div>
   </div>
 
@@ -1301,17 +1289,34 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v14";
+    const VERSION_ACTUAL = "v16";
 
     const BITACORA_VERSIONES = [
       {
-        version: "v14",
+        version: "v16",
         estado: "Versión en curso",
         actual: true,
         cambios: [
-          "Se habilitó la pestaña EN VERIFICACIÓN cargando las 8 listas públicas de TecnoTV (listamaster, listadeportiva, lista1 a lista6).",
-          "Se integró Lista 7 (lista7.m3u) protegida con contraseña en EN VERIFICACIÓN: al tocar la tarjeta de desbloqueo o ingresar la contraseña correcta se carga en el catálogo.",
-          "Se mantuvieron en Recomendados los canales ya promovidos (ADN40|MX, Multimedios CDMX y Teleritmo MX) y se actualizó la versión visible a v14."
+          "Se incorporó la pestaña PELÍCULAS cargando https://tecnotv.club/prje/peliculas.m3u (con respaldo vía proxy si aplica).",
+          "Se agregaron las pestañas / listas KingTV, NubeTV y Portales (Portal 1 a Portal 5), enviando automáticamente los enlaces HTTP por el proxy de Cloudflare (conProxy).",
+          "Se actualizó la versión visible en curso a v16 y se registró este cambio en la bitácora."
+        ]
+      },
+      {
+        version: "v15",
+        estado: "Limpieza previa",
+        actual: false,
+        cambios: [
+          "Se retiraron las listas anteriores de verificación y se conservó el núcleo estable en Recomendados, VGA PLUS, la cortina superior y la cartelera EPG."
+        ]
+      },
+      {
+        version: "v14",
+        estado: "Prueba de listas TecnoTV",
+        actual: false,
+        cambios: [
+          "Se probaron temporalmente las listas de TecnoTV (listamaster, listadeportiva, lista1 a lista6 y lista7.m3u con contraseña) en EN VERIFICACIÓN, sin que ninguna reprodujera.",
+          "Se mantuvieron en Recomendados los canales ya promovidos (ADN40|MX, Multimedios CDMX y Teleritmo MX)."
         ]
       },
       {
@@ -1457,23 +1462,6 @@
 
     let cortinaIndiceActivo = 0;
 
-    // Listas EN VERIFICACIÓN (TecnoTV)
-    const VERIFICACION_FUENTES = [
-      { etiqueta: "Lista Master", url: "https://tecnotv.club/1g2a/listamaster.m3u" },
-      { etiqueta: "Lista Deportiva", url: "https://tecnotv.club/1g2a/listadeportiva.m3u" },
-      { etiqueta: "Lista 1", url: "https://tecnotv.club/1g2a/lista1.m3u" },
-      { etiqueta: "Lista 2", url: "https://tecnotv.club/1g2a/lista2.m3u" },
-      { etiqueta: "Lista 3", url: "https://tecnotv.club/1g2a/lista3.m3u" },
-      { etiqueta: "Lista 4", url: "https://tecnotv.club/1g2a/lista4.m3u" },
-      { etiqueta: "Lista 5", url: "https://tecnotv.club/1g2a/lista5.m3u" },
-      { etiqueta: "Lista 6", url: "https://tecnotv.club/1g2a/lista6.m3u" }
-    ];
-
-    const LISTA7_URL = "https://tecnotv.club/1g2a/lista7.m3u";
-    const LISTA7_PASS = "Acom.26";
-    let lista7Desbloqueada = false;
-    let canalesLista7 = [];
-
     const URL_MX = "https://iptv-org.github.io/iptv/countries/mx.m3u";
     const URL_ENTERTAINMENT = "https://iptv-org.github.io/iptv/categories/entertainment.m3u";
     const URL_MOVIES = "https://iptv-org.github.io/iptv/categories/movies.m3u";
@@ -1483,6 +1471,18 @@
     const URL_M3UCL_MX = "https://www.m3u.cl/lista/MX.m3u";
 
     const TAMANO_BLOQUE = 60;
+
+    const URL_PELICULAS = "https://tecnotv.club/prje/peliculas.m3u";
+    const URL_KINGTV = "http://kingtv.net/get.php?username=Abdell@h123&password=9cf4z6ZRmTxtlV7&type=m3u_plus";
+    const URL_NUBETV = "http://tv.nube-x.xyz:8080/get.php?username=AntonioCristi&password=rv4R7wbE&type=m3u";
+
+    const PORTALES_FUENTES = [
+      { etiqueta: "Portal 1", url: "http://31.43.191.125:8080/get.php?username=restream&password=restream&type=m3u_plus" },
+      { etiqueta: "Portal 2", url: "http://205.235.6.29:8000/playlist.m3u8" },
+      { etiqueta: "Portal 3", url: "http://181.78.0.107:8006/playlist.m3u8" },
+      { etiqueta: "Portal 4", url: "http://tecnotv.club/pmcs/lista1.m3u" },
+      { etiqueta: "Portal 5", url: "http://tecnotv.club/pmcs/geomex.m3u" }
+    ];
 
     // Orden tipo Sky: 1) Televisa, 2) Azteca, 3) Imagen, 4) Resto de canales
     const TELEVISA_MX = [
@@ -1553,13 +1553,19 @@
     const cache = {
       recomendados: null,
       plex: null,
-      verificacion: null
+      peliculas: null,
+      kingtv: null,
+      nubetv: null,
+      portales: null
     };
 
     const indiceBloque = {
       recomendados: 0,
       plex: 0,
-      verificacion: 0
+      peliculas: 0,
+      kingtv: 0,
+      nubetv: 0,
+      portales: 0
     };
 
     let seccionActual = "recomendados";
@@ -1569,13 +1575,13 @@
     const buscar = document.getElementById("buscar");
     const btnRecomendados = document.getElementById("btnRecomendados");
     const btnPlex = document.getElementById("btnPlex");
-    const btnVerificacion = document.getElementById("btnVerificacion");
+    const btnPeliculas = document.getElementById("btnPeliculas");
+    const btnKingtv = document.getElementById("btnKingtv");
+    const btnNubetv = document.getElementById("btnNubetv");
+    const btnPortales = document.getElementById("btnPortales");
     const paginacion = document.getElementById("paginacion");
     const paginaInfo = document.getElementById("paginaInfo");
     const modal = document.getElementById("modal");
-    const modalPassword = document.getElementById("modalPassword");
-    const inputPasswordLista7 = document.getElementById("inputPasswordLista7");
-    const errorPasswordLista7 = document.getElementById("errorPasswordLista7");
     const titulo = document.getElementById("titulo");
     const videoEl = document.getElementById("videoEl");
 
@@ -1656,60 +1662,6 @@
       if (bitacoraSection) {
         bitacoraSection.scrollIntoView({ behavior: "smooth", block: "start" });
       }
-    }
-
-    /* 🔐 MODAL DE CONTRASEÑA PARA LISTA 7 */
-    function abrirModalPassword() {
-      if (!modalPassword) return;
-      errorPasswordLista7.textContent = "";
-      inputPasswordLista7.value = "";
-      modalPassword.classList.add("activo");
-      setTimeout(() => inputPasswordLista7.focus(), 80);
-    }
-
-    function cerrarModalPassword() {
-      if (!modalPassword) return;
-      modalPassword.classList.remove("activo");
-    }
-
-    async function confirmarPasswordLista7() {
-      const clave = (inputPasswordLista7.value || "").trim();
-      if (clave !== LISTA7_PASS) {
-        errorPasswordLista7.textContent = "Contraseña incorrecta. Intenta de nuevo.";
-        inputPasswordLista7.focus();
-        return;
-      }
-
-      errorPasswordLista7.style.color = "var(--cyan)";
-      errorPasswordLista7.textContent = "Cargando Lista 7...";
-
-      try {
-        const texto = await descargarLista(LISTA7_URL);
-        canalesLista7 = parsearM3U(texto, "Lista 7 (Privada)", true);
-        lista7Desbloqueada = true;
-
-        // Reconstruir cache.verificacion reemplazando la tarjeta bloqueada por los canales reales de Lista 7
-        const base = (cache.verificacion || []).filter(c => !c.esBloqueoLista7);
-        const vistos = new Set(base.map(c => c.url));
-        const nuevos = canalesLista7.filter(c => c.url && !vistos.has(c.url));
-        cache.verificacion = [...base, ...nuevos];
-
-        cerrarModalPassword();
-        errorPasswordLista7.style.color = "#f87171";
-        renderizar();
-      } catch (err) {
-        errorPasswordLista7.style.color = "#f87171";
-        errorPasswordLista7.textContent = "No se pudo descargar Lista 7 en este momento.";
-      }
-    }
-
-    if (inputPasswordLista7) {
-      inputPasswordLista7.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          confirmarPasswordLista7();
-        }
-      });
     }
 
     /* ❄️ NIEVE NAVIDEÑA */
@@ -2378,36 +2330,30 @@
           ];
 
           sincronizarLogosCortina(cache.recomendados);
-        } else if (seccion === "verificacion") {
+        } else if (seccion === "peliculas") {
+          const texto = await descargarLista(URL_PELICULAS);
+          cache.peliculas = parsearM3U(texto, "PELÍCULAS", true);
+        } else if (seccion === "kingtv") {
+          const texto = await descargarLista(URL_KINGTV);
+          cache.kingtv = parsearM3U(texto, "KingTV", true);
+        } else if (seccion === "nubetv") {
+          const texto = await descargarLista(URL_NUBETV);
+          cache.nubetv = parsearM3U(texto, "NubeTV", true);
+        } else if (seccion === "portales") {
           const resultados = await Promise.allSettled(
-            VERIFICACION_FUENTES.map(async (fuente) => {
-              const texto = await descargarLista(fuente.url);
-              return parsearM3U(texto, fuente.etiqueta, true);
+            PORTALES_FUENTES.map(async (p) => {
+              const texto = await descargarLista(p.url);
+              return parsearM3U(texto, p.etiqueta, true);
             })
           );
-
           const listas = resultados.filter((r) => r.status === "fulfilled").map((r) => r.value);
+          if (!listas.length) throw new Error("Ningún portal respondió");
           const vistos = new Set();
-          const combinados = listas.flat().filter((c) => {
+          cache.portales = listas.flat().filter((c) => {
             if (!c.url || vistos.has(c.url)) return false;
             vistos.add(c.url);
             return true;
           });
-
-          const tarjetaLista7 = {
-            nombre: "🔒 Desbloquear Lista 7",
-            logo: "",
-            categoria: "Contraseña requerida",
-            url: "",
-            esBloqueoLista7: true
-          };
-
-          if (lista7Desbloqueada) {
-            const extra7 = canalesLista7.filter((c) => c.url && !vistos.has(c.url));
-            cache.verificacion = [...combinados, ...extra7];
-          } else {
-            cache.verificacion = [...combinados, tarjetaLista7];
-          }
         } else {
           const res = await fetch(URL_PLEX);
           const texto = await res.text();
@@ -2425,7 +2371,10 @@
       indiceBloque[seccion] = 0;
       btnRecomendados.classList.toggle("activo", seccion === "recomendados");
       btnPlex.classList.toggle("activo", seccion === "plex");
-      btnVerificacion.classList.toggle("activo", seccion === "verificacion");
+      btnPeliculas.classList.toggle("activo", seccion === "peliculas");
+      btnKingtv.classList.toggle("activo", seccion === "kingtv");
+      btnNubetv.classList.toggle("activo", seccion === "nubetv");
+      btnPortales.classList.toggle("activo", seccion === "portales");
       cargarSeccion(seccion);
     }
 
@@ -2471,9 +2420,7 @@
         const logoWrap = document.createElement("div");
         logoWrap.className = "logo-wrap";
 
-        if (c.esBloqueoLista7) {
-          logoWrap.innerHTML = `<span class="logo-fallback">🔒 L7</span>`;
-        } else if (c.logo) {
+        if (c.logo) {
           const img = document.createElement("img");
           img.className = "canal-logo";
           img.src = c.logo;
@@ -2498,20 +2445,17 @@
         btn.appendChild(logoWrap);
         btn.appendChild(tag);
         btn.appendChild(nombre);
-        btn.onclick = () => {
-          if (c.esBloqueoLista7) {
-            abrirModalPassword();
-          } else {
-            abrir(c);
-          }
-        };
+        btn.onclick = () => abrir(c);
         grid.appendChild(btn);
       });
 
       const etiquetas = {
         plex: "VGA PLUS",
         recomendados: "Recomendados",
-        verificacion: "EN VERIFICACIÓN"
+        peliculas: "PELÍCULAS",
+        kingtv: "KingTV",
+        nubetv: "NubeTV",
+        portales: "Portales"
       };
       const etiquetaSeccion = etiquetas[seccionActual] || "Recomendados";
 
@@ -2569,13 +2513,9 @@
     }
 
     modal.addEventListener("click", (e) => { if (e.target === modal) cerrar(); });
-    if (modalPassword) {
-      modalPassword.addEventListener("click", (e) => { if (e.target === modalPassword) cerrarModalPassword(); });
-    }
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         cerrar();
-        cerrarModalPassword();
       }
     });
 
