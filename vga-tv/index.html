@@ -102,12 +102,12 @@
 <body>
 
   <h1>VGA TV</h1>
-  <p id="estado">Elige Opción 1 o Opción 2 para desplegar canales.</p>
+  <p id="estado">Cargando Opción 1...</p>
 
   <div class="controles">
-    <button id="btnOp1" class="opcion-btn activo" onclick="seleccionarOpcion(1)">Opción 1 · Español (SPA)</button>
-    <button id="btnOp2" class="opcion-btn" onclick="seleccionarOpcion(2)">Opción 2 · Global (Index)</button>
-    <input id="buscar" class="buscador" type="search" placeholder="Buscar canal por nombre..." />
+    <button id="btnOp1" class="opcion-btn activo" onclick="seleccionarOpcion(1)">Opción 1 · m3u.cl MX</button>
+    <button id="btnOp2" class="opcion-btn" onclick="seleccionarOpcion(2)">Opción 2 · iptv-org MX</button>
+    <input id="buscar" class="buscador" type="search" placeholder="Buscar canal..." />
   </div>
 
   <div id="grid" class="grid"></div>
@@ -125,10 +125,10 @@
   </div>
 
   <script>
-    const URL_OPCION_1 = "https://iptv-org.github.io/iptv/languages/spa.m3u";
-    const URL_OPCION_2 = "https://iptv-org.github.io/iptv/index.m3u";
+    const URL_OPCION_1 = "https://m3u.cl/lista/MX.m3u";
+    const URL_OPCION_2 = "https://iptv-org.github.io/iptv/countries/mx.m3u";
 
-    // Aquí puedes dejar tus canales fijos que siempre funcionen
+    // Canales confirmados que funcionan (puedes ir agregando aquí los que sí jalen)
     const canalesFijos = [
       // { nombre: "OnceTV", categoria: "Fijo · HLS", url: "URL_M3U8", modo: "hls" }
     ];
@@ -175,7 +175,7 @@
 
     async function cargarOpcion(num) {
       const url = num === 1 ? URL_OPCION_1 : URL_OPCION_2;
-      const etiqueta = num === 1 ? "Opción 1 · SPA" : "Opción 2 · Global";
+      const etiqueta = num === 1 ? "Opción 1 · MX" : "Opción 2 · MX";
 
       if (cacheListas[num]) {
         renderizar();
@@ -191,7 +191,7 @@
         cacheListas[num] = parsearM3U(texto, etiqueta);
         renderizar();
       } catch (e) {
-        estado.textContent = `No se pudo cargar la Opción ${num}.`;
+        estado.textContent = `No se pudo cargar la Opción ${num} (posible bloqueo CORS o sin acceso).`;
       }
     }
 
@@ -211,14 +211,9 @@
         !filtro || c.nombre.toLowerCase().includes(filtro) || c.categoria.toLowerCase().includes(filtro)
       );
 
-      let filtrados = listaActiva.filter(c =>
+      const filtrados = listaActiva.filter(c =>
         !filtro || c.nombre.toLowerCase().includes(filtro)
       );
-
-      // En la lista global (Opción 2), si no hay búsqueda mostramos los primeros 40 para no saturar
-      if (opcionActual === 2 && !filtro) {
-        filtrados = filtrados.slice(0, 40);
-      }
 
       [...fijos, ...filtrados].forEach((c) => {
         const btn = document.createElement("button");
@@ -228,10 +223,7 @@
         grid.appendChild(btn);
       });
 
-      estado.textContent =
-        opcionActual === 2 && !filtro
-          ? `Opción 2: mostrando ${filtrados.length} de ${listaActiva.length} canales (escribe arriba para buscar en toda la lista).`
-          : `Opción ${opcionActual}: ${fijos.length + filtrados.length} canales desplegados.`;
+      estado.textContent = `Opción ${opcionActual}: ${fijos.length + filtrados.length} canales desplegados.`;
     }
 
     function abrir(canal) {
