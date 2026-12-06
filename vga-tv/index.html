@@ -459,6 +459,9 @@
   </div>
 
   <script>
+    const PROXY_URL = "https://vga-proxy.acostaenn.workers.dev";
+    const conProxy = (u) => `${PROXY_URL}/?url=${encodeURIComponent(u)}`;
+
     const URL_MX = "https://iptv-org.github.io/iptv/countries/mx.m3u";
     const URL_ENTERTAINMENT = "https://iptv-org.github.io/iptv/categories/entertainment.m3u";
     const URL_MOVIES = "https://iptv-org.github.io/iptv/categories/movies.m3u";
@@ -616,10 +619,22 @@
 
           cache.recomendados = [
             {
-              nombre: "Canal Proxy (Prueba)",
+              nombre: "Investigation Discovery",
+              logo: "",
+              categoria: "Documentales",
+              url: `${PROXY_URL}/play/a0yt/index.m3u8?hls`
+            },
+            {
+              nombre: "Canal Extra 1 (a0uz)",
               logo: "",
               categoria: "México",
-              url: "https://vga-proxy.acostaenn.workers.dev/play/a0yt/index.m3u8?hls"
+              url: conProxy("http://187.245.231.226:8000/play/a0uz/index.m3u8")
+            },
+            {
+              nombre: "Canal Extra 2 (a03i)",
+              logo: "",
+              categoria: "México",
+              url: conProxy("http://45.5.118.152:8000/play/a03i/index.m3u8")
             },
             ...filtrarLista(parsearM3U(txtMx, "MX"), PERMITIDOS_MX, "México"),
             ...filtrarLista(parsearM3U(txtFree, "Free-TV"), PERMITIDOS_FREETV, "México"),
