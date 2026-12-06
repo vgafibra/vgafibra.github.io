@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v21</title>
+  <title>VGA TV · Panel Personal · v23</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1200,7 +1200,7 @@
           🎄 Edición Navideña · ¡Felices Fiestas!
         </div>
         <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-          🚀 Versión en curso: v21
+          🚀 Versión en curso: v23
         </button>
       </div>
 
@@ -1250,7 +1250,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v21</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v23</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
       </div>
@@ -1260,7 +1260,7 @@
     <!-- 🎁 Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v21 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v23 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1300,13 +1300,30 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v21";
+    const VERSION_ACTUAL = "v23";
 
     const BITACORA_VERSIONES = [
       {
+        version: "v23",
+        estado: "Las Estrellas con una sola opción",
+        actual: true,
+        cambios: [
+          "En Las Estrellas se conservó solo la opción 1, que es la que transmite correctamente; las demás opciones se quitaron.",
+          "Canal 5 y Azteca 7 siguen con (1) y (2) porque son enlaces distintos."
+        ]
+      },
+      {
+        version: "v22",
+        estado: "Logos completados",
+        actual: false,
+        cambios: [
+          "Los canales que no traían logo ahora usan el de otro canal con el mismo nombre o el de las listas cargadas."
+        ]
+      },
+      {
         version: "v21",
         estado: "Recomendados sin pestañas extra y nombres limpios",
-        actual: true,
+        actual: false,
         cambios: [
           "Se quitaron las pestañas MX y VGA PLUS; sus canales siguen disponibles dentro de Recomendados.",
           "Los nombres de los canales ya no muestran calidad (720p, 1080p) ni etiquetas técnicas. Los canales con el mismo nombre se distinguen con (1), (2), etc., y se conservan todos."
@@ -2235,23 +2252,65 @@
       return n || original;
     }
 
+    // En estos canales solo se conserva la primera opción (la que funciona); los demás repetidos se quitan
+    const DUPLICADOS_SOLO_PRIMERO = ["las estrellas"];
+
     function limpiarCatalogo(lista) {
       const limpios = lista.map((c) => ({ ...c, nombre: limpiarNombreCanal(c.nombre) }));
       const clave = (nombre) => nombre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
+      const vistosSoloPrimero = new Set();
+      const sinSobrantes = limpios.filter((c) => {
+        const k = clave(c.nombre);
+        if (!DUPLICADOS_SOLO_PRIMERO.includes(k)) return true;
+        if (vistosSoloPrimero.has(k)) return false;
+        vistosSoloPrimero.add(k);
+        return true;
+      });
+
       const conteo = new Map();
-      limpios.forEach((c) => {
+      sinSobrantes.forEach((c) => {
         const k = clave(c.nombre);
         conteo.set(k, (conteo.get(k) || 0) + 1);
       });
 
       const vistos = new Map();
-      return limpios.map((c) => {
+      return sinSobrantes.map((c) => {
         const k = clave(c.nombre);
         if (conteo.get(k) < 2) return c;
         const n = (vistos.get(k) || 0) + 1;
         vistos.set(k, n);
         return { ...c, nombre: `${c.nombre} (${n})` };
+      });
+    }
+
+    /* 🖼️ COMPLETAR LOGOS: si un canal no trae logo, usa el de otro canal con el mismo nombre */
+    function claveNombre(nombre) {
+      return (nombre || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
+
+    function nombreBase(nombre) {
+      return (nombre || "").replace(/\s*\(\d+\)$/, "");
+    }
+
+    function completarLogos(lista, pool) {
+      const indice = new Map();
+      const registrar = (nombre, logo) => {
+        const k = claveNombre(nombreBase(nombre));
+        if (k && logo && !indice.has(k)) indice.set(k, logo);
+      };
+      lista.forEach((c) => registrar(c.nombre, c.logo));
+      pool.forEach((p) => registrar(limpiarNombreCanal(p.nombre), p.logo));
+
+      return lista.map((c) => {
+        if (c.logo) return c;
+        const logo = indice.get(claveNombre(nombreBase(c.nombre)));
+        return logo ? { ...c, logo } : c;
       });
     }
 
@@ -2423,13 +2482,13 @@
             ...filtrarLista(listaMov, PERMITIDOS_MOVIES, "Películas", agregados, logosRespaldo)
           ];
 
-          cache.recomendados = limpiarCatalogo([
+          cache.recomendados = completarLogos(limpiarCatalogo([
             ...bloqueTelevisa,
             ...bloqueAzteca,
             ...bloqueImagen,
             ...bloqueSeleccionMx,
             ...bloqueResto
-          ]);
+          ]), [...poolPromovidos, ...listaEnt, ...listaMov]);
 
           sincronizarLogosCortina(cache.recomendados);
         }
