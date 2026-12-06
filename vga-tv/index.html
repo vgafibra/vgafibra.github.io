@@ -28,7 +28,7 @@
       color: #fff;
       font-size: 0.95rem;
     }
-    .opcion-btn {
+    .tab-btn {
       padding: 10px 14px;
       border-radius: 8px;
       border: 1px solid #2a3346;
@@ -37,14 +37,14 @@
       cursor: pointer;
       font-weight: 600;
     }
-    .opcion-btn.activo {
+    .tab-btn.activo {
       background: #0284c7;
       border-color: #38bdf8;
       color: #fff;
     }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
       gap: 12px;
     }
     .canal-btn {
@@ -102,11 +102,11 @@
 <body>
 
   <h1>VGA TV</h1>
-  <p id="estado">Cargando Opción 1...</p>
+  <p id="estado">Listo.</p>
 
   <div class="controles">
-    <button id="btnOp1" class="opcion-btn activo" onclick="seleccionarOpcion(1)">Opción 1 · m3u.cl MX</button>
-    <button id="btnOp2" class="opcion-btn" onclick="seleccionarOpcion(2)">Opción 2 · iptv-org MX</button>
+    <button id="btnVerificados" class="tab-btn activo" onclick="cambiarSeccion('verificados')">Verificados</button>
+    <button id="btnPorVerificar" class="tab-btn" onclick="cambiarSeccion('porVerificar')">Por verificar</button>
     <input id="buscar" class="buscador" type="search" placeholder="Buscar canal..." />
   </div>
 
@@ -125,26 +125,29 @@
   </div>
 
   <script>
-    const URL_OPCION_1 = "https://m3u.cl/lista/MX.m3u";
-    const URL_OPCION_2 = "https://iptv-org.github.io/iptv/countries/mx.m3u";
+    const URL_POR_VERIFICAR = "https://iptv-org.github.io/iptv/categories/music.m3u";
 
-    // Canales confirmados que funcionan (puedes ir agregando aquí los que sí jalen)
-    const canalesFijos = [
-      // { nombre: "OnceTV", categoria: "Fijo · HLS", url: "URL_M3U8", modo: "hls" }
+    const canalesVerificados = [
+      { nombre: "ADN 40 (720p)", categoria: "Verificado · MX", url: "PEGA_URL_M3U8_AQUI" },
+      { nombre: "AMX Noticias (720p) [Not 24/7", categoria: "Verificado · MX", url: "PEGA_URL_M3U8_AQUI" },
+      { nombre: "Azteca Uno +1 (720p", categoria: "Verificado · MX", url: "PEGA_URL_M3U8_AQUI" },
+      { nombre: "bitMe (1080p)", categoria: "Verificado · MX", url: "PEGA_URL_M3U8_AQUI" },
+      { nombre: "Canal Once (1080p)", categoria: "Verificado · MX", url: "PEGA_URL_M3U8_AQUI" },
+      { nombre: "Imagen TV (1080p)", categoria: "Verificado · MX", url: "PEGA_URL_M3U8_AQUI" },
+      { nombre: "Las Estrellas (1080p)", categoria: "Verificado · MX", url: "PEGA_URL_M3U8_AQUI" },
+      { nombre: "Mexiquense TV (720p)", categoria: "Verificado · MX", url: "PEGA_URL_M3U8_AQUI" },
+      { nombre: "MVS TV [Geo-blocked]", categoria: "Verificado · MX", url: "PEGA_URL_M3U8_AQUI" },
+      { nombre: "Popcorn Central (1080p)", categoria: "Verificado · MX", url: "PEGA_URL_M3U8_AQUI" }
     ];
 
-    const cacheListas = {
-      1: null,
-      2: null
-    };
-
-    let opcionActual = 1;
+    let canalesPorVerificar = null;
+    let seccionActual = "verificados";
 
     const grid = document.getElementById("grid");
     const estado = document.getElementById("estado");
     const buscar = document.getElementById("buscar");
-    const btnOp1 = document.getElementById("btnOp1");
-    const btnOp2 = document.getElementById("btnOp2");
+    const btnVerificados = document.getElementById("btnVerificados");
+    const btnPorVerificar = document.getElementById("btnPorVerificar");
     const modal = document.getElementById("modal");
     const titulo = document.getElementById("titulo");
     const videoEl = document.getElementById("videoEl");
@@ -153,7 +156,7 @@
     function parsearM3U(texto, etiqueta) {
       const lineas = texto.split("\n");
       let nombreActual = "";
-      const canales = [];
+      const lista = [];
 
       for (let linea of lineas) {
         linea = linea.trim();
@@ -161,61 +164,60 @@
           const partes = linea.split(",");
           nombreActual = partes[partes.length - 1].trim() || "Canal sin nombre";
         } else if (linea.startsWith("https://")) {
-          canales.push({
+          lista.push({
             nombre: nombreActual,
             categoria: etiqueta,
-            url: linea,
-            modo: "hls"
+            url: linea
           });
           nombreActual = "";
         }
       }
-      return canales;
+      return lista;
     }
 
-    async function cargarOpcion(num) {
-      const url = num === 1 ? URL_OPCION_1 : URL_OPCION_2;
-      const etiqueta = num === 1 ? "Opción 1 · MX" : "Opción 2 · MX";
-
-      if (cacheListas[num]) {
+    async function cargarPorVerificar() {
+      if (canalesPorVerificar !== null) {
         renderizar();
         return;
       }
 
-      estado.textContent = `Cargando Opción ${num}...`;
+      estado.textContent = "Cargando lista Por verificar (Music)...";
       grid.innerHTML = "";
 
       try {
-        const res = await fetch(url);
+        const res = await fetch(URL_POR_VERIFICAR);
         const texto = await res.text();
-        cacheListas[num] = parsearM3U(texto, etiqueta);
+        canalesPorVerificar = parsearM3U(texto, "Por verificar · Music");
         renderizar();
       } catch (e) {
-        estado.textContent = `No se pudo cargar la Opción ${num} (posible bloqueo CORS o sin acceso).`;
+        estado.textContent = "No se pudo cargar la lista Por verificar.";
       }
     }
 
-    function seleccionarOpcion(num) {
-      opcionActual = num;
-      btnOp1.classList.toggle("activo", num === 1);
-      btnOp2.classList.toggle("activo", num === 2);
-      cargarOpcion(num);
+    function cambiarSeccion(seccion) {
+      seccionActual = seccion;
+      btnVerificados.classList.toggle("activo", seccion === "verificados");
+      btnPorVerificar.classList.toggle("activo", seccion === "porVerificar");
+
+      if (seccion === "porVerificar") {
+        cargarPorVerificar();
+      } else {
+        renderizar();
+      }
     }
 
     function renderizar() {
       const filtro = buscar.value.trim().toLowerCase();
-      const listaActiva = cacheListas[opcionActual] || [];
-      grid.innerHTML = "";
+      const origen = seccionActual === "verificados"
+        ? canalesVerificados
+        : (canalesPorVerificar || []);
 
-      const fijos = canalesFijos.filter(c =>
+      const filtrados = origen.filter(c =>
         !filtro || c.nombre.toLowerCase().includes(filtro) || c.categoria.toLowerCase().includes(filtro)
       );
 
-      const filtrados = listaActiva.filter(c =>
-        !filtro || c.nombre.toLowerCase().includes(filtro)
-      );
-
-      [...fijos, ...filtrados].forEach((c) => {
+      grid.innerHTML = "";
+      filtrados.forEach((c) => {
         const btn = document.createElement("button");
         btn.className = "canal-btn";
         btn.innerHTML = `<span class="tag">${c.categoria}</span><span class="nombre">${c.nombre}</span>`;
@@ -223,10 +225,16 @@
         grid.appendChild(btn);
       });
 
-      estado.textContent = `Opción ${opcionActual}: ${fijos.length + filtrados.length} canales desplegados.`;
+      const etiquetaSeccion = seccionActual === "verificados" ? "Verificados" : "Por verificar";
+      estado.textContent = `${etiquetaSeccion}: ${filtrados.length} canales mostrados.`;
     }
 
     function abrir(canal) {
+      if (!canal.url || canal.url.startsWith("PEGA_URL_M3U8_AQUI")) {
+        alert("Aún falta pegar la URL .m3u8 de " + canal.nombre);
+        return;
+      }
+
       limpiar();
       titulo.textContent = canal.nombre;
       modal.classList.add("activo");
@@ -258,7 +266,7 @@
     }
 
     buscar.addEventListener("input", renderizar);
-    cargarOpcion(1);
+    renderizar();
   </script>
 </body>
 </html>
