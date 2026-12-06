@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · Edición Navideña</title>
+  <title>VGA TV · Panel Personal · v12</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -133,7 +133,16 @@
       50%      { opacity: 1;   transform: scale(1.15) rotate(180deg); }
     }
 
-    /* 🎁 PÍLDORA NAVIDEÑA */
+    /* 🏷️ BARRA SUPERIOR: EDICIÓN + VERSIÓN EN CURSO VISIBLE */
+    .top-badges {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
     .navidad-ribbon {
       display: inline-flex;
       align-items: center;
@@ -149,11 +158,32 @@
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
       box-shadow: 0 0 12px rgba(212, 175, 55, 0.35);
       animation: festiveGlow 3s ease-in-out infinite;
-      margin-bottom: 14px;
     }
     @keyframes festiveGlow {
       0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.35), 0 2px 8px rgba(185, 28, 28, 0.35); }
       50%      { box-shadow: 0 0 14px 2px rgba(212, 175, 55, 0.55), 0 2px 8px rgba(185, 28, 28, 0.45); }
+    }
+
+    .version-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 210, 255, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 210, 255, 0.45);
+      border-radius: 9999px;
+      padding: 5px 14px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .05em;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      box-shadow: 0 0 12px rgba(0, 210, 255, 0.2);
+    }
+    .version-pill:hover {
+      background: rgba(0, 210, 255, 0.25);
+      color: #fff;
+      transform: translateY(-1px);
     }
 
     .logo-container {
@@ -652,6 +682,137 @@
       font-weight: 600;
     }
 
+    /* 📋 BITÁCORA DE CAMBIOS Y VERSIONES */
+    .changelog-section {
+      margin: 28px auto 10px;
+      border-radius: 18px;
+      background: rgba(13, 18, 42, 0.82);
+      border: 1px solid rgba(0, 210, 255, 0.2);
+      backdrop-filter: blur(10px);
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .changelog-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px;
+      background: linear-gradient(90deg, rgba(0, 210, 255, 0.1), rgba(157, 78, 221, 0.12));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .changelog-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .changelog-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .changelog-current-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      color: #fff;
+    }
+
+    .changelog-toggle {
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 210, 255, 0.35);
+      background: rgba(15, 20, 44, 0.85);
+      color: var(--cyan);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .changelog-toggle:hover {
+      background: rgba(0, 210, 255, 0.18);
+      color: #fff;
+    }
+
+    .changelog-body {
+      padding: 14px 18px 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .changelog-body.colapsado {
+      display: none;
+    }
+
+    .changelog-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(20, 26, 56, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .changelog-item.actual {
+      border-color: rgba(0, 245, 212, 0.42);
+      background: linear-gradient(180deg, rgba(0, 245, 212, 0.08) 0%, rgba(20, 26, 56, 0.78) 100%);
+    }
+
+    .changelog-item-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .changelog-ver {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .changelog-item.actual .changelog-ver {
+      color: var(--green);
+    }
+
+    .changelog-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+    }
+
+    .changelog-item.actual .changelog-tag {
+      background: rgba(0, 245, 212, 0.16);
+      color: var(--green);
+    }
+
+    .changelog-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-main);
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+
+    .changelog-list li {
+      margin-bottom: 3px;
+    }
+
     .modal {
       display: none;
       position: fixed;
@@ -808,7 +969,7 @@
     /* 🎁 FOOTER FESTIVO */
     .footer-nav {
       text-align: center;
-      padding: 24px 12px 8px;
+      padding: 20px 12px 8px;
       color: var(--text-muted);
       font-size: 0.75rem;
       position: relative;
@@ -840,7 +1001,8 @@
       .snow-layer, .christmas-lights span, .hero-star, .navidad-ribbon { animation: none !important; }
       .snow-layer { display: none; }
     }
-  /* ⏳ PANTALLA DE CARGA INICIAL */
+
+    /* ⏳ PANTALLA DE CARGA INICIAL */
     .carga-inicial {
       position: fixed;
       inset: 0;
@@ -918,9 +1080,14 @@
       <span class="hero-star" style="bottom:10%; left:18%; animation-delay:2.1s;" aria-hidden="true">✦</span>
       <span class="hero-star" style="bottom:16%; right:16%; animation-delay:1.6s;" aria-hidden="true">✦</span>
 
-      <!-- 🎁 Píldora navideña -->
-      <div class="navidad-ribbon">
-        🎄 Edición Navideña · ¡Felices Fiestas!
+      <!-- 🎁 Píldora navideña + Versión en curso bien visible -->
+      <div class="top-badges">
+        <div class="navidad-ribbon">
+          🎄 Edición Navideña · ¡Felices Fiestas!
+        </div>
+        <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
+          🚀 Versión en curso: v12
+        </button>
       </div>
 
       <div class="logo-container">
@@ -974,10 +1141,22 @@
       <button id="btnSiguiente" type="button" class="btn-siguiente" onclick="siguienteBloque()">Siguiente →</button>
     </div>
 
+    <!-- 📋 BITÁCORA DE VERSIONES Y CAMBIOS -->
+    <section id="bitacoraSection" class="changelog-section" aria-label="Bitácora de versiones">
+      <div class="changelog-header">
+        <div class="changelog-title-wrap">
+          <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v12</span>
+        </div>
+        <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
+      </div>
+      <div id="changelogBody" class="changelog-body"></div>
+    </section>
+
     <!-- 🎁 Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      VGA TV · Panel Personal · Con el poder de la fibra óptica
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v12 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1016,6 +1195,65 @@
   </div>
 
   <script>
+    const VERSION_ACTUAL = "v12";
+
+    const BITACORA_VERSIONES = [
+      {
+        version: "v12",
+        estado: "Versión en curso",
+        actual: true,
+        cambios: [
+          "Se habilitó soporte en parsearM3U para enlaces HTTP (http://) en listas externas, pasándolos automáticamente por el proxy de Cloudflare (conProxy) para evitar bloqueos de contenido mixto.",
+          "Se añadió el indicador visible de la versión en curso (v12) en el encabezado superior, en el pie de página y en la bitácora interactiva.",
+          "Se integró esta bitácora completa con el historial de cambios de todas las versiones del panel."
+        ]
+      },
+      {
+        version: "v11.5",
+        estado: "Base anterior",
+        actual: false,
+        cambios: [
+          "Se incorporó la pantalla de carga inicial (#cargaInicial) sincronizada con la descarga de canales y la guía EPG (con límite máximo de 20 segundos).",
+          "Se añadió la pestaña EN VERIFICACIÓN con descarga directa y respaldo por proxy para M3U.CL México, Alplox Combinada, Alplox México y Deportes en español."
+        ]
+      },
+      {
+        version: "v11",
+        estado: "Cortina superior",
+        actual: false,
+        cambios: [
+          "Se creó la cortina / carrusel superior de TV Abierta Nacional con tarjetas centradas, píldoras rápidas, flechas y puntos inferiores.",
+          "Se integraron Las Estrellas, Canal 5, NU9VE, Azteca Uno, Azteca 7, Imagen y Mexiquense con sincronización automática de logos."
+        ]
+      },
+      {
+        version: "v9 – v10",
+        estado: "Pruebas FAST y Cloudflare",
+        actual: false,
+        cambios: [
+          "Se probaron streams HTTPS/FAST (Pluto TV, Wurl, Vevo, Sony Canal, Claro Sports) separando enlaces directos de enlaces enrutados por Cloudflare Worker."
+        ]
+      },
+      {
+        version: "v7 – v8",
+        estado: "EPG y canales verificados",
+        actual: false,
+        cambios: [
+          "Se conectó la cartelera electrónica (EPG) desde EPGTalk (Latino_guide.xml / .gz) debajo del reproductor con hora local, sinopsis, siguiente programa y barra de progreso.",
+          "Se filtraron títulos genéricos de relleno en la guía y se movieron a Recomendados: Las Estrellas HD, Nu9ve (Galavisión), TUDN (VIX) y AyM Deportes."
+        ]
+      },
+      {
+        version: "v1 – v6",
+        estado: "Base y diseño navideño",
+        actual: false,
+        cambios: [
+          "Se diseñó la interfaz Edición Navideña con luces superiores, nieve decorativa, estrellas animadas y reproductor modal con Hls.js.",
+          "Se estructuró el orden tipo Sky en Recomendados (Televisa, TV Azteca, Imagen y Resto), paginación por bloques en VGA PLUS e integración de Cine Premium, Cine Familiar y Cinemax."
+        ]
+      }
+    ];
+
     const PROXY_URL = "https://vga-proxy.acostaenn.workers.dev";
     const conProxy = (u) => `${PROXY_URL}/?url=${encodeURIComponent(u)}`;
 
@@ -1192,6 +1430,10 @@
     const curtainTrack = document.getElementById("curtainTrack");
     const curtainDots = document.getElementById("curtainDots");
 
+    const changelogBody = document.getElementById("changelogBody");
+    const btnToggleBitacora = document.getElementById("btnToggleBitacora");
+    const bitacoraSection = document.getElementById("bitacoraSection");
+
     const epgBadge = document.getElementById("epgBadge");
     const epgHora = document.getElementById("epgHora");
     const epgActual = document.getElementById("epgActual");
@@ -1209,6 +1451,59 @@
       programMap: new Map(),
       displayToIds: new Map()
     };
+
+    /* 📋 RENDERIZAR Y CONTROLAR BITÁCORA */
+    function renderizarBitacora() {
+      if (!changelogBody) return;
+      changelogBody.innerHTML = "";
+
+      BITACORA_VERSIONES.forEach((v) => {
+        const card = document.createElement("article");
+        card.className = "changelog-item" + (v.actual ? " actual" : "");
+
+        const top = document.createElement("div");
+        top.className = "changelog-item-top";
+
+        const ver = document.createElement("span");
+        ver.className = "changelog-ver";
+        ver.textContent = v.actual ? `● ${v.version} — ${v.estado}` : `${v.version} — ${v.estado}`;
+
+        const tag = document.createElement("span");
+        tag.className = "changelog-tag";
+        tag.textContent = v.actual ? "Activa ahora" : "Historial";
+
+        top.appendChild(ver);
+        top.appendChild(tag);
+
+        const ul = document.createElement("ul");
+        ul.className = "changelog-list";
+        v.cambios.forEach((txt) => {
+          const li = document.createElement("li");
+          li.textContent = txt;
+          ul.appendChild(li);
+        });
+
+        card.appendChild(top);
+        card.appendChild(ul);
+        changelogBody.appendChild(card);
+      });
+    }
+
+    function toggleBitacora() {
+      if (!changelogBody || !btnToggleBitacora) return;
+      const oculto = changelogBody.classList.toggle("colapsado");
+      btnToggleBitacora.textContent = oculto ? "Ver historial completo" : "Ocultar historial";
+    }
+
+    function irABitacora() {
+      if (changelogBody && changelogBody.classList.contains("colapsado")) {
+        changelogBody.classList.remove("colapsado");
+        if (btnToggleBitacora) btnToggleBitacora.textContent = "Ocultar historial";
+      }
+      if (bitacoraSection) {
+        bitacoraSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
 
     /* ❄️ NIEVE NAVIDEÑA */
     (function crearNieve(){
@@ -1649,7 +1944,8 @@
         .join("");
     }
 
-    function parsearM3U(texto, etiqueta) {
+    // Acepta tanto https:// como http:// (envolviendo los http:// con conProxy automáticamente)
+    function parsearM3U(texto, etiqueta, usarProxyEnHttp = true) {
       const lineas = texto.split("\n");
       let nombreActual = "";
       let logoActual = "";
@@ -1663,12 +1959,14 @@
 
           const partes = linea.split(",");
           nombreActual = partes[partes.length - 1].trim() || "Canal";
-        } else if (linea.startsWith("https://")) {
+        } else if (linea.startsWith("https://") || linea.startsWith("http://")) {
+          const esHttp = linea.startsWith("http://");
+          const urlFinal = (esHttp && usarProxyEnHttp) ? conProxy(linea) : linea;
           lista.push({
             nombre: nombreActual,
             logo: logoActual,
-            categoria: etiqueta,
-            url: linea
+            categoria: esHttp ? `${etiqueta} · Proxy` : etiqueta,
+            url: urlFinal
           });
           nombreActual = "";
           logoActual = "";
@@ -1902,7 +2200,7 @@
             VERIFICACION_FUENTES.map(async (fuente) => {
               const texto = await descargarLista(fuente.url);
               const contenido = fuente.soloEspanol ? filtrarM3UEspanol(texto) : texto;
-              return parsearM3U(contenido, fuente.etiqueta);
+              return parsearM3U(contenido, fuente.etiqueta, true);
             })
           );
           resultados.forEach((r, i) => {
@@ -2083,6 +2381,7 @@
       renderizar();
     });
 
+    renderizarBitacora();
     renderizarCortina();
 
     /* ⏳ PANTALLA DE CARGA: el panel aparece cuando la lista inicial y la cartelera ya están listas,
