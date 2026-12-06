@@ -44,7 +44,7 @@
     /* --- HEADER / LOGO --- */
     header {
       text-align: center;
-      margin-bottom: 30px;
+      margin-bottom: 24px;
       animation: fadeInDown 0.8s ease;
     }
 
@@ -105,11 +105,39 @@
       margin-top: 8px;
     }
 
+    /* --- PESTAÑAS --- */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 10px 20px;
+      border-radius: 24px;
+      border: 1px solid var(--border-glass);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .tab-btn.activo {
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 15px rgba(0, 210, 255, 0.25);
+    }
+
     /* --- BUSCADOR --- */
     .search-container {
       display: flex;
       justify-content: center;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       animation: fadeInUp 0.8s ease;
     }
 
@@ -195,7 +223,6 @@
 
     .canal-btn:hover::before { opacity: 1; }
 
-    /* Contenedor del logo del canal */
     .logo-wrap {
       width: 100%;
       height: 68px;
@@ -371,18 +398,9 @@
       outline: none;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
-    @keyframes fadeInDown {
-      from { opacity: 0; transform: translateY(-20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(20px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
     ::-webkit-scrollbar { width: 8px; }
     ::-webkit-scrollbar-track { background: var(--bg-dark); }
@@ -418,6 +436,12 @@
       <p class="slogan">Con el poder de la fibra óptica</p>
     </header>
 
+    <!-- Pestañas -->
+    <div class="tabs">
+      <button id="btnVerificados" class="tab-btn activo" onclick="cambiarSeccion('verificados')">Verificados</button>
+      <button id="btnPrueba" class="tab-btn" onclick="cambiarSeccion('prueba')">Prueba</button>
+    </div>
+
     <div class="search-container">
       <input id="buscar" class="buscador" type="search" placeholder="🔍 Buscar canal o categoría..." />
     </div>
@@ -444,6 +468,8 @@
     const URL_MX = "https://iptv-org.github.io/iptv/countries/mx.m3u";
     const URL_ENTERTAINMENT = "https://iptv-org.github.io/iptv/categories/entertainment.m3u";
     const URL_MOVIES = "https://iptv-org.github.io/iptv/categories/movies.m3u";
+    // Se usa output=m3u8 para intentar compatibilidad con reproductor web HLS
+    const URL_PRUEBA = "http://booxtv.vip:8880/get.php?username=booxtvmx4380&password=ADt4hFxxj2&type=m3u_plus&output=m3u8";
 
     const PERMITIDOS_MX = [
       { match: "adn 40", nombreOficial: "ADN 40" },
@@ -468,11 +494,18 @@
       { match: "amc thrillers", nombreOficial: "AMC Thrillers" }
     ];
 
-    let canalesVerificados = [];
+    const cache = {
+      verificados: null,
+      prueba: null
+    };
+
+    let seccionActual = "verificados";
 
     const grid = document.getElementById("grid");
     const estado = document.getElementById("estado");
     const buscar = document.getElementById("buscar");
+    const btnVerificados = document.getElementById("btnVerificados");
+    const btnPrueba = document.getElementById("btnPrueba");
     const modal = document.getElementById("modal");
     const modalBienvenida = document.getElementById("modalBienvenida");
     const titulo = document.getElementById("titulo");
@@ -506,7 +539,7 @@
 
           const partes = linea.split(",");
           nombreActual = partes[partes.length - 1].trim() || "Canal";
-        } else if (linea.startsWith("https://")) {
+        } else if (linea.startsWith("http://") || linea.startsWith("https://")) {
           lista.push({
             nombre: nombreActual,
             logo: logoActual,
@@ -540,31 +573,63 @@
       return resultado;
     }
 
-    async function cargarVerificados() {
+    async function cargarSeccion(seccion) {
+      estado.style.color = "var(--cyan)";
+
+      if (cache[seccion] !== null) {
+        renderizar();
+        return;
+      }
+
+      estado.textContent = seccion === "prueba" ? "Cargando lista de prueba..." : "Cargando canales...";
+      grid.innerHTML = "";
+
       try {
-        const [resMx, resEnt, resMov] = await Promise.all([
-          fetch(URL_MX), fetch(URL_ENTERTAINMENT), fetch(URL_MOVIES)
-        ]);
-        const [txtMx, txtEnt, txtMov] = await Promise.all([
-          resMx.text(), resEnt.text(), resMov.text()
-        ]);
-        canalesVerificados = [
-          ...filtrarLista(parsearM3U(txtMx, "MX"), PERMITIDOS_MX, "México"),
-          ...filtrarLista(parsearM3U(txtEnt, "Entertainment"), PERMITIDOS_ENTERTAINMENT, "Entretenimiento"),
-          ...filtrarLista(parsearM3U(txtMov, "Movies"), PERMITIDOS_MOVIES, "Películas")
-        ];
+        if (seccion === "verificados") {
+          const [resMx, resEnt, resMov] = await Promise.all([
+            fetch(URL_MX), fetch(URL_ENTERTAINMENT), fetch(URL_MOVIES)
+          ]);
+          const [txtMx, txtEnt, txtMov] = await Promise.all([
+            resMx.text(), resEnt.text(), resMov.text()
+          ]);
+          cache.verificados = [
+            ...filtrarLista(parsearM3U(txtMx, "MX"), PERMITIDOS_MX, "México"),
+            ...filtrarLista(parsearM3U(txtEnt, "Entertainment"), PERMITIDOS_ENTERTAINMENT, "Entretenimiento"),
+            ...filtrarLista(parsearM3U(txtMov, "Movies"), PERMITIDOS_MOVIES, "Películas")
+          ];
+        } else if (seccion === "prueba") {
+          const res = await fetch(URL_PRUEBA);
+          const texto = await res.text();
+          cache.prueba = parsearM3U(texto, "Prueba");
+        }
         renderizar();
       } catch (e) {
-        estado.textContent = "Error de conexión al cargar los canales.";
+        estado.textContent = seccion === "prueba"
+          ? "Bloqueado por HTTPS/CORS en el navegador (pruébalo en local o app IPTV)."
+          : "Error de conexión al cargar los canales.";
         estado.style.color = "#f87171";
       }
     }
 
+    function cambiarSeccion(seccion) {
+      seccionActual = seccion;
+      btnVerificados.classList.toggle("activo", seccion === "verificados");
+      btnPrueba.classList.toggle("activo", seccion === "prueba");
+      cargarSeccion(seccion);
+    }
+
     function renderizar() {
       const filtro = buscar.value.trim().toLowerCase();
-      const filtrados = canalesVerificados.filter(c =>
+      const origen = cache[seccionActual] || [];
+
+      let filtrados = origen.filter(c =>
         !filtro || c.nombre.toLowerCase().includes(filtro) || c.categoria.toLowerCase().includes(filtro)
       );
+
+      const totalEncontrados = filtrados.length;
+      if (seccionActual === "prueba" && !filtro && filtrados.length > 50) {
+        filtrados = filtrados.slice(0, 50);
+      }
 
       grid.innerHTML = "";
       filtrados.forEach((c) => {
@@ -603,7 +668,11 @@
         grid.appendChild(btn);
       });
 
-      estado.textContent = `${filtrados.length} canales disponibles`;
+      if (seccionActual === "prueba" && !filtro && totalEncontrados > 50) {
+        estado.textContent = `Prueba: mostrando 50 de ${totalEncontrados} canales (usa el buscador).`;
+      } else {
+        estado.textContent = `${filtrados.length} canales disponibles`;
+      }
     }
 
     function abrir(canal) {
@@ -647,7 +716,7 @@
     });
 
     buscar.addEventListener("input", renderizar);
-    cargarVerificados();
+    cargarSeccion("verificados");
   </script>
 </body>
 </html>
