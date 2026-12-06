@@ -106,7 +106,8 @@
 
   <div class="controles">
     <button id="btnVerificados" class="tab-btn activo" onclick="cambiarSeccion('verificados')">Verificados</button>
-    <button id="btnPorVerificar" class="tab-btn" onclick="cambiarSeccion('porVerificar')">Por verificar</button>
+    <button id="btnGlobal" class="tab-btn" onclick="cambiarSeccion('global')">Por verificar · Global</button>
+    <button id="btnNsfw" class="tab-btn" onclick="cambiarSeccion('nsfw')">Por verificar · NSFW</button>
     <input id="buscar" class="buscador" type="search" placeholder="Buscar canal..." />
   </div>
 
@@ -126,9 +127,9 @@
 
   <script>
     const URL_MX = "https://iptv-org.github.io/iptv/countries/mx.m3u";
-    const URL_POR_VERIFICAR = "https://iptv-org.github.io/iptv/categories/music.m3u";
+    const URL_GLOBAL = "https://iptv-org.github.io/iptv/index.m3u";
+    const URL_NSFW = "https://iptv-org.github.io/iptv/index.nsfw.m3u";
 
-    // Lista blanca exacta de los 10 canales que sí te funcionaron
     const PERMITIDOS_VERIFICADOS = [
       "adn 40 (720p)",
       "amx noticias (720p) [not 24/7",
@@ -142,15 +143,20 @@
       "popcorn central (1080p)"
     ];
 
-    let canalesVerificados = [];
-    let canalesPorVerificar = null;
+    const cache = {
+      verificados: null,
+      global: null,
+      nsfw: null
+    };
+
     let seccionActual = "verificados";
 
     const grid = document.getElementById("grid");
     const estado = document.getElementById("estado");
     const buscar = document.getElementById("buscar");
     const btnVerificados = document.getElementById("btnVerificados");
-    const btnPorVerificar = document.getElementById("btnPorVerificar");
+    const btnGlobal = document.getElementById("btnGlobal");
+    const btnNsfw = document.getElementById("btnNsfw");
     const modal = document.getElementById("modal");
     const titulo = document.getElementById("titulo");
     const videoEl = document.getElementById("videoEl");
@@ -178,63 +184,61 @@
       return lista;
     }
 
-    async function cargarVerificados() {
-      try {
-        const res = await fetch(URL_MX);
-        const texto = await res.text();
-        const todosMx = parsearM3U(texto, "Verificado · MX");
-
-        canalesVerificados = todosMx.filter(c => {
-          const n = c.nombre.toLowerCase();
-          return PERMITIDOS_VERIFICADOS.some(p => n.startsWith(p));
-        });
-
-        renderizar();
-      } catch (e) {
-        estado.textContent = "Error al cargar los canales verificados.";
-      }
-    }
-
-    async function cargarPorVerificar() {
-      if (canalesPorVerificar !== null) {
+    async function cargarSeccion(seccion) {
+      if (cache[seccion] !== null) {
         renderizar();
         return;
       }
 
-      estado.textContent = "Cargando lista Por verificar (Music)...";
+      estado.textContent = "Cargando lista...";
       grid.innerHTML = "";
 
       try {
-        const res = await fetch(URL_POR_VERIFICAR);
-        const texto = await res.text();
-        canalesPorVerificar = parsearM3U(texto, "Por verificar · Music");
+        if (seccion === "verificados") {
+          const res = await fetch(URL_MX);
+          const texto = await res.text();
+          const todosMx = parsearM3U(texto, "Verificado · MX");
+          cache.verificados = todosMx.filter(c => {
+            const n = c.nombre.toLowerCase();
+            return PERMITIDOS_VERIFICADOS.some(p => n.startsWith(p));
+          });
+        } else if (seccion === "global") {
+          const res = await fetch(URL_GLOBAL);
+          const texto = await res.text();
+          cache.global = parsearM3U(texto, "Por verificar · Global");
+        } else if (seccion === "nsfw") {
+          const res = await fetch(URL_NSFW);
+          const texto = await res.text();
+          cache.nsfw = parsearM3U(texto, "Por verificar · NSFW");
+        }
         renderizar();
       } catch (e) {
-        estado.textContent = "No se pudo cargar la lista Por verificar.";
+        estado.textContent = "Error al cargar la lista.";
       }
     }
 
     function cambiarSeccion(seccion) {
       seccionActual = seccion;
       btnVerificados.classList.toggle("activo", seccion === "verificados");
-      btnPorVerificar.classList.toggle("activo", seccion === "porVerificar");
-
-      if (seccion === "porVerificar") {
-        cargarPorVerificar();
-      } else {
-        renderizar();
-      }
+      btnGlobal.classList.toggle("activo", seccion === "global");
+      btnNsfw.classList.toggle("activo", seccion === "nsfw");
+      cargarSeccion(seccion);
     }
 
     function renderizar() {
       const filtro = buscar.value.trim().toLowerCase();
-      const origen = seccionActual === "verificados"
-        ? canalesVerificados
-        : (canalesPorVerificar || []);
+      const origen = cache[seccionActual] || [];
 
-      const filtrados = origen.filter(c =>
+      let filtrados = origen.filter(c =>
         !filtro || c.nombre.toLowerCase().includes(filtro) || c.categoria.toLowerCase().includes(filtro)
       );
+
+      const totalEncontrados = filtrados.length;
+
+      // Limitar a 50 en listas grandes si no hay búsqueda activa
+      if (seccionActual !== "verificados" && !filtro && filtrados.length > 50) {
+        filtrados = filtrados.slice(0, 50);
+      }
 
       grid.innerHTML = "";
       filtrados.forEach((c) => {
@@ -245,8 +249,13 @@
         grid.appendChild(btn);
       });
 
-      const etiquetaSeccion = seccionActual === "verificados" ? "Verificados" : "Por verificar";
-      estado.textContent = `${etiquetaSeccion}: ${filtrados.length} canales mostrados.`;
+      if (seccionActual === "verificados") {
+        estado.textContent = `Verificados: ${filtrados.length} canales.`;
+      } else if (!filtro && totalEncontrados > 50) {
+        estado.textContent = `Mostrando 50 de ${totalEncontrados} canales (usa el buscador para filtrar).`;
+      } else {
+        estado.textContent = `Mostrando ${filtrados.length} canales.`;
+      }
     }
 
     function abrir(canal) {
@@ -281,7 +290,7 @@
     }
 
     buscar.addEventListener("input", renderizar);
-    cargarVerificados();
+    cargarSeccion("verificados");
   </script>
 </body>
 </html>
