@@ -10,16 +10,8 @@
     body { margin: 0; background: #0d1017; color: #f3f4f6; padding: 20px; }
     h1 { margin: 0 0 6px; font-size: 1.35rem; }
     p { color: #9ca3af; font-size: 0.9rem; margin: 0 0 12px; }
-    .controles {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      margin-bottom: 16px;
-    }
     .buscador {
-      flex: 1;
-      min-width: 220px;
+      width: 100%;
       max-width: 420px;
       padding: 10px 12px;
       border-radius: 8px;
@@ -27,20 +19,7 @@
       background: #171c28;
       color: #fff;
       font-size: 0.95rem;
-    }
-    .tab-btn {
-      padding: 10px 14px;
-      border-radius: 8px;
-      border: 1px solid #2a3346;
-      background: #171c28;
-      color: #e5e7eb;
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .tab-btn.activo {
-      background: #0284c7;
-      border-color: #38bdf8;
-      color: #fff;
+      margin-bottom: 16px;
     }
     .grid {
       display: grid;
@@ -103,16 +82,7 @@
 
   <h1>VGA TV</h1>
   <p id="estado">Cargando canales verificados...</p>
-
-  <div class="controles">
-    <button id="btnVerificados" class="tab-btn activo" onclick="cambiarSeccion('verificados')">Verificados</button>
-    <button id="btnDirectos" class="tab-btn" onclick="cambiarSeccion('directos')">Por verificar · Directos</button>
-    <button id="btnMx" class="tab-btn" onclick="cambiarSeccion('mx')">Por verificar · MX</button>
-    <button id="btnMovies" class="tab-btn" onclick="cambiarSeccion('movies')">Por verificar · Movies</button>
-    <button id="btnEntertainment" class="tab-btn" onclick="cambiarSeccion('entertainment')">Por verificar · Entertainment</button>
-    <button id="btnDocumentary" class="tab-btn" onclick="cambiarSeccion('documentary')">Por verificar · Documentary</button>
-    <input id="buscar" class="buscador" type="search" placeholder="Buscar canal..." />
-  </div>
+  <input id="buscar" class="buscador" type="search" placeholder="Buscar canal..." />
 
   <div id="grid" class="grid"></div>
 
@@ -130,37 +100,8 @@
 
   <script>
     const URL_MX = "https://iptv-org.github.io/iptv/countries/mx.m3u";
-    const URLS_VERIFICAR = {
-      mx: {
-        url: URL_MX,
-        etiqueta: "Por verificar · MX"
-      },
-      movies: {
-        url: "https://iptv-org.github.io/iptv/categories/movies.m3u",
-        etiqueta: "Por verificar · Movies"
-      },
-      entertainment: {
-        url: "https://iptv-org.github.io/iptv/categories/entertainment.m3u",
-        etiqueta: "Por verificar · Entertainment"
-      },
-      documentary: {
-        url: "https://iptv-org.github.io/iptv/categories/documentary.m3u",
-        etiqueta: "Por verificar · Documentary"
-      }
-    };
-
-    const DIRECTOS_POR_VERIFICAR = [
-      {
-        nombre: "Canal 5 HD",
-        categoria: "Por verificar · Directo",
-        url: "https://streaming.cnetplay.com/CANAL5HD/index.m3u8"
-      },
-      {
-        nombre: "Stream mdstrm",
-        categoria: "Por verificar · Directo",
-        url: "https://mdstrm.com/live-stream-playlist/609ad46a7a441137107d7a81.m3u8"
-      }
-    ];
+    const URL_ENTERTAINMENT = "https://iptv-org.github.io/iptv/categories/entertainment.m3u";
+    const URL_MOVIES = "https://iptv-org.github.io/iptv/categories/movies.m3u";
 
     const PERMITIDOS_MX = [
       "adn 40 (720p)",
@@ -185,28 +126,11 @@
       "amc thrillers (1080p)"
     ];
 
-    const cache = {
-      verificados: null,
-      directos: DIRECTOS_POR_VERIFICAR,
-      mx: null,
-      movies: null,
-      entertainment: null,
-      documentary: null
-    };
-
-    let seccionActual = "verificados";
+    let canalesVerificados = [];
 
     const grid = document.getElementById("grid");
     const estado = document.getElementById("estado");
     const buscar = document.getElementById("buscar");
-    const botones = {
-      verificados: document.getElementById("btnVerificados"),
-      directos: document.getElementById("btnDirectos"),
-      mx: document.getElementById("btnMx"),
-      movies: document.getElementById("btnMovies"),
-      entertainment: document.getElementById("btnEntertainment"),
-      documentary: document.getElementById("btnDocumentary")
-    };
     const modal = document.getElementById("modal");
     const titulo = document.getElementById("titulo");
     const videoEl = document.getElementById("videoEl");
@@ -243,71 +167,37 @@
         .map(c => ({ ...c, categoria: nuevaEtiqueta }));
     }
 
-    async function cargarSeccion(seccion) {
-      if (cache[seccion] !== null) {
-        renderizar();
-        return;
-      }
-
-      estado.textContent = "Cargando lista...";
-      grid.innerHTML = "";
-
+    async function cargarVerificados() {
       try {
-        if (seccion === "verificados") {
-          const [resMx, resEnt, resMov] = await Promise.all([
-            fetch(URL_MX),
-            fetch(URLS_VERIFICAR.entertainment.url),
-            fetch(URLS_VERIFICAR.movies.url)
-          ]);
+        const [resMx, resEnt, resMov] = await Promise.all([
+          fetch(URL_MX),
+          fetch(URL_ENTERTAINMENT),
+          fetch(URL_MOVIES)
+        ]);
 
-          const [txtMx, txtEnt, txtMov] = await Promise.all([
-            resMx.text(),
-            resEnt.text(),
-            resMov.text()
-          ]);
+        const [txtMx, txtEnt, txtMov] = await Promise.all([
+          resMx.text(),
+          resEnt.text(),
+          resMov.text()
+        ]);
 
-          cache.mx = parsearM3U(txtMx, URLS_VERIFICAR.mx.etiqueta);
-          cache.entertainment = parsearM3U(txtEnt, URLS_VERIFICAR.entertainment.etiqueta);
-          cache.movies = parsearM3U(txtMov, URLS_VERIFICAR.movies.etiqueta);
+        canalesVerificados = [
+          ...filtrarLista(parsearM3U(txtMx, "MX"), PERMITIDOS_MX, "México"),
+          ...filtrarLista(parsearM3U(txtEnt, "Entertainment"), PERMITIDOS_ENTERTAINMENT, "Entretenimiento"),
+          ...filtrarLista(parsearM3U(txtMov, "Movies"), PERMITIDOS_MOVIES, "Películas")
+        ];
 
-          cache.verificados = [
-            ...filtrarLista(cache.mx, PERMITIDOS_MX, "Verificado · MX"),
-            ...filtrarLista(cache.entertainment, PERMITIDOS_ENTERTAINMENT, "Verificado · Entertainment"),
-            ...filtrarLista(cache.movies, PERMITIDOS_MOVIES, "Verificado · Movies")
-          ];
-        } else {
-          const config = URLS_VERIFICAR[seccion];
-          const res = await fetch(config.url);
-          const texto = await res.text();
-          cache[seccion] = parsearM3U(texto, config.etiqueta);
-        }
         renderizar();
       } catch (e) {
-        estado.textContent = "Error al cargar la lista.";
+        estado.textContent = "Error al cargar los canales verificados.";
       }
-    }
-
-    function cambiarSeccion(seccion) {
-      seccionActual = seccion;
-      Object.keys(botones).forEach(k => {
-        botones[k].classList.toggle("activo", k === seccion);
-      });
-      cargarSeccion(seccion);
     }
 
     function renderizar() {
       const filtro = buscar.value.trim().toLowerCase();
-      const origen = cache[seccionActual] || [];
-
-      let filtrados = origen.filter(c =>
+      const filtrados = canalesVerificados.filter(c =>
         !filtro || c.nombre.toLowerCase().includes(filtro) || c.categoria.toLowerCase().includes(filtro)
       );
-
-      const totalEncontrados = filtrados.length;
-
-      if (seccionActual !== "verificados" && seccionActual !== "directos" && seccionActual !== "mx" && !filtro && filtrados.length > 50) {
-        filtrados = filtrados.slice(0, 50);
-      }
 
       grid.innerHTML = "";
       filtrados.forEach((c) => {
@@ -318,13 +208,7 @@
         grid.appendChild(btn);
       });
 
-      if (seccionActual === "verificados") {
-        estado.textContent = `Verificados: ${filtrados.length} canales.`;
-      } else if (seccionActual !== "directos" && seccionActual !== "mx" && !filtro && totalEncontrados > 50) {
-        estado.textContent = `Mostrando 50 de ${totalEncontrados} canales (usa el buscador para filtrar).`;
-      } else {
-        estado.textContent = `Mostrando ${filtrados.length} canales.`;
-      }
+      estado.textContent = `${filtrados.length} canales disponibles.`;
     }
 
     function abrir(canal) {
@@ -359,7 +243,7 @@
     }
 
     buscar.addEventListener("input", renderizar);
-    cargarSeccion("verificados");
+    cargarVerificados();
   </script>
 </body>
 </html>
