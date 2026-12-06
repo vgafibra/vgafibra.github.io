@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v28</title>
+  <title>VGA TV · Panel Personal · v29</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1194,7 +1194,7 @@
           🎄 Edición Navideña · ¡Felices Fiestas!
         </div>
         <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-          🚀 Versión en curso: v28
+          🚀 Versión en curso: v29
         </button>
       </div>
 
@@ -1243,7 +1243,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v28</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v29</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
       </div>
@@ -1253,7 +1253,7 @@
     <!-- 🎁 Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v28 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v29 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1293,13 +1293,22 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v28";
+    const VERSION_ACTUAL = "v29";
 
     const BITACORA_VERSIONES = [
       {
+        version: "v29",
+        estado: "Cortina de canales automática y sin fin",
+        actual: true,
+        cambios: [
+          "La cortina de canales avanza sola cada 5 segundos y vuelve al inicio sin terminar.",
+          "Al tocarla o deslizarla se pausa un momento para que puedas elegir."
+        ]
+      },
+      {
         version: "v28",
         estado: "Logos de Nu9ve y AyM Sports en Recomendados",
-        actual: true,
+        actual: false,
         cambios: [
           "Se agregaron los logos de Nu9ve y AyM Sports.",
           "Los logos de respaldo solo se usan cuando ninguna lista trae el logo del canal."
@@ -1868,6 +1877,14 @@
 
       const dots = curtainDots.querySelectorAll(".curtain-dot");
       dots.forEach((d, idx) => d.classList.toggle("activo", idx === indice));
+
+      const activa = pills[indice];
+      if (activa && curtainPills.scrollWidth > curtainPills.clientWidth) {
+        const cont = curtainPills.getBoundingClientRect();
+        const pil = activa.getBoundingClientRect();
+        const left = curtainPills.scrollLeft + (pil.left - cont.left) - (cont.width / 2) + (pil.width / 2);
+        curtainPills.scrollTo({ left, behavior: "smooth" });
+      }
     }
 
     function enfocarCortina(indice, suave = true) {
@@ -1922,6 +1939,40 @@
           });
           actualizarEstadoVisualCortina(masCercano);
         }, 70);
+      });
+    }
+
+    /* ⏯️ CORTINA AUTOMÁTICA: avanza sola y vuelve al inicio sin terminar.
+       Se pausa un momento cuando la persona toca, desliza o usa el teclado. */
+    const CORTINA_INTERVALO_MS = 5000;
+    const CORTINA_PAUSA_TRAS_USO_MS = 10000;
+    let cortinaTimer = null;
+    let cortinaPausaHasta = 0;
+
+    function pausarCortinaAuto() {
+      cortinaPausaHasta = Date.now() + CORTINA_PAUSA_TRAS_USO_MS;
+    }
+
+    function cortinaAvanzarAuto() {
+      if (document.hidden) return;
+      if (Date.now() < cortinaPausaHasta) return;
+      moverCortina(1);
+    }
+
+    function detenerCortinaAuto() {
+      if (cortinaTimer) clearInterval(cortinaTimer);
+      cortinaTimer = null;
+    }
+
+    function iniciarCortinaAuto() {
+      detenerCortinaAuto();
+      cortinaTimer = setInterval(cortinaAvanzarAuto, CORTINA_INTERVALO_MS);
+    }
+
+    const seccionCortina = document.querySelector(".curtain-section");
+    if (seccionCortina) {
+      ["pointerdown", "wheel", "touchmove", "keydown", "focusin"].forEach((evento) => {
+        seccionCortina.addEventListener(evento, pausarCortinaAuto, { passive: true });
       });
     }
 
@@ -2697,6 +2748,7 @@
 
     renderizarBitacora();
     renderizarCortina();
+    iniciarCortinaAuto();
 
     /* ⏳ PANTALLA DE CARGA: el panel aparece cuando la lista inicial y la cartelera ya están listas,
        o cuando pasa el tiempo máximo, para que la pantalla nunca se quede bloqueada */
