@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v18</title>
+  <title>VGA TV · Panel Personal · v19</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1177,7 +1177,7 @@
           🎄 Edición Navideña · ¡Felices Fiestas!
         </div>
         <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-          🚀 Versión en curso: v18
+          🚀 Versión en curso: v19
         </button>
       </div>
 
@@ -1237,7 +1237,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v18</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v19</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
       </div>
@@ -1247,7 +1247,7 @@
     <!-- 🎁 Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v18 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v19 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1286,17 +1286,25 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v18";
+    const VERSION_ACTUAL = "v19";
 
     const BITACORA_VERSIONES = [
       {
-        version: "v18",
+        version: "v19",
         estado: "Versión en curso",
         actual: true,
         cambios: [
-          "Se agregó la pestaña MX cargando https://iptv-org.github.io/iptv/countries/mx.m3u con soporte automático de proxy para enlaces HTTP y paginación por bloques.",
-          "Se mantuvieron intactos Recomendados, VGA PLUS, la cortina superior, la cartelera EPG y la bitácora de versiones.",
-          "Se actualizó el indicador de versión en curso a v18 y se registró este cambio en la bitácora."
+          "Se incorporaron a Recomendados desde la lista MX los canales solicitados: Disney Channel Latin América México (720p), Azteca 7 (1080p), Bandamax (1080p), Canal 5 (Mexico) XET-TDT (1080p), Canal 22 Nacional (720p), CineLatino (720p), FOX (1080p), MTV Latin America (1080p) y Nick Jr. Latin America (1080p), respetando el conjunto de agregados sin duplicados.",
+          "Se mantuvieron la pestaña MX, VGA PLUS con paginación, la cortina superior, la cartelera EPG y la bitácora de versiones.",
+          "Se actualizó la versión visible en curso a v19 en encabezado, bitácora y pie de página."
+        ]
+      },
+      {
+        version: "v18",
+        estado: "Pestaña MX agregada",
+        actual: false,
+        cambios: [
+          "Se agregó la pestaña MX cargando https://iptv-org.github.io/iptv/countries/mx.m3u con soporte automático de proxy para enlaces HTTP y paginación por bloques."
         ]
       },
       {
@@ -2228,6 +2236,35 @@
 
           const agregados = new Set();
 
+          function agregarDeMx(filtrosCandidatos, nombreMostrar, categoriaMostrar) {
+            if (agregados.has(nombreMostrar)) return [];
+            const encontrados = listaMx.filter((item) => {
+              const n = item.nombre.toLowerCase();
+              return filtrosCandidatos.some((f) => n.includes(f));
+            });
+            if (!encontrados.length) return [];
+            const elegido = encontrados.find((item) => /1080p|720p/i.test(item.nombre)) || encontrados[0];
+            agregados.add(nombreMostrar);
+            return [{
+              nombre: nombreMostrar,
+              logo: elegido.logo || "",
+              categoria: categoriaMostrar,
+              url: elegido.url
+            }];
+          }
+
+          const bloqueSeleccionMx = [
+            ...agregarDeMx(["disney channel"], "Disney Channel Latin América México (720p)", "Infantil"),
+            ...agregarDeMx(["azteca 7"], "Azteca 7 (1080p)", "TV Azteca"),
+            ...agregarDeMx(["bandamax"], "Bandamax (1080p)", "Música"),
+            ...agregarDeMx(["xet-tdt", "canal 5"], "Canal 5 (Mexico) XET-TDT (1080p)", "Televisa"),
+            ...agregarDeMx(["canal 22"], "Canal 22 Nacional (720p)", "México"),
+            ...agregarDeMx(["cinelatino"], "CineLatino (720p)", "Películas"),
+            ...agregarDeMx(["fox"], "FOX (1080p)", "Entretenimiento"),
+            ...agregarDeMx(["mtv latin america", "mtv"], "MTV Latin America (1080p)", "Música"),
+            ...agregarDeMx(["nick jr"], "Nick Jr. Latin America (1080p)", "Infantil")
+          ];
+
           // 1. Televisa primero
           const bloqueTelevisa = [
             {
@@ -2319,6 +2356,7 @@
             ...bloqueTelevisa,
             ...bloqueAzteca,
             ...bloqueImagen,
+            ...bloqueSeleccionMx,
             ...bloqueResto
           ];
 
