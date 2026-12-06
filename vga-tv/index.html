@@ -638,6 +638,7 @@
     <div class="tabs">
       <button id="btnRecomendados" class="tab-btn activo" onclick="cambiarSeccion('recomendados')">Recomendados</button>
       <button id="btnPlex" class="tab-btn" onclick="cambiarSeccion('plex')">VGA PLUS</button>
+      <button id="btnPrueba" class="tab-btn" onclick="cambiarSeccion('prueba')">VGA-PRUEBA</button>
     </div>
 
     <div class="search-container">
@@ -680,6 +681,57 @@
     const LOGO_ID = "./id.png";
     const LOGO_AZTECA7 = "./azteca7.png";
     const LOGO_CANAL5 = "./canal5.png";
+
+    const CANALES_PRUEBA = [
+      {
+        nombre: "Cine Latino HD",
+        logo: "",
+        categoria: "VGA-PRUEBA",
+        url: "https://iptv2.intersurtv.cl/CINELATINO_HD/index.m3u8"
+      },
+      {
+        nombre: "Cine Premium",
+        logo: "",
+        categoria: "VGA-PRUEBA",
+        url: conProxy("http://181.78.8.199:8000/play/a09q/index.m3u8?hls")
+      },
+      {
+        nombre: "Cine Familiar",
+        logo: "",
+        categoria: "VGA-PRUEBA",
+        url: conProxy("http://181.78.8.199:8000/play/a09p/index.m3u8?hls")
+      },
+      {
+        nombre: "Cine de Oro",
+        logo: "",
+        categoria: "VGA-PRUEBA",
+        url: "https://jmp2.uk/stvp-USBD2700005KL"
+      },
+      {
+        nombre: "Cinepolis",
+        logo: "",
+        categoria: "VGA-PRUEBA",
+        url: "https://jmp2.uk/rok-acf637e8292736265712e3be566c0e5a.m3u8"
+      },
+      {
+        nombre: "Todo Cine",
+        logo: "",
+        categoria: "VGA-PRUEBA",
+        url: "https://jmp2.uk/rok-b015fcbafb496320954672321e746f8a.m3u8"
+      },
+      {
+        nombre: "Cine en Español (Pluto TV)",
+        logo: "",
+        categoria: "VGA-PRUEBA",
+        url: "https://jmp2.uk/plu-5cf96b1c4f1ca3f0629f4bf0.m3u8"
+      },
+      {
+        nombre: "Cinemax Latin America",
+        logo: "",
+        categoria: "VGA-PRUEBA",
+        url: "https://streaming.onnethn.com/CINEMAX/playlist.m3u8"
+      }
+    ];
 
     const URL_MX = "https://iptv-org.github.io/iptv/countries/mx.m3u";
     const URL_ENTERTAINMENT = "https://iptv-org.github.io/iptv/categories/entertainment.m3u";
@@ -748,12 +800,14 @@
 
     const cache = {
       recomendados: null,
-      plex: null
+      plex: null,
+      prueba: CANALES_PRUEBA
     };
 
     const indiceBloque = {
       recomendados: 0,
-      plex: 0
+      plex: 0,
+      prueba: 0
     };
 
     let seccionActual = "recomendados";
@@ -763,6 +817,7 @@
     const buscar = document.getElementById("buscar");
     const btnRecomendados = document.getElementById("btnRecomendados");
     const btnPlex = document.getElementById("btnPlex");
+    const btnPrueba = document.getElementById("btnPrueba");
     const paginacion = document.getElementById("paginacion");
     const paginaInfo = document.getElementById("paginaInfo");
     const modal = document.getElementById("modal");
@@ -807,7 +862,8 @@
     }
 
     function parsearM3U(texto, etiqueta) {
-      const lineas = texto.split("\n");
+      const lineas = texto.split("
+");
       let nombreActual = "";
       let logoActual = "";
       const lista = [];
@@ -962,6 +1018,7 @@
       indiceBloque[seccion] = 0;
       btnRecomendados.classList.toggle("activo", seccion === "recomendados");
       btnPlex.classList.toggle("activo", seccion === "plex");
+      btnPrueba.classList.toggle("activo", seccion === "prueba");
       cargarSeccion(seccion);
     }
 
@@ -1036,7 +1093,13 @@
         grid.appendChild(btn);
       });
 
-      const etiquetaSeccion = seccionActual === "plex" ? "VGA PLUS" : "Recomendados";
+      const etiquetas = {
+        plex: "VGA PLUS",
+        prueba: "VGA-PRUEBA",
+        recomendados: "Recomendados"
+      };
+      const etiquetaSeccion = etiquetas[seccionActual] || "Recomendados";
+
       if (totalEncontrados > TAMANO_BLOQUE) {
         const fin = inicio + visibles.length;
         const bloqueActual = Math.floor(inicio / TAMANO_BLOQUE) + 1;
