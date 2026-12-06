@@ -371,6 +371,44 @@
       display: block;
     }
 
+    /* Paginación inferior */
+    .paginacion {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+
+    .paginacion.visible {
+      display: flex;
+    }
+
+    .btn-siguiente {
+      padding: 11px 24px;
+      border-radius: 24px;
+      border: 1px solid rgba(0, 210, 255, 0.35);
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 15px rgba(0, 210, 255, 0.25);
+    }
+
+    .btn-siguiente:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(0, 210, 255, 0.4);
+    }
+
+    .pagina-info {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
     .modal {
       display: none;
       position: fixed;
@@ -599,7 +637,7 @@
     <!-- Pestañas -->
     <div class="tabs">
       <button id="btnRecomendados" class="tab-btn activo" onclick="cambiarSeccion('recomendados')">Recomendados</button>
-      <button id="btnPlex" class="tab-btn" onclick="cambiarSeccion('plex')">Plex MX</button>
+      <button id="btnPlex" class="tab-btn" onclick="cambiarSeccion('plex')">VGA PLUS</button>
     </div>
 
     <div class="search-container">
@@ -609,6 +647,11 @@
     <p id="estado">Cargando canales...</p>
 
     <div id="grid" class="grid"></div>
+
+    <div id="paginacion" class="paginacion">
+      <span id="paginaInfo" class="pagina-info"></span>
+      <button id="btnSiguiente" type="button" class="btn-siguiente" onclick="siguienteBloque()">Siguiente →</button>
+    </div>
 
     <!-- 🎁 Footer festivo -->
     <div class="footer-nav">
@@ -643,6 +686,8 @@
     const URL_MOVIES = "https://iptv-org.github.io/iptv/categories/movies.m3u";
     const URL_FREETV = "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_mexico.m3u8";
     const URL_PLEX = "https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/plex_mx.m3u";
+
+    const TAMANO_BLOQUE = 60;
 
     // Orden tipo Sky: 1) Televisa, 2) Azteca, 3) Imagen, 4) Resto de canales
     const TELEVISA_MX = [
@@ -705,6 +750,11 @@
       plex: null
     };
 
+    const indiceBloque = {
+      recomendados: 0,
+      plex: 0
+    };
+
     let seccionActual = "recomendados";
 
     const grid = document.getElementById("grid");
@@ -712,6 +762,8 @@
     const buscar = document.getElementById("buscar");
     const btnRecomendados = document.getElementById("btnRecomendados");
     const btnPlex = document.getElementById("btnPlex");
+    const paginacion = document.getElementById("paginacion");
+    const paginaInfo = document.getElementById("paginaInfo");
     const modal = document.getElementById("modal");
     const modalBienvenida = document.getElementById("modalBienvenida");
     const titulo = document.getElementById("titulo");
@@ -810,6 +862,7 @@
 
       estado.textContent = "Cargando lista...";
       grid.innerHTML = "";
+      paginacion.classList.remove("visible");
 
       try {
         if (seccion === "recomendados") {
@@ -832,7 +885,7 @@
           const listaEnt = parsearM3U(txtEnt, "Entertainment");
           const listaMov = parsearM3U(txtMov, "Movies");
           const listaFree = parsearM3U(txtFree, "Free-TV");
-          cache.plex = parsearM3U(txtPlex, "Plex MX");
+          cache.plex = parsearM3U(txtPlex, "VGA PLUS");
 
           const agregados = new Set();
 
@@ -875,7 +928,7 @@
             },
             ...filtrarLista(listaMx, RESTO_MX, "México", agregados),
             ...filtrarLista(listaFree, RESTO_FREETV, "México", agregados),
-            ...filtrarLista(cache.plex, RESTO_PLEX, "Plex MX", agregados),
+            ...filtrarLista(cache.plex, RESTO_PLEX, "VGA PLUS", agregados),
             ...filtrarLista(listaEnt, PERMITIDOS_ENTERTAINMENT, "Entretenimiento", agregados),
             ...filtrarLista(listaMov, PERMITIDOS_MOVIES, "Películas", agregados)
           ];
@@ -889,7 +942,7 @@
         } else {
           const res = await fetch(URL_PLEX);
           const texto = await res.text();
-          cache.plex = parsearM3U(texto, "Plex MX");
+          cache.plex = parsearM3U(texto, "VGA PLUS");
         }
         renderizar();
       } catch (e) {
@@ -900,26 +953,48 @@
 
     function cambiarSeccion(seccion) {
       seccionActual = seccion;
+      indiceBloque[seccion] = 0;
       btnRecomendados.classList.toggle("activo", seccion === "recomendados");
       btnPlex.classList.toggle("activo", seccion === "plex");
       cargarSeccion(seccion);
+    }
+
+    function siguienteBloque() {
+      const filtro = buscar.value.trim().toLowerCase();
+      const origen = cache[seccionActual] || [];
+      const filtrados = origen.filter(c =>
+        !filtro || c.nombre.toLowerCase().includes(filtro) || c.categoria.toLowerCase().includes(filtro)
+      );
+
+      if (filtrados.length <= TAMANO_BLOQUE) return;
+
+      const siguienteInicio = indiceBloque[seccionActual] + TAMANO_BLOQUE;
+      indiceBloque[seccionActual] = siguienteInicio >= filtrados.length ? 0 : siguienteInicio;
+      renderizar();
+      grid.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function renderizar() {
       const filtro = buscar.value.trim().toLowerCase();
       const origen = cache[seccionActual] || [];
 
-      let filtrados = origen.filter(c =>
+      const filtrados = origen.filter(c =>
         !filtro || c.nombre.toLowerCase().includes(filtro) || c.categoria.toLowerCase().includes(filtro)
       );
 
       const totalEncontrados = filtrados.length;
-      if (seccionActual === "plex" && !filtro && filtrados.length > 60) {
-        filtrados = filtrados.slice(0, 60);
+      let inicio = indiceBloque[seccionActual] || 0;
+      if (inicio >= totalEncontrados) {
+        inicio = 0;
+        indiceBloque[seccionActual] = 0;
       }
 
+      const visibles = totalEncontrados > TAMANO_BLOQUE
+        ? filtrados.slice(inicio, inicio + TAMANO_BLOQUE)
+        : filtrados;
+
       grid.innerHTML = "";
-      filtrados.forEach((c) => {
+      visibles.forEach((c) => {
         const btn = document.createElement("button");
         btn.className = "canal-btn";
 
@@ -955,10 +1030,17 @@
         grid.appendChild(btn);
       });
 
-      if (seccionActual === "plex" && !filtro && totalEncontrados > 60) {
-        estado.textContent = `Plex MX: mostrando 60 de ${totalEncontrados} canales (usa el buscador).`;
+      const etiquetaSeccion = seccionActual === "plex" ? "VGA PLUS" : "Recomendados";
+      if (totalEncontrados > TAMANO_BLOQUE) {
+        const fin = inicio + visibles.length;
+        const bloqueActual = Math.floor(inicio / TAMANO_BLOQUE) + 1;
+        const totalBloques = Math.ceil(totalEncontrados / TAMANO_BLOQUE);
+        estado.textContent = `${etiquetaSeccion}: mostrando ${inicio + 1}–${fin} de ${totalEncontrados} canales`;
+        paginaInfo.textContent = `Bloque ${bloqueActual} de ${totalBloques}`;
+        paginacion.classList.add("visible");
       } else {
-        estado.textContent = `${filtrados.length} canales disponibles`;
+        estado.textContent = `${totalEncontrados} canales disponibles`;
+        paginacion.classList.remove("visible");
       }
     }
 
@@ -1002,7 +1084,11 @@
       }
     });
 
-    buscar.addEventListener("input", renderizar);
+    buscar.addEventListener("input", () => {
+      indiceBloque[seccionActual] = 0;
+      renderizar();
+    });
+
     cargarSeccion("recomendados");
   </script>
 </body>
