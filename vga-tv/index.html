@@ -106,8 +106,8 @@
 
   <div class="controles">
     <button id="btnVerificados" class="tab-btn activo" onclick="cambiarSeccion('verificados')">Verificados</button>
-    <button id="btnGlobal" class="tab-btn" onclick="cambiarSeccion('global')">Por verificar · Global</button>
-    <button id="btnNsfw" class="tab-btn" onclick="cambiarSeccion('nsfw')">Por verificar · NSFW</button>
+    <button id="btnSpa" class="tab-btn" onclick="cambiarSeccion('spa')">Por verificar · SPA</button>
+    <button id="btnRegio" class="tab-btn" onclick="cambiarSeccion('regio')">Por verificar · RegioTV</button>
     <input id="buscar" class="buscador" type="search" placeholder="Buscar canal..." />
   </div>
 
@@ -127,8 +127,8 @@
 
   <script>
     const URL_MX = "https://iptv-org.github.io/iptv/countries/mx.m3u";
-    const URL_GLOBAL = "https://iptv-org.github.io/iptv/index.m3u";
-    const URL_NSFW = "https://iptv-org.github.io/iptv/index.nsfw.m3u";
+    const URL_SPA = "https://iptv-org.github.io/iptv/languages/spa.m3u";
+    const URL_REGIO = "https://srregio.online/php/regiotv.m3u?usuario=regio36&clave=regio36";
 
     const PERMITIDOS_VERIFICADOS = [
       "adn 40 (720p)",
@@ -145,8 +145,8 @@
 
     const cache = {
       verificados: null,
-      global: null,
-      nsfw: null
+      spa: null,
+      regio: null
     };
 
     let seccionActual = "verificados";
@@ -155,8 +155,8 @@
     const estado = document.getElementById("estado");
     const buscar = document.getElementById("buscar");
     const btnVerificados = document.getElementById("btnVerificados");
-    const btnGlobal = document.getElementById("btnGlobal");
-    const btnNsfw = document.getElementById("btnNsfw");
+    const btnSpa = document.getElementById("btnSpa");
+    const btnRegio = document.getElementById("btnRegio");
     const modal = document.getElementById("modal");
     const titulo = document.getElementById("titulo");
     const videoEl = document.getElementById("videoEl");
@@ -202,26 +202,26 @@
             const n = c.nombre.toLowerCase();
             return PERMITIDOS_VERIFICADOS.some(p => n.startsWith(p));
           });
-        } else if (seccion === "global") {
-          const res = await fetch(URL_GLOBAL);
+        } else if (seccion === "spa") {
+          const res = await fetch(URL_SPA);
           const texto = await res.text();
-          cache.global = parsearM3U(texto, "Por verificar · Global");
-        } else if (seccion === "nsfw") {
-          const res = await fetch(URL_NSFW);
+          cache.spa = parsearM3U(texto, "Por verificar · SPA");
+        } else if (seccion === "regio") {
+          const res = await fetch(URL_REGIO);
           const texto = await res.text();
-          cache.nsfw = parsearM3U(texto, "Por verificar · NSFW");
+          cache.regio = parsearM3U(texto, "Por verificar · RegioTV");
         }
         renderizar();
       } catch (e) {
-        estado.textContent = "Error al cargar la lista.";
+        estado.textContent = "Error al cargar la lista (posible bloqueo CORS o enlace caído).";
       }
     }
 
     function cambiarSeccion(seccion) {
       seccionActual = seccion;
       btnVerificados.classList.toggle("activo", seccion === "verificados");
-      btnGlobal.classList.toggle("activo", seccion === "global");
-      btnNsfw.classList.toggle("activo", seccion === "nsfw");
+      btnSpa.classList.toggle("activo", seccion === "spa");
+      btnRegio.classList.toggle("activo", seccion === "regio");
       cargarSeccion(seccion);
     }
 
@@ -235,7 +235,6 @@
 
       const totalEncontrados = filtrados.length;
 
-      // Limitar a 50 en listas grandes si no hay búsqueda activa
       if (seccionActual !== "verificados" && !filtro && filtrados.length > 50) {
         filtrados = filtrados.slice(0, 50);
       }
