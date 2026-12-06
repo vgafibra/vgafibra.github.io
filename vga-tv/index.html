@@ -115,13 +115,13 @@
     }
 
     .tab-btn {
-      padding: 10px 20px;
+      padding: 10px 18px;
       border-radius: 24px;
       border: 1px solid var(--border-glass);
       background: var(--bg-panel);
       color: var(--text-muted);
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       cursor: pointer;
       transition: all 0.25s ease;
     }
@@ -439,7 +439,8 @@
     <!-- Pestañas -->
     <div class="tabs">
       <button id="btnVerificados" class="tab-btn activo" onclick="cambiarSeccion('verificados')">Verificados</button>
-      <button id="btnPrueba" class="tab-btn" onclick="cambiarSeccion('prueba')">Prueba</button>
+      <button id="btnFreetv" class="tab-btn" onclick="cambiarSeccion('freetv')">Prueba · Free-TV MX</button>
+      <button id="btnIptvplayer" class="tab-btn" onclick="cambiarSeccion('iptvplayer')">Prueba · IPTVPlayer24</button>
     </div>
 
     <div class="search-container">
@@ -468,8 +469,17 @@
     const URL_MX = "https://iptv-org.github.io/iptv/countries/mx.m3u";
     const URL_ENTERTAINMENT = "https://iptv-org.github.io/iptv/categories/entertainment.m3u";
     const URL_MOVIES = "https://iptv-org.github.io/iptv/categories/movies.m3u";
-    // Se usa output=m3u8 para intentar compatibilidad con reproductor web HLS
-    const URL_PRUEBA = "http://booxtv.vip:8880/get.php?username=booxtvmx4380&password=ADt4hFxxj2&type=m3u_plus&output=m3u8";
+
+    const URLS_PRUEBA = {
+      freetv: {
+        url: "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_mexico.m3u8",
+        etiqueta: "Free-TV MX"
+      },
+      iptvplayer: {
+        url: "https://iptvplayer24.com/public-iptv-playlist/mexico/",
+        etiqueta: "IPTVPlayer24"
+      }
+    };
 
     const PERMITIDOS_MX = [
       { match: "adn 40", nombreOficial: "ADN 40" },
@@ -496,7 +506,8 @@
 
     const cache = {
       verificados: null,
-      prueba: null
+      freetv: null,
+      iptvplayer: null
     };
 
     let seccionActual = "verificados";
@@ -504,8 +515,11 @@
     const grid = document.getElementById("grid");
     const estado = document.getElementById("estado");
     const buscar = document.getElementById("buscar");
-    const btnVerificados = document.getElementById("btnVerificados");
-    const btnPrueba = document.getElementById("btnPrueba");
+    const botones = {
+      verificados: document.getElementById("btnVerificados"),
+      freetv: document.getElementById("btnFreetv"),
+      iptvplayer: document.getElementById("btnIptvplayer")
+    };
     const modal = document.getElementById("modal");
     const modalBienvenida = document.getElementById("modalBienvenida");
     const titulo = document.getElementById("titulo");
@@ -539,7 +553,7 @@
 
           const partes = linea.split(",");
           nombreActual = partes[partes.length - 1].trim() || "Canal";
-        } else if (linea.startsWith("http://") || linea.startsWith("https://")) {
+        } else if (linea.startsWith("https://")) {
           lista.push({
             nombre: nombreActual,
             logo: logoActual,
@@ -581,7 +595,7 @@
         return;
       }
 
-      estado.textContent = seccion === "prueba" ? "Cargando lista de prueba..." : "Cargando canales...";
+      estado.textContent = "Cargando lista...";
       grid.innerHTML = "";
 
       try {
@@ -597,24 +611,24 @@
             ...filtrarLista(parsearM3U(txtEnt, "Entertainment"), PERMITIDOS_ENTERTAINMENT, "Entretenimiento"),
             ...filtrarLista(parsearM3U(txtMov, "Movies"), PERMITIDOS_MOVIES, "Películas")
           ];
-        } else if (seccion === "prueba") {
-          const res = await fetch(URL_PRUEBA);
+        } else {
+          const config = URLS_PRUEBA[seccion];
+          const res = await fetch(config.url);
           const texto = await res.text();
-          cache.prueba = parsearM3U(texto, "Prueba");
+          cache[seccion] = parsearM3U(texto, config.etiqueta);
         }
         renderizar();
       } catch (e) {
-        estado.textContent = seccion === "prueba"
-          ? "Bloqueado por HTTPS/CORS en el navegador (pruébalo en local o app IPTV)."
-          : "Error de conexión al cargar los canales.";
+        estado.textContent = "No se pudo cargar esta lista (bloqueo CORS o no es un archivo M3U directo).";
         estado.style.color = "#f87171";
       }
     }
 
     function cambiarSeccion(seccion) {
       seccionActual = seccion;
-      btnVerificados.classList.toggle("activo", seccion === "verificados");
-      btnPrueba.classList.toggle("activo", seccion === "prueba");
+      Object.keys(botones).forEach(k => {
+        botones[k].classList.toggle("activo", k === seccion);
+      });
       cargarSeccion(seccion);
     }
 
@@ -622,14 +636,9 @@
       const filtro = buscar.value.trim().toLowerCase();
       const origen = cache[seccionActual] || [];
 
-      let filtrados = origen.filter(c =>
+      const filtrados = origen.filter(c =>
         !filtro || c.nombre.toLowerCase().includes(filtro) || c.categoria.toLowerCase().includes(filtro)
       );
-
-      const totalEncontrados = filtrados.length;
-      if (seccionActual === "prueba" && !filtro && filtrados.length > 50) {
-        filtrados = filtrados.slice(0, 50);
-      }
 
       grid.innerHTML = "";
       filtrados.forEach((c) => {
@@ -668,11 +677,7 @@
         grid.appendChild(btn);
       });
 
-      if (seccionActual === "prueba" && !filtro && totalEncontrados > 50) {
-        estado.textContent = `Prueba: mostrando 50 de ${totalEncontrados} canales (usa el buscador).`;
-      } else {
-        estado.textContent = `${filtrados.length} canales disponibles`;
-      }
+      estado.textContent = `${filtrados.length} canales disponibles`;
     }
 
     function abrir(canal) {
@@ -706,17 +711,4 @@
       limpiar();
     }
 
-    modal.addEventListener("click", (e) => { if (e.target === modal) cerrar(); });
-    modalBienvenida.addEventListener("click", (e) => { if (e.target === modalBienvenida) cerrarBienvenida(); });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        cerrar();
-        cerrarBienvenida();
-      }
-    });
-
-    buscar.addEventListener("input", renderizar);
-    cargarSeccion("verificados");
-  </script>
-</body>
-</html>
+    modal.addEventListener("click", (e)
