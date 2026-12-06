@@ -433,7 +433,7 @@
     .box {
       width: 100%;
       max-width: 1000px;
-      background: #000;
+      background: #0b0f26;
       border-radius: 16px;
       overflow: hidden;
       border: 1px solid var(--border-glass);
@@ -486,6 +486,80 @@
       height: 100%;
       background: #000;
       outline: none;
+    }
+
+    /* 📺 CARTELERA EPG DEBAJO DEL REPRODUCTOR */
+    .epg-panel {
+      padding: 14px 20px 16px;
+      background: linear-gradient(180deg, rgba(16, 21, 46, 0.92) 0%, rgba(10, 14, 32, 0.98) 100%);
+      border-top: 1px solid rgba(0, 210, 255, 0.18);
+    }
+
+    .epg-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .epg-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--green);
+      background: rgba(0, 245, 212, 0.12);
+      border: 1px solid rgba(0, 245, 212, 0.25);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .epg-hora {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .epg-programa-actual {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      margin: 0 0 4px;
+    }
+
+    .epg-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin: 0 0 8px;
+      line-height: 1.35;
+    }
+
+    .epg-siguiente {
+      font-size: 0.8rem;
+      color: var(--cyan);
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .epg-progress {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .epg-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      transition: width 0.5s ease;
     }
 
     /* 🎁 FOOTER FESTIVO */
@@ -599,12 +673,29 @@
       <div class="wrap">
         <video id="videoEl" controls autoplay playsinline></video>
       </div>
+      <div id="epgPanel" class="epg-panel">
+        <div class="epg-top">
+          <span id="epgBadge" class="epg-badge">● Cartelera EPG</span>
+          <span id="epgHora" class="epg-hora">Sincronizando guía...</span>
+        </div>
+        <p id="epgActual" class="epg-programa-actual">Cargando programación del canal...</p>
+        <p id="epgDesc" class="epg-desc"></p>
+        <p id="epgSiguiente" class="epg-siguiente"></p>
+        <div class="epg-progress">
+          <div id="epgProgressBar" class="epg-progress-bar"></div>
+        </div>
+      </div>
     </div>
   </div>
 
   <script>
     const PROXY_URL = "https://vga-proxy.acostaenn.workers.dev";
     const conProxy = (u) => `${PROXY_URL}/?url=${encodeURIComponent(u)}`;
+
+    // Fuentes EPGTalk (se intenta primero el .xml directo y luego el .gz si el navegador/proxy soporta DecompressionStream)
+    const EPG_XML_URL = "https://raw.githubusercontent.com/acidjesuz/EPGTalk/master/Latino_guide.xml";
+    const EPG_GZ_URL = "https://raw.githubusercontent.com/acidjesuz/EPGTalk/master/Latino_guide.xml.gz";
+    const EPG_LITE_GZ_URL = "https://raw.githubusercontent.com/acidjesuz/EPGTalk/master/Latino_lite.xml.gz";
 
     const LOGO_ID = "./id.png";
     const LOGO_AZTECA7 = "./azteca7.png";
@@ -697,7 +788,25 @@
     const modal = document.getElementById("modal");
     const titulo = document.getElementById("titulo");
     const videoEl = document.getElementById("videoEl");
+
+    const epgBadge = document.getElementById("epgBadge");
+    const epgHora = document.getElementById("epgHora");
+    const epgActual = document.getElementById("epgActual");
+    const epgDesc = document.getElementById("epgDesc");
+    const epgSiguiente = document.getElementById("epgSiguiente");
+    const epgProgressBar = document.getElementById("epgProgressBar");
+
     let hlsInstance = null;
+    let canalAbiertoActual = null;
+    let timerEpg = null;
+
+    // Estructura EPG en memoria: { programMap: Map(channelId -> Array<prog>), displayToIds: Map(normName -> Set(channelId)), loaded: bool, loading: Promise|null }
+    const epgStore = {
+      loaded: false,
+      loading: null,
+      programMap: new Map(),
+      displayToIds: new Map()
+    };
 
     /* ❄️ NIEVE NAVIDEÑA */
     (function crearNieve(){
@@ -720,6 +829,239 @@
       }
       container.appendChild(frag);
     })();
+
+    function normalizarTexto(str) {
+      return (str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\(opción\s*\d+\)/gi, "")
+        .replace(/\b(hd|fhd|sd|latino|mexico|mx|tv|canal)\b/gi, " ")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
+
+    // Parsea fechas XMLTV tipo "20261206133000 -0600" o "20261206193000 UTC"
+    function parsearFechaXmltv(raw) {
+      if (!raw) return null;
+      const m = raw.trim().match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})\s*([+-]\d{4}|Z|GMT|UTC)?/i);
+      if (!m) return null;
+      const [, y, mo, d, h, mi, s, tz] = m;
+      const isoBase = `${y}-${mo}-${d}T${h}:${mi}:${s}`;
+      if (!tz || tz.toUpperCase() === "Z" || tz.toUpperCase() === "GMT" || tz.toUpperCase() === "UTC") {
+        return new Date(isoBase + "Z");
+      }
+      const tzFormatted = `${tz.slice(0, 3)}:${tz.slice(3)}`;
+      return new Date(isoBase + tzFormatted);
+    }
+
+    async function descomprimirGzip(arrayBuffer) {
+      if (typeof DecompressionStream === "undefined") {
+        throw new Error("DecompressionStream no soportado");
+      }
+      const ds = new DecompressionStream("gzip");
+      const stream = new Blob([arrayBuffer]).stream().pipeThrough(ds);
+      return await new Response(stream).text();
+    }
+
+    function indexarXmltv(xmlString) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(xmlString, "application/xml");
+      if (doc.querySelector("parsererror")) {
+        throw new Error("XMLTV inválido");
+      }
+
+      const programMap = new Map();
+      const displayToIds = new Map();
+
+      function registrarAlias(alias, channelId) {
+        const key = normalizarTexto(alias);
+        if (!key || !channelId) return;
+        if (!displayToIds.has(key)) displayToIds.set(key, new Set());
+        displayToIds.get(key).add(channelId);
+      }
+
+      const channels = doc.querySelectorAll("tv > channel");
+      channels.forEach((ch) => {
+        const id = (ch.getAttribute("id") || "").trim();
+        if (!id) return;
+        registrarAlias(id, id);
+        ch.querySelectorAll("display-name").forEach((dn) => {
+          registrarAlias(dn.textContent || "", id);
+        });
+      });
+
+      const programmes = doc.querySelectorAll("tv > programme");
+      programmes.forEach((pr) => {
+        const channelId = (pr.getAttribute("channel") || "").trim();
+        const start = parsearFechaXmltv(pr.getAttribute("start"));
+        const stop = parsearFechaXmltv(pr.getAttribute("stop"));
+        if (!channelId || !start) return;
+
+        const titleEl = pr.querySelector("title");
+        const descEl = pr.querySelector("desc");
+        const catEl = pr.querySelector("category");
+
+        const progObj = {
+          start,
+          stop: stop || new Date(start.getTime() + 60 * 60000),
+          title: (titleEl && titleEl.textContent ? titleEl.textContent.trim() : "Programa sin título"),
+          desc: (descEl && descEl.textContent ? descEl.textContent.trim() : ""),
+          category: (catEl && catEl.textContent ? catEl.textContent.trim() : "")
+        };
+
+        if (!programMap.has(channelId)) programMap.set(channelId, []);
+        programMap.get(channelId).push(progObj);
+      });
+
+      for (const [, list] of programMap.entries()) {
+        list.sort((a, b) => a.start - b.start);
+      }
+
+      epgStore.programMap = programMap;
+      epgStore.displayToIds = displayToIds;
+      epgStore.loaded = true;
+    }
+
+    async function asegurarEpgCargada() {
+      if (epgStore.loaded) return true;
+      if (epgStore.loading) return epgStore.loading;
+
+      epgStore.loading = (async () => {
+        // 1. Intento directo XML
+        try {
+          const resXml = await fetch(EPG_XML_URL);
+          if (resXml.ok) {
+            const txt = await resXml.text();
+            indexarXmltv(txt);
+            return true;
+          }
+        } catch (_) {}
+
+        // 2. Intento .gz con DecompressionStream
+        const gzUrls = [EPG_GZ_URL, EPG_LITE_GZ_URL];
+        for (const gzUrl of gzUrls) {
+          try {
+            const resGz = await fetch(gzUrl);
+            if (resGz.ok) {
+              const buf = await resGz.arrayBuffer();
+              const xmlText = await descomprimirGzip(buf);
+              indexarXmltv(xmlText);
+              return true;
+            }
+          } catch (_) {}
+        }
+
+        // 3. Respaldo vía PROXY_URL si el origen bloquea o requiere proxy
+        try {
+          const resProxy = await fetch(conProxy(EPG_XML_URL));
+          if (resProxy.ok) {
+            const txt = await resProxy.text();
+            indexarXmltv(txt);
+            return true;
+          }
+        } catch (_) {}
+
+        return false;
+      })();
+
+      try {
+        return await epgStore.loading;
+      } finally {
+        epgStore.loading = null;
+      }
+    }
+
+    function buscarIdsCanalEnEpg(nombreCanal) {
+      const targetNorm = normalizarTexto(nombreCanal);
+      if (!targetNorm) return [];
+
+      const idsEncontrados = new Set();
+
+      if (epgStore.displayToIds.has(targetNorm)) {
+        epgStore.displayToIds.get(targetNorm).forEach(id => idsEncontrados.add(id));
+      }
+
+      if (!idsEncontrados.size) {
+        for (const [aliasKey, idSet] of epgStore.displayToIds.entries()) {
+          if (aliasKey.includes(targetNorm) || targetNorm.includes(aliasKey)) {
+            idSet.forEach(id => idsEncontrados.add(id));
+          }
+        }
+      }
+
+      return Array.from(idsEncontrados);
+    }
+
+    function formatearHoraCorta(fecha) {
+      return fecha.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    async function actualizarCarteleraModal(canal) {
+      if (!canal) return;
+
+      const ahora = new Date();
+      epgHora.textContent = `Hora actual: ${formatearHoraCorta(ahora)}`;
+
+      const ok = await asegurarEpgCargada();
+      if (!ok) {
+        epgBadge.textContent = "Sin guía EPG";
+        epgActual.textContent = "No se pudo sincronizar la guía horaria en este momento.";
+        epgDesc.textContent = "";
+        epgSiguiente.textContent = "";
+        epgProgressBar.style.width = "0%";
+        return;
+      }
+
+      const candidateIds = buscarIdsCanalEnEpg(canal.nombre);
+      let listaProgramas = [];
+
+      for (const id of candidateIds) {
+        const list = epgStore.programMap.get(id);
+        if (list && list.length) {
+          listaProgramas = list;
+          break;
+        }
+      }
+
+      if (!listaProgramas.length) {
+        epgBadge.textContent = "Guía no disponible";
+        epgActual.textContent = `Sin programación horaria registrada para "${canal.nombre}".`;
+        epgDesc.textContent = "";
+        epgSiguiente.textContent = "";
+        epgProgressBar.style.width = "0%";
+        return;
+      }
+
+      const nowMs = ahora.getTime();
+      let idxActual = listaProgramas.findIndex(p => nowMs >= p.start.getTime() && nowMs < p.stop.getTime());
+
+      if (idxActual === -1) {
+        idxActual = listaProgramas.findIndex(p => p.start.getTime() > nowMs);
+        if (idxActual === -1) idxActual = listaProgramas.length - 1;
+        const progProx = listaProgramas[idxActual];
+        epgBadge.textContent = "Próximo en guía";
+        epgActual.textContent = progProx.title;
+        epgDesc.textContent = progProx.desc || (progProx.category ? `Categoría: ${progProx.category}` : "");
+        epgSiguiente.textContent = `Horario: ${formatearHoraCorta(progProx.start)} – ${formatearHoraCorta(progProx.stop)}`;
+        epgProgressBar.style.width = "0%";
+        return;
+      }
+
+      const actual = listaProgramas[idxActual];
+      const siguiente = listaProgramas[idxActual + 1];
+      const duracionTotal = Math.max(1, actual.stop.getTime() - actual.start.getTime());
+      const transcurrido = Math.min(duracionTotal, Math.max(0, nowMs - actual.start.getTime()));
+      const porcentaje = Math.round((transcurrido / duracionTotal) * 100);
+
+      epgBadge.textContent = "● En vivo ahora";
+      epgActual.textContent = actual.title;
+      epgDesc.textContent = actual.desc || (actual.category ? `Categoría: ${actual.category}` : "");
+      epgSiguiente.textContent = siguiente
+        ? `A continuación (${formatearHoraCorta(siguiente.start)}): ${siguiente.title}`
+        : `Termina a las ${formatearHoraCorta(actual.stop)}`;
+      epgProgressBar.style.width = `${porcentaje}%`;
+    }
 
     function obtenerIniciales(nombre) {
       return nombre
@@ -999,8 +1341,12 @@
 
     function abrir(canal) {
       limpiar();
+      canalAbiertoActual = canal;
       titulo.textContent = canal.nombre;
       modal.classList.add("activo");
+
+      actualizarCarteleraModal(canal);
+      timerEpg = setInterval(() => actualizarCarteleraModal(canalAbiertoActual), 30000);
 
       if (Hls.isSupported()) {
         hlsInstance = new Hls();
@@ -1014,6 +1360,11 @@
     }
 
     function limpiar() {
+      if (timerEpg) {
+        clearInterval(timerEpg);
+        timerEpg = null;
+      }
+      canalAbiertoActual = null;
       if (hlsInstance) {
         hlsInstance.destroy();
         hlsInstance = null;
