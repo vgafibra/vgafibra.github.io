@@ -688,52 +688,40 @@
 
     const CANALES_PRUEBA = [
       {
-        nombre: "Cine Latino HD",
-        logo: "",
-        categoria: "VGA-PRUEBA",
-        url: "https://iptv2.intersurtv.cl/CINELATINO_HD/index.m3u8"
+        nombre: "Discovery Channel (México)",
+        logo: LOGO_ID,
+        categoria: "Documentales",
+        url: conProxy("http://38.194.226.190:8000/play/a01z/index.m3u8")
       },
       {
-        nombre: "Cine Premium",
-        logo: "",
-        categoria: "VGA-PRUEBA",
-        url: conProxy("http://181.78.8.199:8000/play/a09q/index.m3u8?hls")
+        nombre: "Discovery Channel (Latino)",
+        logo: LOGO_ID,
+        categoria: "Documentales",
+        url: conProxy("https://freevip.xyz/sport/discovery_channel_latino/index.m3u8")
       },
       {
-        nombre: "Cine Familiar",
-        logo: "",
-        categoria: "VGA-PRUEBA",
-        url: conProxy("http://181.78.8.199:8000/play/a09p/index.m3u8?hls")
+        nombre: "Discovery Channel (Colombia)",
+        logo: LOGO_ID,
+        categoria: "Documentales",
+        url: conProxy("http://181.78.82.130:8000/play/a0lr/index.m3u8")
       },
       {
-        nombre: "Cine de Oro",
-        logo: "",
-        categoria: "VGA-PRUEBA",
-        url: "https://jmp2.uk/stvp-USBD2700005KL"
+        nombre: "Discovery Channel (Argentina)",
+        logo: LOGO_ID,
+        categoria: "Documentales",
+        url: conProxy("http://181.209.105.115:2525/play/discoverychannel/index.m3u8")
       },
       {
-        nombre: "Cinepolis",
-        logo: "",
-        categoria: "VGA-PRUEBA",
-        url: "https://jmp2.uk/rok-acf637e8292736265712e3be566c0e5a.m3u8"
+        nombre: "Discovery Channel (US)",
+        logo: LOGO_ID,
+        categoria: "Documentales",
+        url: conProxy("http://23.237.104.106:8080/USA_DISCOVERY/index.m3u8")
       },
       {
-        nombre: "Todo Cine",
-        logo: "",
-        categoria: "VGA-PRUEBA",
-        url: "https://jmp2.uk/rok-b015fcbafb496320954672321e746f8a.m3u8"
-      },
-      {
-        nombre: "Cine en Español (Pluto TV)",
-        logo: "",
-        categoria: "VGA-PRUEBA",
-        url: "https://jmp2.uk/plu-5cf96b1c4f1ca3f0629f4bf0.m3u8"
-      },
-      {
-        nombre: "Cinemax Latin America",
-        logo: "",
-        categoria: "VGA-PRUEBA",
-        url: "https://streaming.onnethn.com/CINEMAX/playlist.m3u8"
+        nombre: "Discovery Channel (HD)",
+        logo: LOGO_ID,
+        categoria: "Documentales",
+        url: conProxy("http://23.237.122.82:8080/DiscoveryChannel/index.m3u8")
       }
     ];
 
@@ -875,7 +863,8 @@
     }
 
     function parsearM3U(texto, etiqueta) {
-      const lineas = texto.split("\n");
+      const lineas = texto.split("
+");
       let nombreActual = "";
       let logoActual = "";
       const lista = [];
@@ -992,13 +981,31 @@
             ...filtrarLista(listaMx, IMAGEN_MX, "Imagen", agregados, logosRespaldo)
           ];
 
-          // 4. Resto de canales
+          // 4. Resto de canales + Cine Premium, Cine Familiar y Cinemax en Recomendados
           const bloqueResto = [
             {
               nombre: "Investigation Discovery",
               logo: LOGO_ID,
               categoria: "Documentales",
               url: `${PROXY_URL}/play/a0yt/index.m3u8?hls`
+            },
+            {
+              nombre: "Cine Premium",
+              logo: "",
+              categoria: "Películas",
+              url: conProxy("http://181.78.8.199:8000/play/a09q/index.m3u8?hls")
+            },
+            {
+              nombre: "Cine Familiar",
+              logo: "",
+              categoria: "Películas",
+              url: conProxy("http://181.78.8.199:8000/play/a09p/index.m3u8?hls")
+            },
+            {
+              nombre: "Cinemax",
+              logo: "",
+              categoria: "Películas",
+              url: conProxy("https://streaming.onnethn.com/CINEMAX/playlist.m3u8")
             },
             ...filtrarLista(listaMx, RESTO_MX, "México", agregados, logosRespaldo),
             ...filtrarLista(listaFree, RESTO_FREETV, "México", agregados, logosRespaldo),
