@@ -106,8 +106,9 @@
 
   <div class="controles">
     <button id="btnVerificados" class="tab-btn activo" onclick="cambiarSeccion('verificados')">Verificados</button>
-    <button id="btnSpa" class="tab-btn" onclick="cambiarSeccion('spa')">Por verificar · SPA</button>
-    <button id="btnMx" class="tab-btn" onclick="cambiarSeccion('mx')">Por verificar · MX</button>
+    <button id="btnMovies" class="tab-btn" onclick="cambiarSeccion('movies')">Por verificar · Movies</button>
+    <button id="btnEntertainment" class="tab-btn" onclick="cambiarSeccion('entertainment')">Por verificar · Entertainment</button>
+    <button id="btnDocumentary" class="tab-btn" onclick="cambiarSeccion('documentary')">Por verificar · Documentary</button>
     <input id="buscar" class="buscador" type="search" placeholder="Buscar canal..." />
   </div>
 
@@ -127,7 +128,20 @@
 
   <script>
     const URL_MX = "https://iptv-org.github.io/iptv/countries/mx.m3u";
-    const URL_SPA = "https://iptv-org.github.io/iptv/languages/spa.m3u";
+    const URLS_VERIFICAR = {
+      movies: {
+        url: "https://iptv-org.github.io/iptv/categories/movies.m3u",
+        etiqueta: "Por verificar · Movies"
+      },
+      entertainment: {
+        url: "https://iptv-org.github.io/iptv/categories/entertainment.m3u",
+        etiqueta: "Por verificar · Entertainment"
+      },
+      documentary: {
+        url: "https://iptv-org.github.io/iptv/categories/documentary.m3u",
+        etiqueta: "Por verificar · Documentary"
+      }
+    };
 
     const PERMITIDOS_VERIFICADOS = [
       "adn 40 (720p)",
@@ -139,13 +153,15 @@
       "las estrellas (1080p)",
       "mexiquense tv (720p)",
       "mvs tv [geo-blocked]",
-      "popcorn central (1080p)"
+      "popcorn central (1080p)",
+      "teleformula (720p)"
     ];
 
     const cache = {
       verificados: null,
-      spa: null,
-      mx: null
+      movies: null,
+      entertainment: null,
+      documentary: null
     };
 
     let seccionActual = "verificados";
@@ -153,9 +169,12 @@
     const grid = document.getElementById("grid");
     const estado = document.getElementById("estado");
     const buscar = document.getElementById("buscar");
-    const btnVerificados = document.getElementById("btnVerificados");
-    const btnSpa = document.getElementById("btnSpa");
-    const btnMx = document.getElementById("btnMx");
+    const botones = {
+      verificados: document.getElementById("btnVerificados"),
+      movies: document.getElementById("btnMovies"),
+      entertainment: document.getElementById("btnEntertainment"),
+      documentary: document.getElementById("btnDocumentary")
+    };
     const modal = document.getElementById("modal");
     const titulo = document.getElementById("titulo");
     const videoEl = document.getElementById("videoEl");
@@ -193,21 +212,19 @@
       grid.innerHTML = "";
 
       try {
-        if (seccion === "verificados" || seccion === "mx") {
+        if (seccion === "verificados") {
           const res = await fetch(URL_MX);
           const texto = await res.text();
-          const todosMx = parsearM3U(texto, "Por verificar · MX");
-          cache.mx = todosMx;
-          cache.verificados = todosMx
-            .filter(c => {
-              const n = c.nombre.toLowerCase();
-              return PERMITIDOS_VERIFICADOS.some(p => n.startsWith(p));
-            })
-            .map(c => ({ ...c, categoria: "Verificado · MX" }));
-        } else if (seccion === "spa") {
-          const res = await fetch(URL_SPA);
+          const todosMx = parsearM3U(texto, "Verificado · MX");
+          cache.verificados = todosMx.filter(c => {
+            const n = c.nombre.toLowerCase();
+            return PERMITIDOS_VERIFICADOS.some(p => n.startsWith(p));
+          });
+        } else {
+          const config = URLS_VERIFICAR[seccion];
+          const res = await fetch(config.url);
           const texto = await res.text();
-          cache.spa = parsearM3U(texto, "Por verificar · SPA");
+          cache[seccion] = parsearM3U(texto, config.etiqueta);
         }
         renderizar();
       } catch (e) {
@@ -217,9 +234,9 @@
 
     function cambiarSeccion(seccion) {
       seccionActual = seccion;
-      btnVerificados.classList.toggle("activo", seccion === "verificados");
-      btnSpa.classList.toggle("activo", seccion === "spa");
-      btnMx.classList.toggle("activo", seccion === "mx");
+      Object.keys(botones).forEach(k => {
+        botones[k].classList.toggle("activo", k === seccion);
+      });
       cargarSeccion(seccion);
     }
 
@@ -233,7 +250,7 @@
 
       const totalEncontrados = filtrados.length;
 
-      if (seccionActual === "spa" && !filtro && filtrados.length > 50) {
+      if (seccionActual !== "verificados" && !filtro && filtrados.length > 50) {
         filtrados = filtrados.slice(0, 50);
       }
 
@@ -248,8 +265,8 @@
 
       if (seccionActual === "verificados") {
         estado.textContent = `Verificados: ${filtrados.length} canales.`;
-      } else if (seccionActual === "spa" && !filtro && totalEncontrados > 50) {
-        estado.textContent = `Mostrando 50 de ${totalEncontrados} canales en español (usa el buscador para filtrar).`;
+      } else if (!filtro && totalEncontrados > 50) {
+        estado.textContent = `Mostrando 50 de ${totalEncontrados} canales (usa el buscador para filtrar).`;
       } else {
         estado.textContent = `Mostrando ${filtrados.length} canales.`;
       }
