@@ -615,6 +615,12 @@
           cache.plex = parsearM3U(txtPlex, "Plex MX");
 
           cache.recomendados = [
+            {
+              nombre: "Canal Proxy (Prueba)",
+              logo: "",
+              categoria: "México",
+              url: "https://vga-proxy.acostaenn.workers.dev/play/a0yt/index.m3u8?hls"
+            },
             ...filtrarLista(parsearM3U(txtMx, "MX"), PERMITIDOS_MX, "México"),
             ...filtrarLista(parsearM3U(txtFree, "Free-TV"), PERMITIDOS_FREETV, "México"),
             ...filtrarLista(cache.plex, PERMITIDOS_PLEX, "Plex MX"),
