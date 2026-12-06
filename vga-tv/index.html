@@ -462,6 +462,10 @@
     const PROXY_URL = "https://vga-proxy.acostaenn.workers.dev";
     const conProxy = (u) => `${PROXY_URL}/?url=${encodeURIComponent(u)}`;
 
+    const LOGO_ID = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Investigation_Discovery_logo_2018.svg/512px-Investigation_Discovery_logo_2018.svg.png";
+    const LOGO_AZTECA7 = "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Azteca_7_logo_2016.svg/512px-Azteca_7_logo_2016.svg.png";
+    const LOGO_CANAL5 = "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Canal_5_Televisa_logo_2017.svg/512px-Canal_5_Televisa_logo_2017.svg.png";
+
     const URL_MX = "https://iptv-org.github.io/iptv/countries/mx.m3u";
     const URL_ENTERTAINMENT = "https://iptv-org.github.io/iptv/categories/entertainment.m3u";
     const URL_MOVIES = "https://iptv-org.github.io/iptv/categories/movies.m3u";
@@ -620,19 +624,19 @@
           cache.recomendados = [
             {
               nombre: "Investigation Discovery",
-              logo: "",
+              logo: LOGO_ID,
               categoria: "Documentales",
               url: `${PROXY_URL}/play/a0yt/index.m3u8?hls`
             },
             {
-              nombre: "Canal Extra 1 (a0uz)",
-              logo: "",
+              nombre: "Azteca 7",
+              logo: LOGO_AZTECA7,
               categoria: "México",
               url: conProxy("http://187.245.231.226:8000/play/a0uz/index.m3u8")
             },
             {
-              nombre: "Canal Extra 2 (a03i)",
-              logo: "",
+              nombre: "Canal 5",
+              logo: LOGO_CANAL5,
               categoria: "México",
               url: conProxy("http://45.5.118.152:8000/play/a03i/index.m3u8")
             },
