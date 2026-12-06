@@ -958,9 +958,7 @@
     <div class="tabs">
       <button id="btnRecomendados" type="button" class="tab-btn activo" onclick="cambiarSeccion('recomendados')">Recomendados</button>
       <button id="btnPlex" type="button" class="tab-btn" onclick="cambiarSeccion('plex')">VGA PLUS</button>
-      <button id="btnDeportes" type="button" class="tab-btn" onclick="cambiarSeccion('deportes')">⚽ Deportes</button>
-      <button id="btnSeries" type="button" class="tab-btn" onclick="cambiarSeccion('series')">🍿 Series y Entretenimiento</button>
-      <button id="btnMusica" type="button" class="tab-btn" onclick="cambiarSeccion('musica')">🎵 Música</button>
+      <button id="btnVerificacion" type="button" class="tab-btn" onclick="cambiarSeccion('verificacion')">EN VERIFICACIÓN</button>
     </div>
 
     <div class="search-container">
@@ -1099,32 +1097,6 @@
 
     let cortinaIndiceActivo = 0;
 
-    // Categorías de canales (listas de iptv-org). "extra" agrega enlaces propios al inicio de la categoría
-    const CATEGORIAS = {
-      deportes: {
-        url: "https://iptv-org.github.io/iptv/categories/sports.m3u",
-        tag: "Deportes",
-        extra: []
-      },
-      series: {
-        url: "https://iptv-org.github.io/iptv/categories/series.m3u",
-        tag: "Series",
-        extra: []
-      },
-      musica: {
-        url: "https://iptv-org.github.io/iptv/categories/music.m3u",
-        tag: "Música",
-        extra: [
-          {
-            nombre: "Telehit Música",
-            logo: "",
-            categoria: "Música",
-            url: "https://streamer1.nexgen.bz/TELEHIT/index.m3u8"
-          }
-        ]
-      }
-    };
-
     const URL_MX = "https://iptv-org.github.io/iptv/countries/mx.m3u";
     const URL_ENTERTAINMENT = "https://iptv-org.github.io/iptv/categories/entertainment.m3u";
     const URL_MOVIES = "https://iptv-org.github.io/iptv/categories/movies.m3u";
@@ -1193,17 +1165,13 @@
     const cache = {
       recomendados: null,
       plex: null,
-      deportes: null,
-      series: null,
-      musica: null
+      verificacion: null
     };
 
     const indiceBloque = {
       recomendados: 0,
       plex: 0,
-      deportes: 0,
-      series: 0,
-      musica: 0
+      verificacion: 0
     };
 
     let seccionActual = "recomendados";
@@ -1213,9 +1181,7 @@
     const buscar = document.getElementById("buscar");
     const btnRecomendados = document.getElementById("btnRecomendados");
     const btnPlex = document.getElementById("btnPlex");
-    const btnDeportes = document.getElementById("btnDeportes");
-    const btnSeries = document.getElementById("btnSeries");
-    const btnMusica = document.getElementById("btnMusica");
+    const btnVerificacion = document.getElementById("btnVerificacion");
     const paginacion = document.getElementById("paginacion");
     const paginaInfo = document.getElementById("paginaInfo");
     const modal = document.getElementById("modal");
@@ -1750,6 +1716,51 @@
       }
     }
 
+    /* 🔎 EN VERIFICACIÓN: listas externas que todavía se están probando */
+    const VERIFICACION_FUENTES = [
+      { etiqueta: "M3U.CL México", url: "https://www.m3u.cl/lista/MX.m3u", soloEspanol: false },
+      { etiqueta: "Alplox Combinada", url: "https://raw.githubusercontent.com/Alplox/json-teles/refs/heads/main/channels.m3u", soloEspanol: false },
+      { etiqueta: "Alplox México", url: "https://raw.githubusercontent.com/Alplox/json-teles/refs/heads/main/m3u-playlists/mx.m3u", soloEspanol: false },
+      { etiqueta: "Deportes en español", url: "https://iptv-org.github.io/iptv/categories/sports.m3u", soloEspanol: true }
+    ];
+
+    const PAISES_HISPANOHABLANTES = ["MX", "ES", "AR", "CO", "CL", "PE", "VE", "EC", "GT", "CU", "DO", "HN", "PY", "UY", "BO", "SV", "NI", "CR", "PA", "PR"];
+
+    function esHablaEspanol(extinf) {
+      const atributo = (nombre) => {
+        const m = extinf.match(new RegExp(`${nombre}="([^"]*)"`, "i"));
+        return m ? m[1] : "";
+      };
+      const idiomas = atributo("tvg-language").split(/[;,\s]+/).map(normalizarTexto);
+      if (idiomas.some((i) => ["spanish", "espanol", "es"].includes(i))) return true;
+      const paises = atributo("tvg-country").toUpperCase().split(/[;,\s]+/);
+      return paises.some((p) => PAISES_HISPANOHABLANTES.includes(p));
+    }
+
+    function filtrarM3UEspanol(texto) {
+      const lineas = texto.split("\n").map((l) => l.trim());
+      const salida = ["#EXTM3U"];
+      for (let i = 0; i < lineas.length; i++) {
+        if (!lineas[i].startsWith("#EXTINF:")) continue;
+        let j = i + 1;
+        while (j < lineas.length && (lineas[j] === "" || lineas[j].startsWith("#"))) j++;
+        if (j >= lineas.length) break;
+        if (esHablaEspanol(lineas[i])) salida.push(lineas[i], lineas[j]);
+        i = j;
+      }
+      return salida.join("\n");
+    }
+
+    async function descargarLista(url) {
+      try {
+        const res = await fetch(url);
+        if (res.ok) return await res.text();
+      } catch (_) {}
+      const resProxy = await fetch(conProxy(url));
+      if (!resProxy.ok) throw new Error(`HTTP ${resProxy.status}`);
+      return await resProxy.text();
+    }
+
     async function cargarSeccion(seccion) {
       estado.style.color = "var(--cyan)";
 
@@ -1886,13 +1897,24 @@
           ];
 
           sincronizarLogosCortina(cache.recomendados);
-        } else if (CATEGORIAS[seccion]) {
-          const cat = CATEGORIAS[seccion];
-          const res = await fetch(cat.url);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const texto = await res.text();
+        } else if (seccion === "verificacion") {
+          const resultados = await Promise.allSettled(
+            VERIFICACION_FUENTES.map(async (fuente) => {
+              const texto = await descargarLista(fuente.url);
+              const contenido = fuente.soloEspanol ? filtrarM3UEspanol(texto) : texto;
+              return parsearM3U(contenido, fuente.etiqueta);
+            })
+          );
+          resultados.forEach((r, i) => {
+            if (r.status === "rejected") {
+              console.warn(`No se pudo leer ${VERIFICACION_FUENTES[i].etiqueta}:`, r.reason);
+            }
+          });
+          const listas = resultados.filter((r) => r.status === "fulfilled").map((r) => r.value);
+          if (listas.length === 0) throw new Error("Ninguna fuente respondió");
+
           const vistos = new Set();
-          cache[seccion] = [...cat.extra, ...parsearM3U(texto, cat.tag)].filter(c => {
+          cache.verificacion = listas.flat().filter((c) => {
             if (!c.url || vistos.has(c.url)) return false;
             vistos.add(c.url);
             return true;
@@ -1914,9 +1936,7 @@
       indiceBloque[seccion] = 0;
       btnRecomendados.classList.toggle("activo", seccion === "recomendados");
       btnPlex.classList.toggle("activo", seccion === "plex");
-      btnDeportes.classList.toggle("activo", seccion === "deportes");
-      btnSeries.classList.toggle("activo", seccion === "series");
-      btnMusica.classList.toggle("activo", seccion === "musica");
+      btnVerificacion.classList.toggle("activo", seccion === "verificacion");
       cargarSeccion(seccion);
     }
 
@@ -1994,9 +2014,7 @@
       const etiquetas = {
         plex: "VGA PLUS",
         recomendados: "Recomendados",
-        deportes: "Deportes",
-        series: "Series y Entretenimiento",
-        musica: "Música"
+        verificacion: "EN VERIFICACIÓN"
       };
       const etiquetaSeccion = etiquetas[seccionActual] || "Recomendados";
 
