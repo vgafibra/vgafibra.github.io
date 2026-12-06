@@ -64,14 +64,13 @@
       font-weight: 600;
     }
     .wrap { aspect-ratio: 16 / 9; width: 100%; background: #000; }
-    video, iframe { width: 100%; height: 100%; border: none; display: none; }
-    video.visible, iframe.visible { display: block; }
+    video { width: 100%; height: 100%; background: #000; }
   </style>
 </head>
 <body>
 
   <h1>VGA TV</h1>
-  <p>Panel personal de canales en ventana emergente.</p>
+  <p id="estado">Cargando canales...</p>
 
   <div id="grid" class="grid"></div>
 
@@ -83,37 +82,69 @@
       </div>
       <div class="wrap">
         <video id="videoEl" controls autoplay playsinline></video>
-        <iframe id="visor" allowfullscreen allow="autoplay; encrypted-media"></iframe>
       </div>
     </div>
   </div>
 
   <script>
-    const canales = [
+    const URL_M3U = "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_mexico.m3u8";
+
+    // Canales fijos que abren en ventana externa
+    const canalesFijos = [
       {
         nombre: "Canal 967",
         categoria: "México TV · Ventana",
         url: "https://www.mexicotv.live/tv/?channel=967",
         modo: "popup"
       }
-      // Ejemplo para canales con enlace directo .m3u8:
-      // { nombre: "Canal Abierto", categoria: "HLS", url: "https://ejemplo.com/stream.m3u8", modo: "hls" }
     ];
 
     const grid = document.getElementById("grid");
+    const estado = document.getElementById("estado");
     const modal = document.getElementById("modal");
     const titulo = document.getElementById("titulo");
     const videoEl = document.getElementById("videoEl");
-    const visor = document.getElementById("visor");
     let hlsInstance = null;
 
-    canales.forEach((c) => {
+    function agregarBoton(canal) {
       const btn = document.createElement("button");
       btn.className = "canal-btn";
-      btn.innerHTML = `<span class="tag">${c.categoria}</span><span class="nombre">${c.nombre}</span>`;
-      btn.onclick = () => abrir(c);
+      btn.innerHTML = `<span class="tag">${canal.categoria}</span><span class="nombre">${canal.nombre}</span>`;
+      btn.onclick = () => abrir(canal);
       grid.appendChild(btn);
-    });
+    }
+
+    async function iniciar() {
+      canalesFijos.forEach(agregarBoton);
+
+      try {
+        const res = await fetch(URL_M3U);
+        const texto = await res.text();
+        const lineas = texto.split("\n");
+        let nombreActual = "";
+        let contador = 0;
+
+        for (let linea of lineas) {
+          linea = linea.trim();
+          if (linea.startsWith("#EXTINF:")) {
+            const partes = linea.split(",");
+            nombreActual = partes[partes.length - 1].trim() || "Canal sin nombre";
+          } else if (linea.startsWith("http")) {
+            agregarBoton({
+              nombre: nombreActual,
+              categoria: "Free-TV · HLS",
+              url: linea,
+              modo: "hls"
+            });
+            contador++;
+            nombreActual = "";
+          }
+        }
+        estado.textContent = `${contador + canalesFijos.length} canales disponibles.`;
+      } catch (e) {
+        estado.textContent = "No se pudo cargar la lista remota.";
+      }
+    }
 
     function abrir(canal) {
       if (canal.modo === "popup") {
@@ -125,20 +156,14 @@
       titulo.textContent = canal.nombre;
       modal.classList.add("activo");
 
-      if (canal.modo === "hls") {
-        videoEl.classList.add("visible");
-        if (Hls.isSupported()) {
-          hlsInstance = new Hls();
-          hlsInstance.loadSource(canal.url);
-          hlsInstance.attachMedia(videoEl);
-          hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => videoEl.play().catch(() => {}));
-        } else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
-          videoEl.src = canal.url;
-          videoEl.play().catch(() => {});
-        }
-      } else {
-        visor.classList.add("visible");
-        visor.src = canal.url;
+      if (Hls.isSupported()) {
+        hlsInstance = new Hls();
+        hlsInstance.loadSource(canal.url);
+        hlsInstance.attachMedia(videoEl);
+        hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => videoEl.play().catch(() => {}));
+      } else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
+        videoEl.src = canal.url;
+        videoEl.play().catch(() => {});
       }
     }
 
@@ -150,17 +175,14 @@
       videoEl.pause();
       videoEl.removeAttribute("src");
       videoEl.load();
-      videoEl.classList.remove("visible");
-
-      visor.src = "";
-      visor.classList.remove("visible");
     }
 
     function cerrar() {
       modal.classList.remove("activo");
       limpiar();
     }
+
+    iniciar();
   </script>
 </body>
 </html>
-
