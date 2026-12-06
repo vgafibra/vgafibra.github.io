@@ -972,7 +972,21 @@
       }
     }
 
+    // Títulos de relleno que algunas guías usan cuando no tienen programación real
+    const TITULOS_GENERICOS = ["programacion local", "programacion", "programa sin titulo", "sin informacion", "no information", "por confirmar"];
+
+    // Ids fijos de la guía para canales que no se emparejan bien (pega aquí el id exacto de <channel id="...">)
+    const EPG_IDS_MANUALES = {
+      "Canal 5": ""
+    };
+
+    function esTituloGenerico(titulo) {
+      return TITULOS_GENERICOS.includes(normalizarTexto(titulo));
+    }
+
     function buscarIdsCanalEnEpg(nombreCanal) {
+      if (EPG_IDS_MANUALES[nombreCanal]) return [EPG_IDS_MANUALES[nombreCanal]];
+
       const targetNorm = normalizarTexto(nombreCanal);
       if (!targetNorm) return [];
 
@@ -982,9 +996,11 @@
         epgStore.displayToIds.get(targetNorm).forEach(id => idsEncontrados.add(id));
       }
 
-      if (!idsEncontrados.size) {
+      // Un nombre solo numérico (como "5") no se compara por subcadena: coincidiría con cualquier canal que tenga ese número
+      const soloNumero = /^\d+$/.test(targetNorm);
+      if (!idsEncontrados.size && !soloNumero) {
         for (const [aliasKey, idSet] of epgStore.displayToIds.entries()) {
-          if (aliasKey.includes(targetNorm) || targetNorm.includes(aliasKey)) {
+          if (` ${aliasKey} `.includes(` ${targetNorm} `) || ` ${targetNorm} `.includes(` ${aliasKey} `)) {
             idSet.forEach(id => idsEncontrados.add(id));
           }
         }
@@ -1016,12 +1032,10 @@
       const candidateIds = buscarIdsCanalEnEpg(canal.nombre);
       let listaProgramas = [];
 
+      // Entre los ids candidatos usa el que tenga más programas con título real; el relleno se descarta
       for (const id of candidateIds) {
-        const list = epgStore.programMap.get(id);
-        if (list && list.length) {
-          listaProgramas = list;
-          break;
-        }
+        const reales = (epgStore.programMap.get(id) || []).filter(p => !esTituloGenerico(p.title));
+        if (reales.length > listaProgramas.length) listaProgramas = reales;
       }
 
       if (!listaProgramas.length) {
