@@ -106,6 +106,8 @@
 
   <div class="controles">
     <button id="btnVerificados" class="tab-btn activo" onclick="cambiarSeccion('verificados')">Verificados</button>
+    <button id="btnDirectos" class="tab-btn" onclick="cambiarSeccion('directos')">Por verificar · Directos</button>
+    <button id="btnMx" class="tab-btn" onclick="cambiarSeccion('mx')">Por verificar · MX</button>
     <button id="btnMovies" class="tab-btn" onclick="cambiarSeccion('movies')">Por verificar · Movies</button>
     <button id="btnEntertainment" class="tab-btn" onclick="cambiarSeccion('entertainment')">Por verificar · Entertainment</button>
     <button id="btnDocumentary" class="tab-btn" onclick="cambiarSeccion('documentary')">Por verificar · Documentary</button>
@@ -129,6 +131,10 @@
   <script>
     const URL_MX = "https://iptv-org.github.io/iptv/countries/mx.m3u";
     const URLS_VERIFICAR = {
+      mx: {
+        url: URL_MX,
+        etiqueta: "Por verificar · MX"
+      },
       movies: {
         url: "https://iptv-org.github.io/iptv/categories/movies.m3u",
         etiqueta: "Por verificar · Movies"
@@ -143,7 +149,20 @@
       }
     };
 
-    const PERMITIDOS_VERIFICADOS = [
+    const DIRECTOS_POR_VERIFICAR = [
+      {
+        nombre: "Canal 5 HD",
+        categoria: "Por verificar · Directo",
+        url: "https://streaming.cnetplay.com/CANAL5HD/index.m3u8"
+      },
+      {
+        nombre: "Stream mdstrm",
+        categoria: "Por verificar · Directo",
+        url: "https://mdstrm.com/live-stream-playlist/609ad46a7a441137107d7a81.m3u8"
+      }
+    ];
+
+    const PERMITIDOS_MX = [
       "adn 40 (720p)",
       "amx noticias (720p) [not 24/7",
       "azteca uno +1 (720p",
@@ -157,8 +176,19 @@
       "teleformula (720p)"
     ];
 
+    const PERMITIDOS_ENTERTAINMENT = [
+      "amc en espanol (1080p)",
+      "amc en español (1080p)"
+    ];
+
+    const PERMITIDOS_MOVIES = [
+      "amc thrillers (1080p)"
+    ];
+
     const cache = {
       verificados: null,
+      directos: DIRECTOS_POR_VERIFICAR,
+      mx: null,
       movies: null,
       entertainment: null,
       documentary: null
@@ -171,6 +201,8 @@
     const buscar = document.getElementById("buscar");
     const botones = {
       verificados: document.getElementById("btnVerificados"),
+      directos: document.getElementById("btnDirectos"),
+      mx: document.getElementById("btnMx"),
       movies: document.getElementById("btnMovies"),
       entertainment: document.getElementById("btnEntertainment"),
       documentary: document.getElementById("btnDocumentary")
@@ -202,6 +234,15 @@
       return lista;
     }
 
+    function filtrarLista(lista, permitidos, nuevaEtiqueta) {
+      return lista
+        .filter(c => {
+          const n = c.nombre.toLowerCase();
+          return permitidos.some(p => n.startsWith(p));
+        })
+        .map(c => ({ ...c, categoria: nuevaEtiqueta }));
+    }
+
     async function cargarSeccion(seccion) {
       if (cache[seccion] !== null) {
         renderizar();
@@ -213,13 +254,27 @@
 
       try {
         if (seccion === "verificados") {
-          const res = await fetch(URL_MX);
-          const texto = await res.text();
-          const todosMx = parsearM3U(texto, "Verificado · MX");
-          cache.verificados = todosMx.filter(c => {
-            const n = c.nombre.toLowerCase();
-            return PERMITIDOS_VERIFICADOS.some(p => n.startsWith(p));
-          });
+          const [resMx, resEnt, resMov] = await Promise.all([
+            fetch(URL_MX),
+            fetch(URLS_VERIFICAR.entertainment.url),
+            fetch(URLS_VERIFICAR.movies.url)
+          ]);
+
+          const [txtMx, txtEnt, txtMov] = await Promise.all([
+            resMx.text(),
+            resEnt.text(),
+            resMov.text()
+          ]);
+
+          cache.mx = parsearM3U(txtMx, URLS_VERIFICAR.mx.etiqueta);
+          cache.entertainment = parsearM3U(txtEnt, URLS_VERIFICAR.entertainment.etiqueta);
+          cache.movies = parsearM3U(txtMov, URLS_VERIFICAR.movies.etiqueta);
+
+          cache.verificados = [
+            ...filtrarLista(cache.mx, PERMITIDOS_MX, "Verificado · MX"),
+            ...filtrarLista(cache.entertainment, PERMITIDOS_ENTERTAINMENT, "Verificado · Entertainment"),
+            ...filtrarLista(cache.movies, PERMITIDOS_MOVIES, "Verificado · Movies")
+          ];
         } else {
           const config = URLS_VERIFICAR[seccion];
           const res = await fetch(config.url);
@@ -250,7 +305,7 @@
 
       const totalEncontrados = filtrados.length;
 
-      if (seccionActual !== "verificados" && !filtro && filtrados.length > 50) {
+      if (seccionActual !== "verificados" && seccionActual !== "directos" && seccionActual !== "mx" && !filtro && filtrados.length > 50) {
         filtrados = filtrados.slice(0, 50);
       }
 
@@ -265,7 +320,7 @@
 
       if (seccionActual === "verificados") {
         estado.textContent = `Verificados: ${filtrados.length} canales.`;
-      } else if (!filtro && totalEncontrados > 50) {
+      } else if (seccionActual !== "directos" && seccionActual !== "mx" && !filtro && totalEncontrados > 50) {
         estado.textContent = `Mostrando 50 de ${totalEncontrados} canales (usa el buscador para filtrar).`;
       } else {
         estado.textContent = `Mostrando ${filtrados.length} canales.`;
