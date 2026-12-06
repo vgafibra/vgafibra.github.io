@@ -430,71 +430,6 @@
       animation: fadeIn 0.3s ease;
     }
 
-    .welcome-box {
-      width: 100%;
-      max-width: 440px;
-      background: rgba(15, 20, 42, 0.95);
-      border: 1px solid rgba(0, 210, 255, 0.3);
-      border-radius: 18px;
-      padding: 32px 26px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(0, 210, 255, 0.15), 0 0 0 2px rgba(212, 175, 55, 0.15);
-      position: relative;
-    }
-    .welcome-box::before {
-      content: '🎄';
-      position: absolute;
-      top: -14px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 22px;
-      filter: drop-shadow(0 0 10px rgba(245, 197, 24, 0.5));
-    }
-
-    .welcome-badge {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--green);
-      background: rgba(0, 245, 212, 0.12);
-      padding: 5px 12px;
-      border-radius: 20px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      margin-bottom: 14px;
-    }
-
-    .welcome-box h2 {
-      margin: 0 0 12px;
-      font-size: 1.35rem;
-      color: #fff;
-      line-height: 1.35;
-    }
-
-    .welcome-box p {
-      margin: 0 0 24px;
-      color: var(--text-muted);
-      font-size: 0.95rem;
-    }
-
-    .btn-entrar {
-      width: 100%;
-      padding: 12px 20px;
-      border: none;
-      border-radius: 10px;
-      background: linear-gradient(90deg, var(--cyan), var(--purple));
-      color: #fff;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .btn-entrar:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(0, 210, 255, 0.35);
-    }
-
     .box {
       width: 100%;
       max-width: 1000px;
@@ -603,7 +538,6 @@
     <span></span><span></span><span></span><span></span><span></span>
   </div>
 
-
   <div class="container">
     <header>
       <!-- ⭐ Estrellas decorativas -->
@@ -679,40 +613,16 @@
 
     const CANALES_PRUEBA = [
       {
-        nombre: "Discovery Channel (México)",
-        logo: LOGO_ID,
-        categoria: "Documentales",
-        url: conProxy("http://38.194.226.190:8000/play/a01z/index.m3u8")
+        nombre: "Multimedios Monterrey",
+        logo: "",
+        categoria: "México",
+        url: conProxy("http://168.232.168.242:4000/play/a036/index.m3u8")
       },
       {
-        nombre: "Discovery Channel (Latino)",
-        logo: LOGO_ID,
-        categoria: "Documentales",
-        url: conProxy("https://freevip.xyz/sport/discovery_channel_latino/index.m3u8")
-      },
-      {
-        nombre: "Discovery Channel (Colombia)",
-        logo: LOGO_ID,
-        categoria: "Documentales",
-        url: conProxy("http://181.78.82.130:8000/play/a0lr/index.m3u8")
-      },
-      {
-        nombre: "Discovery Channel (Argentina)",
-        logo: LOGO_ID,
-        categoria: "Documentales",
-        url: conProxy("http://181.209.105.115:2525/play/discoverychannel/index.m3u8")
-      },
-      {
-        nombre: "Discovery Channel (US)",
-        logo: LOGO_ID,
-        categoria: "Documentales",
-        url: conProxy("http://23.237.104.106:8080/USA_DISCOVERY/index.m3u8")
-      },
-      {
-        nombre: "Discovery Channel (HD)",
-        logo: LOGO_ID,
-        categoria: "Documentales",
-        url: conProxy("http://23.237.122.82:8080/DiscoveryChannel/index.m3u8")
+        nombre: "AXN Latin America",
+        logo: "",
+        categoria: "Series",
+        url: conProxy("http://138.121.15.230:9002/AXN/index.m3u8")
       }
     ];
 
