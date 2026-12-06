@@ -9,7 +9,39 @@
     * { box-sizing: border-box; font-family: system-ui, sans-serif; }
     body { margin: 0; background: #0d1017; color: #f3f4f6; padding: 20px; }
     h1 { margin: 0 0 6px; font-size: 1.35rem; }
-    p { color: #9ca3af; font-size: 0.9rem; margin: 0 0 18px; }
+    p { color: #9ca3af; font-size: 0.9rem; margin: 0 0 12px; }
+    .controles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .buscador {
+      flex: 1;
+      min-width: 220px;
+      max-width: 420px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #2a3346;
+      background: #171c28;
+      color: #fff;
+      font-size: 0.95rem;
+    }
+    .filtro-btn {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid #2a3346;
+      background: #171c28;
+      color: #e5e7eb;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .filtro-btn.activo {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
@@ -26,7 +58,7 @@
     }
     .canal-btn:hover { border-color: #38bdf8; }
     .tag { display: block; font-size: 0.72rem; color: #38bdf8; margin-bottom: 4px; }
-    .nombre { font-weight: 600; font-size: 1rem; }
+    .nombre { font-weight: 600; font-size: 1rem; word-break: break-word; }
 
     .modal {
       display: none;
@@ -70,7 +102,12 @@
 <body>
 
   <h1>VGA TV</h1>
-  <p>Canales activos seleccionados para uso personal.</p>
+  <p id="estado">Cargando canales de México...</p>
+
+  <div class="controles">
+    <input id="buscar" class="buscador" type="search" placeholder="Filtrar por nombre de canal..." />
+    <button id="btnSoloMx" class="filtro-btn activo" onclick="toggleSoloMx()">Solo México</button>
+  </div>
 
   <div id="grid" class="grid"></div>
 
@@ -87,47 +124,114 @@
   </div>
 
   <script>
-    // Solo los canales confirmados que funcionan
-    const canales = [
+    const URL_SPA = "https://iptv-org.github.io/iptv/languages/spa.m3u";
+
+    const canalesFijos = [
       {
         nombre: "Canal 967",
         categoria: "México TV · Ventana",
         url: "https://www.mexicotv.live/tv/?channel=967",
-        modo: "popup"
-      },
-      {
-        nombre: "OnceTV",
-        categoria: "TV Abierta · HLS",
-        url: "PEGA_AQUI_EL_LINK_M3U8_DE_ONCETV",
-        modo: "hls"
-      },
-      {
-        nombre: "Estrellas TV",
-        categoria: "TV · HLS",
-        url: "PEGA_AQUI_EL_LINK_M3U8_DE_ESTRELLAS_TV",
-        modo: "hls"
-      },
-      {
-        nombre: "Adn Noticias",
-        categoria: "Noticias · HLS",
-        url: "PEGA_AQUI_EL_LINK_M3U8_DE_ADN_NOTICIAS",
-        modo: "hls"
+        modo: "popup",
+        esMx: true
       }
     ];
 
+    let canalesRemotos = [];
+    let soloMexico = true;
+
     const grid = document.getElementById("grid");
+    const estado = document.getElementById("estado");
+    const buscar = document.getElementById("buscar");
+    const btnSoloMx = document.getElementById("btnSoloMx");
     const modal = document.getElementById("modal");
     const titulo = document.getElementById("titulo");
     const videoEl = document.getElementById("videoEl");
     let hlsInstance = null;
 
-    canales.forEach((c) => {
-      const btn = document.createElement("button");
-      btn.className = "canal-btn";
-      btn.innerHTML = `<span class="tag">${c.categoria}</span><span class="nombre">${c.nombre}</span>`;
-      btn.onclick = () => abrir(c);
-      grid.appendChild(btn);
-    });
+    function esCanalMexico(infoLinea, nombre) {
+      const texto = `${infoLinea} ${nombre}`.toLowerCase();
+      return (
+        infoLinea.includes('tvg-country="MX"') ||
+        texto.includes("(mx)") ||
+        texto.includes("[mx]") ||
+        texto.includes("(mexico)") ||
+        texto.includes("(méxico)") ||
+        texto.includes(" méxico") ||
+        texto.includes(" mexico")
+      );
+    }
+
+    function toggleSoloMx() {
+      soloMexico = !soloMexico;
+      btnSoloMx.classList.toggle("activo", soloMexico);
+      renderizar();
+    }
+
+    function renderizar() {
+      const filtro = buscar.value.trim().toLowerCase();
+      grid.innerHTML = "";
+
+      const fijos = canalesFijos.filter(c => {
+        const coincideTexto = !filtro || c.nombre.toLowerCase().includes(filtro) || c.categoria.toLowerCase().includes(filtro);
+        const coincidePais = !soloMexico || c.esMx;
+        return coincideTexto && coincidePais;
+      });
+
+      const remotos = canalesRemotos.filter(c => {
+        const coincideTexto = !filtro || c.nombre.toLowerCase().includes(filtro);
+        const coincidePais = !soloMexico || c.esMx;
+        return coincideTexto && coincidePais;
+      });
+
+      [...fijos, ...remotos].forEach((c) => {
+        const btn = document.createElement("button");
+        btn.className = "canal-btn";
+        btn.innerHTML = `<span class="tag">${c.categoria}</span><span class="nombre">${c.nombre}</span>`;
+        btn.onclick = () => abrir(c);
+        grid.appendChild(btn);
+      });
+
+      estado.textContent = soloMexico
+        ? `Mostrando ${fijos.length + remotos.length} canales de México en español.`
+        : `Mostrando ${fijos.length + remotos.length} canales en español (todos los países).`;
+    }
+
+    async function cargarListaSpa() {
+      renderizar();
+      try {
+        const res = await fetch(URL_SPA);
+        const texto = await res.text();
+        const lineas = texto.split("\n");
+        let infoActual = "";
+        let nombreActual = "";
+        const parseados = [];
+
+        for (let linea of lineas) {
+          linea = linea.trim();
+          if (linea.startsWith("#EXTINF:")) {
+            infoActual = linea;
+            const partes = linea.split(",");
+            nombreActual = partes[partes.length - 1].trim() || "Canal";
+          } else if (linea.startsWith("https://")) {
+            const mx = esCanalMexico(infoActual, nombreActual);
+            parseados.push({
+              nombre: nombreActual,
+              categoria: mx ? "México · HLS" : "SPA · HLS",
+              url: linea,
+              modo: "hls",
+              esMx: mx
+            });
+            infoActual = "";
+            nombreActual = "";
+          }
+        }
+
+        canalesRemotos = parseados;
+        renderizar();
+      } catch (e) {
+        estado.textContent = "No se pudo cargar la lista spa.m3u.";
+      }
+    }
 
     function abrir(canal) {
       if (canal.modo === "popup") {
@@ -164,6 +268,9 @@
       modal.classList.remove("activo");
       limpiar();
     }
+
+    buscar.addEventListener("input", renderizar);
+    cargarListaSpa();
   </script>
 </body>
 </html>
