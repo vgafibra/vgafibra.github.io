@@ -567,7 +567,6 @@
     <div class="tabs">
       <button id="btnRecomendados" type="button" class="tab-btn activo" onclick="cambiarSeccion('recomendados')">Recomendados</button>
       <button id="btnPlex" type="button" class="tab-btn" onclick="cambiarSeccion('plex')">VGA PLUS</button>
-      <button id="btnPrueba" type="button" class="tab-btn" onclick="cambiarSeccion('prueba')">VGA-PRUEBA</button>
     </div>
 
     <div class="search-container">
@@ -610,21 +609,6 @@
     const LOGO_ID = "./id.png";
     const LOGO_AZTECA7 = "./azteca7.png";
     const LOGO_CANAL5 = "./canal5.png";
-
-    const CANALES_PRUEBA = [
-      {
-        nombre: "Multimedios Monterrey",
-        logo: "",
-        categoria: "México",
-        url: conProxy("http://168.232.168.242:4000/play/a036/index.m3u8")
-      },
-      {
-        nombre: "AXN Latin America",
-        logo: "",
-        categoria: "Series",
-        url: conProxy("http://138.121.15.230:9002/AXN/index.m3u8")
-      }
-    ];
 
     const URL_MX = "https://iptv-org.github.io/iptv/countries/mx.m3u";
     const URL_ENTERTAINMENT = "https://iptv-org.github.io/iptv/categories/entertainment.m3u";
@@ -693,14 +677,12 @@
 
     const cache = {
       recomendados: null,
-      plex: null,
-      prueba: CANALES_PRUEBA
+      plex: null
     };
 
     const indiceBloque = {
       recomendados: 0,
-      plex: 0,
-      prueba: 0
+      plex: 0
     };
 
     let seccionActual = "recomendados";
@@ -710,7 +692,6 @@
     const buscar = document.getElementById("buscar");
     const btnRecomendados = document.getElementById("btnRecomendados");
     const btnPlex = document.getElementById("btnPlex");
-    const btnPrueba = document.getElementById("btnPrueba");
     const paginacion = document.getElementById("paginacion");
     const paginaInfo = document.getElementById("paginaInfo");
     const modal = document.getElementById("modal");
@@ -923,7 +904,6 @@
       indiceBloque[seccion] = 0;
       btnRecomendados.classList.toggle("activo", seccion === "recomendados");
       btnPlex.classList.toggle("activo", seccion === "plex");
-      btnPrueba.classList.toggle("activo", seccion === "prueba");
       cargarSeccion(seccion);
     }
 
@@ -1000,7 +980,6 @@
 
       const etiquetas = {
         plex: "VGA PLUS",
-        prueba: "VGA-PRUEBA",
         recomendados: "Recomendados"
       };
       const etiquetaSeccion = etiquetas[seccionActual] || "Recomendados";
