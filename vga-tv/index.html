@@ -603,15 +603,6 @@
     <span></span><span></span><span></span><span></span><span></span>
   </div>
 
-  <!-- Ventana emergente de bienvenida -->
-  <div id="modalBienvenida" class="modal activo">
-    <div class="welcome-box">
-      <span class="welcome-badge">Beneficio Exclusivo · Navidad</span>
-      <h2>Este es un beneficio más de ser cliente VGA.</h2>
-      <p>Gracias por tu preferencia. 🎁</p>
-      <button id="btnContinuarBienvenida" type="button" class="btn-entrar">Continuar</button>
-    </div>
-  </div>
 
   <div class="container">
     <header>
@@ -813,8 +804,6 @@
     const paginacion = document.getElementById("paginacion");
     const paginaInfo = document.getElementById("paginaInfo");
     const modal = document.getElementById("modal");
-    const modalBienvenida = document.getElementById("modalBienvenida");
-    const btnContinuarBienvenida = document.getElementById("btnContinuarBienvenida");
     const titulo = document.getElementById("titulo");
     const videoEl = document.getElementById("videoEl");
     let hlsInstance = null;
@@ -841,18 +830,6 @@
       container.appendChild(frag);
     })();
 
-    function cerrarBienvenida(e) {
-      if (e) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-      if (!modalBienvenida) return;
-      modalBienvenida.classList.remove("activo");
-      modalBienvenida.classList.add("oculto");
-      modalBienvenida.style.setProperty("display", "none", "important");
-      modalBienvenida.setAttribute("aria-hidden", "true");
-    }
-
     function obtenerIniciales(nombre) {
       return nombre
         .split(" ")
@@ -863,8 +840,7 @@
     }
 
     function parsearM3U(texto, etiqueta) {
-      const lineas = texto.split("
-");
+      const lineas = texto.split("\n");
       let nombreActual = "";
       let logoActual = "";
       const lista = [];
@@ -1163,16 +1139,10 @@
       limpiar();
     }
 
-    if (btnContinuarBienvenida) {
-      btnContinuarBienvenida.addEventListener("click", cerrarBienvenida);
-      btnContinuarBienvenida.addEventListener("touchend", cerrarBienvenida, { passive: false });
-    }
     modal.addEventListener("click", (e) => { if (e.target === modal) cerrar(); });
-    modalBienvenida.addEventListener("click", (e) => { if (e.target === modalBienvenida) cerrarBienvenida(e); });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         cerrar();
-        cerrarBienvenida(e);
       }
     });
 
