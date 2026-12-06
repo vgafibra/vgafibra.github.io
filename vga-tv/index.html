@@ -102,7 +102,7 @@
 <body>
 
   <h1>VGA TV</h1>
-  <p id="estado">Listo.</p>
+  <p id="estado">Cargando canales verificados...</p>
 
   <div class="controles">
     <button id="btnVerificados" class="tab-btn activo" onclick="cambiarSeccion('verificados')">Verificados</button>
@@ -125,21 +125,24 @@
   </div>
 
   <script>
+    const URL_MX = "https://iptv-org.github.io/iptv/countries/mx.m3u";
     const URL_POR_VERIFICAR = "https://iptv-org.github.io/iptv/categories/music.m3u";
 
-    const canalesVerificados = [
-      { nombre: "ADN 40 (720p)", categoria: "Verificado · MX", url: "PEGA_URL_M3U8_AQUI" },
-      { nombre: "AMX Noticias (720p) [Not 24/7", categoria: "Verificado · MX", url: "PEGA_URL_M3U8_AQUI" },
-      { nombre: "Azteca Uno +1 (720p", categoria: "Verificado · MX", url: "PEGA_URL_M3U8_AQUI" },
-      { nombre: "bitMe (1080p)", categoria: "Verificado · MX", url: "PEGA_URL_M3U8_AQUI" },
-      { nombre: "Canal Once (1080p)", categoria: "Verificado · MX", url: "PEGA_URL_M3U8_AQUI" },
-      { nombre: "Imagen TV (1080p)", categoria: "Verificado · MX", url: "PEGA_URL_M3U8_AQUI" },
-      { nombre: "Las Estrellas (1080p)", categoria: "Verificado · MX", url: "PEGA_URL_M3U8_AQUI" },
-      { nombre: "Mexiquense TV (720p)", categoria: "Verificado · MX", url: "PEGA_URL_M3U8_AQUI" },
-      { nombre: "MVS TV [Geo-blocked]", categoria: "Verificado · MX", url: "PEGA_URL_M3U8_AQUI" },
-      { nombre: "Popcorn Central (1080p)", categoria: "Verificado · MX", url: "PEGA_URL_M3U8_AQUI" }
+    // Lista blanca exacta de los 10 canales que sí te funcionaron
+    const PERMITIDOS_VERIFICADOS = [
+      "adn 40 (720p)",
+      "amx noticias (720p) [not 24/7",
+      "azteca uno +1 (720p",
+      "bitme (1080p)",
+      "canal once (1080p)",
+      "imagen tv (1080p)",
+      "las estrellas (1080p)",
+      "mexiquense tv (720p)",
+      "mvs tv [geo-blocked]",
+      "popcorn central (1080p)"
     ];
 
+    let canalesVerificados = [];
     let canalesPorVerificar = null;
     let seccionActual = "verificados";
 
@@ -173,6 +176,23 @@
         }
       }
       return lista;
+    }
+
+    async function cargarVerificados() {
+      try {
+        const res = await fetch(URL_MX);
+        const texto = await res.text();
+        const todosMx = parsearM3U(texto, "Verificado · MX");
+
+        canalesVerificados = todosMx.filter(c => {
+          const n = c.nombre.toLowerCase();
+          return PERMITIDOS_VERIFICADOS.some(p => n.startsWith(p));
+        });
+
+        renderizar();
+      } catch (e) {
+        estado.textContent = "Error al cargar los canales verificados.";
+      }
     }
 
     async function cargarPorVerificar() {
@@ -230,11 +250,6 @@
     }
 
     function abrir(canal) {
-      if (!canal.url || canal.url.startsWith("PEGA_URL_M3U8_AQUI")) {
-        alert("Aún falta pegar la URL .m3u8 de " + canal.nombre);
-        return;
-      }
-
       limpiar();
       titulo.textContent = canal.nombre;
       modal.classList.add("activo");
@@ -266,7 +281,7 @@
     }
 
     buscar.addEventListener("input", renderizar);
-    renderizar();
+    cargarVerificados();
   </script>
 </body>
 </html>
