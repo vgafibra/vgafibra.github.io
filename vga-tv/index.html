@@ -730,6 +730,7 @@
     ];
 
     const RESTO_PLEX = [
+      { match: "milenio", nombreOficial: "Milenio Televisión" },
       { match: "cops en espanol", nombreOficial: "Cops en Español" },
       { match: "cops en español", nombreOficial: "Cops en Español" },
       { match: "coops en espanol", nombreOficial: "Cops en Español" },
@@ -833,7 +834,7 @@
       return lista;
     }
 
-    function filtrarLista(lista, permitidos, nuevaEtiqueta, agregadosGlobal = new Set()) {
+    function filtrarLista(lista, permitidos, nuevaEtiqueta, agregadosGlobal = new Set(), logosRespaldo = {}) {
       const resultado = [];
 
       for (const regla of permitidos) {
@@ -843,7 +844,7 @@
           agregadosGlobal.add(regla.nombreOficial);
           resultado.push({
             nombre: regla.nombreOficial,
-            logo: c.logo,
+            logo: c.logo || logosRespaldo[regla.nombreOficial] || "",
             categoria: nuevaEtiqueta,
             url: c.url
           });
@@ -887,6 +888,11 @@
           const listaFree = parsearM3U(txtFree, "Free-TV");
           cache.plex = parsearM3U(txtPlex, "VGA PLUS");
 
+          const canalEstrellasMx = listaMx.find(item => item.nombre.toLowerCase().includes("las estrellas"));
+          const logosRespaldo = {
+            "Las Estrellas (Opción 2)": (canalEstrellasMx && canalEstrellasMx.logo) || LOGO_CANAL5
+          };
+
           const agregados = new Set();
 
           // 1. Televisa primero
@@ -897,8 +903,8 @@
               categoria: "Televisa",
               url: conProxy("http://45.5.118.152:8000/play/a03i/index.m3u8")
             },
-            ...filtrarLista(listaMx, TELEVISA_MX, "Televisa", agregados),
-            ...filtrarLista(listaFree, TELEVISA_FREETV, "Televisa", agregados)
+            ...filtrarLista(listaMx, TELEVISA_MX, "Televisa", agregados, logosRespaldo),
+            ...filtrarLista(listaFree, TELEVISA_FREETV, "Televisa", agregados, logosRespaldo)
           ];
 
           // 2. Azteca después
@@ -909,13 +915,13 @@
               categoria: "TV Azteca",
               url: conProxy("http://187.245.231.226:8000/play/a0uz/index.m3u8")
             },
-            ...filtrarLista(listaMx, AZTECA_MX, "TV Azteca", agregados),
-            ...filtrarLista(cache.plex, AZTECA_PLEX, "TV Azteca", agregados)
+            ...filtrarLista(listaMx, AZTECA_MX, "TV Azteca", agregados, logosRespaldo),
+            ...filtrarLista(cache.plex, AZTECA_PLEX, "TV Azteca", agregados, logosRespaldo)
           ];
 
           // 3. Imagen
           const bloqueImagen = [
-            ...filtrarLista(listaMx, IMAGEN_MX, "Imagen", agregados)
+            ...filtrarLista(listaMx, IMAGEN_MX, "Imagen", agregados, logosRespaldo)
           ];
 
           // 4. Resto de canales
@@ -926,11 +932,11 @@
               categoria: "Documentales",
               url: `${PROXY_URL}/play/a0yt/index.m3u8?hls`
             },
-            ...filtrarLista(listaMx, RESTO_MX, "México", agregados),
-            ...filtrarLista(listaFree, RESTO_FREETV, "México", agregados),
-            ...filtrarLista(cache.plex, RESTO_PLEX, "VGA PLUS", agregados),
-            ...filtrarLista(listaEnt, PERMITIDOS_ENTERTAINMENT, "Entretenimiento", agregados),
-            ...filtrarLista(listaMov, PERMITIDOS_MOVIES, "Películas", agregados)
+            ...filtrarLista(listaMx, RESTO_MX, "México", agregados, logosRespaldo),
+            ...filtrarLista(listaFree, RESTO_FREETV, "México", agregados, logosRespaldo),
+            ...filtrarLista(cache.plex, RESTO_PLEX, "VGA PLUS", agregados, logosRespaldo),
+            ...filtrarLista(listaEnt, PERMITIDOS_ENTERTAINMENT, "Entretenimiento", agregados, logosRespaldo),
+            ...filtrarLista(listaMov, PERMITIDOS_MOVIES, "Películas", agregados, logosRespaldo)
           ];
 
           cache.recomendados = [
