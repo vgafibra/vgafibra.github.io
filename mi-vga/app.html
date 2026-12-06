@@ -22,7 +22,7 @@
 
   <style>
     /* ==========================================================================
-       MI VGA — APP PWA DEFINITIVA v2.3 (Android + iPhone)
+       MI VGA — APP PWA DEFINITIVA v2.4 (Android + iPhone)
        Diseño futurista v2.0 + Motor robusto y seguro
        ========================================================================== */
     :root {
@@ -617,6 +617,10 @@
       background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.45);
       color: #fca5a5;
     }
+    .app-dl-ic.tv {
+      background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.45);
+      color: var(--green-soft);
+    }
     .app-dl-ic svg { width: 22px; height: 22px; }
     .app-dl-meta h3 { font-size: 16.5px; font-weight: 900; line-height: 1.2; margin-top: 3px; }
     .app-dl-desc { font-size: 13px; color: var(--text2); line-height: 1.48; }
@@ -917,6 +921,7 @@
             <button type="button" class="btn btn-ghost btn-sm" data-go-tab="pagar">Ver CLABEs</button>
             <button type="button" class="btn btn-ghost btn-sm" data-go-tab="soporte">Reportar falla</button>
           </div>
+          <a class="btn btn-cyan btn-sm" href="https://vgafibra.github.io/vga-tv/" target="_blank" rel="noopener noreferrer">📺 Ver VGA TV en vivo</a>
           <button type="button" class="btn btn-purple btn-sm" data-go-tab="beneficios">🎁 Beneficios VGA: YouTube y Music Premium</button>
         </div>
       </section>
@@ -975,8 +980,8 @@
       <section class="tab-panel hidden" id="tab-beneficios" role="tabpanel" aria-labelledby="tab-beneficios-btn" style="display:flex;flex-direction:column;gap:14px;">
         <div class="benefit-hero">
           <span class="benefit-pill">★ Beneficios exclusivos de ser VGA</span>
-          <h2>Disfruta YouTube Premium y YouTube Music Premium sin comerciales</h2>
-          <p>Descarga e instala estas apps en tu celular Android en el orden indicado para ver videos y escuchar tu música sin anuncios y con la pantalla apagada.</p>
+          <h2>Disfruta YouTube Premium, YouTube Music Premium y VGA TV</h2>
+          <p>Descarga e instala estas apps en tu celular Android en el orden indicado o abre VGA TV para ver canales en vivo por ser cliente VGA.</p>
         </div>
 
         <article class="card app-dl-card">
@@ -1037,6 +1042,26 @@
           <a class="btn btn-red btn-sm" href="https://drive.google.com/file/d/11PC-hKkvdaT1yDmopXRPDK_kNwdvMoJT/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Descargar YouTube Premium
+          </a>
+        </article>
+
+        <article class="card app-dl-card">
+          <div class="app-dl-head">
+            <div class="app-dl-ic tv" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="14" rx="2"/>
+                <line x1="8" y1="21" x2="16" y2="21"/>
+                <line x1="12" y1="18" x2="12" y2="21"/>
+              </svg>
+            </div>
+            <div class="app-dl-meta">
+              <span class="bank-tag t-green">Canales en vivo</span>
+              <h3>VGA TV</h3>
+            </div>
+          </div>
+          <p class="app-dl-desc">Accede a la sección de canales en vivo de VGA TV como beneficio adicional por ser cliente VGA Fibra.</p>
+          <a class="btn btn-wa btn-sm" href="https://vgafibra.github.io/vga-tv/" target="_blank" rel="noopener noreferrer">
+            📺 Abrir VGA TV
           </a>
         </article>
 
