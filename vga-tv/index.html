@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v13</title>
+  <title>VGA TV · Panel Personal · v14</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -834,6 +834,97 @@
       animation: fadeIn 0.3s ease;
     }
 
+    /* 🔐 MODAL DE CONTRASEÑA PARA LISTA PROTEGIDA */
+    .pass-box {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(15, 20, 42, 0.96);
+      border: 1px solid rgba(0, 210, 255, 0.35);
+      border-radius: 18px;
+      padding: 26px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 28px rgba(0, 210, 255, 0.18);
+    }
+
+    .pass-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--green);
+      background: rgba(0, 245, 212, 0.12);
+      border: 1px solid rgba(0, 245, 212, 0.28);
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .pass-box h3 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+      color: #fff;
+    }
+
+    .pass-box p {
+      margin: 0 0 16px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .pass-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(8, 12, 28, 0.9);
+      color: #fff;
+      font-size: 0.95rem;
+      text-align: center;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .pass-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 210, 255, 0.25);
+    }
+
+    .pass-error {
+      min-height: 18px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #f87171;
+      margin: 0 0 10px;
+    }
+
+    .pass-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .pass-btn-cancel {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pass-btn-ok {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .box {
       width: 100%;
       max-width: 1000px;
@@ -1086,7 +1177,7 @@
           🎄 Edición Navideña · ¡Felices Fiestas!
         </div>
         <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-          🚀 Versión en curso: v13
+          🚀 Versión en curso: v14
         </button>
       </div>
 
@@ -1125,6 +1216,7 @@
     <div class="tabs">
       <button id="btnRecomendados" type="button" class="tab-btn activo" onclick="cambiarSeccion('recomendados')">Recomendados</button>
       <button id="btnPlex" type="button" class="tab-btn" onclick="cambiarSeccion('plex')">VGA PLUS</button>
+      <button id="btnVerificacion" type="button" class="tab-btn" onclick="cambiarSeccion('verificacion')">EN VERIFICACIÓN</button>
     </div>
 
     <div class="search-container">
@@ -1145,7 +1237,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v13</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v14</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
       </div>
@@ -1155,7 +1247,7 @@
     <!-- 🎁 Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v13 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v14 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1165,6 +1257,21 @@
       <div class="carga-spinner" aria-hidden="true"></div>
       <p class="carga-titulo">Preparando tu panel…</p>
       <p id="cargaDetalle" class="carga-detalle">Actualizando canales y cartelera</p>
+    </div>
+  </div>
+
+  <!-- 🔐 Modal de contraseña para Lista 7 -->
+  <div id="modalPassword" class="modal">
+    <div class="pass-box">
+      <span class="pass-badge">🔒 Acceso Protegido</span>
+      <h3>Lista 7 (Privada)</h3>
+      <p>Ingresa la contraseña para desbloquear y cargar los canales de Lista 7.</p>
+      <input id="inputPasswordLista7" class="pass-input" type="password" placeholder="Contraseña..." autocomplete="off" />
+      <p id="errorPasswordLista7" class="pass-error"></p>
+      <div class="pass-actions">
+        <button type="button" class="pass-btn-cancel" onclick="cerrarModalPassword()">Cancelar</button>
+        <button type="button" class="pass-btn-ok" onclick="confirmarPasswordLista7()">Desbloquear</button>
+      </div>
     </div>
   </div>
 
@@ -1194,17 +1301,25 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v13";
+    const VERSION_ACTUAL = "v14";
 
     const BITACORA_VERSIONES = [
       {
-        version: "v13",
+        version: "v14",
         estado: "Versión en curso",
         actual: true,
         cambios: [
-          "Se movieron a Recomendados los tres canales aprobados desde EN VERIFICACIÓN: ADN40|MX, Multimedios CDMX y Teleritmo MX.",
-          "Se eliminó por completo la pestaña EN VERIFICACIÓN y todas las demás listas/canales de prueba que no se conservaron.",
-          "Se actualizó la versión visible en curso a v13 en el encabezado, el pie de página y la bitácora."
+          "Se habilitó la pestaña EN VERIFICACIÓN cargando las 8 listas públicas de TecnoTV (listamaster, listadeportiva, lista1 a lista6).",
+          "Se integró Lista 7 (lista7.m3u) protegida con contraseña en EN VERIFICACIÓN: al tocar la tarjeta de desbloqueo o ingresar la contraseña correcta se carga en el catálogo.",
+          "Se mantuvieron en Recomendados los canales ya promovidos (ADN40|MX, Multimedios CDMX y Teleritmo MX) y se actualizó la versión visible a v14."
+        ]
+      },
+      {
+        version: "v13",
+        estado: "Promoción a Recomendados",
+        actual: false,
+        cambios: [
+          "Se movieron a Recomendados los canales ADN40|MX, Multimedios CDMX y Teleritmo MX."
         ]
       },
       {
@@ -1221,8 +1336,7 @@
         estado: "Pantalla de carga",
         actual: false,
         cambios: [
-          "Se incorporó la pantalla de carga inicial (#cargaInicial) sincronizada con la descarga de canales y la guía EPG (con límite máximo de 20 segundos).",
-          "Se probó temporalmente la pestaña EN VERIFICACIÓN para filtrar fuentes externas en español."
+          "Se incorporó la pantalla de carga inicial (#cargaInicial) sincronizada con la descarga de canales y la guía EPG (con límite máximo de 20 segundos)."
         ]
       },
       {
@@ -1343,6 +1457,23 @@
 
     let cortinaIndiceActivo = 0;
 
+    // Listas EN VERIFICACIÓN (TecnoTV)
+    const VERIFICACION_FUENTES = [
+      { etiqueta: "Lista Master", url: "https://tecnotv.club/1g2a/listamaster.m3u" },
+      { etiqueta: "Lista Deportiva", url: "https://tecnotv.club/1g2a/listadeportiva.m3u" },
+      { etiqueta: "Lista 1", url: "https://tecnotv.club/1g2a/lista1.m3u" },
+      { etiqueta: "Lista 2", url: "https://tecnotv.club/1g2a/lista2.m3u" },
+      { etiqueta: "Lista 3", url: "https://tecnotv.club/1g2a/lista3.m3u" },
+      { etiqueta: "Lista 4", url: "https://tecnotv.club/1g2a/lista4.m3u" },
+      { etiqueta: "Lista 5", url: "https://tecnotv.club/1g2a/lista5.m3u" },
+      { etiqueta: "Lista 6", url: "https://tecnotv.club/1g2a/lista6.m3u" }
+    ];
+
+    const LISTA7_URL = "https://tecnotv.club/1g2a/lista7.m3u";
+    const LISTA7_PASS = "Acom.26";
+    let lista7Desbloqueada = false;
+    let canalesLista7 = [];
+
     const URL_MX = "https://iptv-org.github.io/iptv/countries/mx.m3u";
     const URL_ENTERTAINMENT = "https://iptv-org.github.io/iptv/categories/entertainment.m3u";
     const URL_MOVIES = "https://iptv-org.github.io/iptv/categories/movies.m3u";
@@ -1410,7 +1541,7 @@
       { match: "amc thrillers", nombreOficial: "AMC Thrillers" }
     ];
 
-    // Canales promovidos desde EN VERIFICACIÓN
+    // Canales promovidos a Recomendados
     const PROMOVIDOS_VERIFICACION = [
       { match: "adn40|mx", nombreOficial: "ADN40|MX", etiqueta: "Noticias" },
       { match: "adn40", nombreOficial: "ADN40|MX", etiqueta: "Noticias" },
@@ -1421,12 +1552,14 @@
 
     const cache = {
       recomendados: null,
-      plex: null
+      plex: null,
+      verificacion: null
     };
 
     const indiceBloque = {
       recomendados: 0,
-      plex: 0
+      plex: 0,
+      verificacion: 0
     };
 
     let seccionActual = "recomendados";
@@ -1436,9 +1569,13 @@
     const buscar = document.getElementById("buscar");
     const btnRecomendados = document.getElementById("btnRecomendados");
     const btnPlex = document.getElementById("btnPlex");
+    const btnVerificacion = document.getElementById("btnVerificacion");
     const paginacion = document.getElementById("paginacion");
     const paginaInfo = document.getElementById("paginaInfo");
     const modal = document.getElementById("modal");
+    const modalPassword = document.getElementById("modalPassword");
+    const inputPasswordLista7 = document.getElementById("inputPasswordLista7");
+    const errorPasswordLista7 = document.getElementById("errorPasswordLista7");
     const titulo = document.getElementById("titulo");
     const videoEl = document.getElementById("videoEl");
 
@@ -1519,6 +1656,60 @@
       if (bitacoraSection) {
         bitacoraSection.scrollIntoView({ behavior: "smooth", block: "start" });
       }
+    }
+
+    /* 🔐 MODAL DE CONTRASEÑA PARA LISTA 7 */
+    function abrirModalPassword() {
+      if (!modalPassword) return;
+      errorPasswordLista7.textContent = "";
+      inputPasswordLista7.value = "";
+      modalPassword.classList.add("activo");
+      setTimeout(() => inputPasswordLista7.focus(), 80);
+    }
+
+    function cerrarModalPassword() {
+      if (!modalPassword) return;
+      modalPassword.classList.remove("activo");
+    }
+
+    async function confirmarPasswordLista7() {
+      const clave = (inputPasswordLista7.value || "").trim();
+      if (clave !== LISTA7_PASS) {
+        errorPasswordLista7.textContent = "Contraseña incorrecta. Intenta de nuevo.";
+        inputPasswordLista7.focus();
+        return;
+      }
+
+      errorPasswordLista7.style.color = "var(--cyan)";
+      errorPasswordLista7.textContent = "Cargando Lista 7...";
+
+      try {
+        const texto = await descargarLista(LISTA7_URL);
+        canalesLista7 = parsearM3U(texto, "Lista 7 (Privada)", true);
+        lista7Desbloqueada = true;
+
+        // Reconstruir cache.verificacion reemplazando la tarjeta bloqueada por los canales reales de Lista 7
+        const base = (cache.verificacion || []).filter(c => !c.esBloqueoLista7);
+        const vistos = new Set(base.map(c => c.url));
+        const nuevos = canalesLista7.filter(c => c.url && !vistos.has(c.url));
+        cache.verificacion = [...base, ...nuevos];
+
+        cerrarModalPassword();
+        errorPasswordLista7.style.color = "#f87171";
+        renderizar();
+      } catch (err) {
+        errorPasswordLista7.style.color = "#f87171";
+        errorPasswordLista7.textContent = "No se pudo descargar Lista 7 en este momento.";
+      }
+    }
+
+    if (inputPasswordLista7) {
+      inputPasswordLista7.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          confirmarPasswordLista7();
+        }
+      });
     }
 
     /* ❄️ NIEVE NAVIDEÑA */
@@ -1709,7 +1900,7 @@
         .replace(/\(opción\s*\d+\)/gi, "")
         .replace(/\(galavisión\)/gi, "")
         .replace(/\(vix\)/gi, "")
-        .replace(/\(directo\)|\(cloudflare\)/gi, "")
+        .replace(/\(directo\)|\(cloudflare\)|\(privada\)/gi, "")
         .replace(/\b(hd|fhd|sd|latino|mexico|mx|tv|canal|vix|fast|oficial|proxy|pluto|directo|cloudflare)\b/gi, " ")
         .replace(/[^a-z0-9]+/g, " ")
         .trim();
@@ -2187,6 +2378,36 @@
           ];
 
           sincronizarLogosCortina(cache.recomendados);
+        } else if (seccion === "verificacion") {
+          const resultados = await Promise.allSettled(
+            VERIFICACION_FUENTES.map(async (fuente) => {
+              const texto = await descargarLista(fuente.url);
+              return parsearM3U(texto, fuente.etiqueta, true);
+            })
+          );
+
+          const listas = resultados.filter((r) => r.status === "fulfilled").map((r) => r.value);
+          const vistos = new Set();
+          const combinados = listas.flat().filter((c) => {
+            if (!c.url || vistos.has(c.url)) return false;
+            vistos.add(c.url);
+            return true;
+          });
+
+          const tarjetaLista7 = {
+            nombre: "🔒 Desbloquear Lista 7",
+            logo: "",
+            categoria: "Contraseña requerida",
+            url: "",
+            esBloqueoLista7: true
+          };
+
+          if (lista7Desbloqueada) {
+            const extra7 = canalesLista7.filter((c) => c.url && !vistos.has(c.url));
+            cache.verificacion = [...combinados, ...extra7];
+          } else {
+            cache.verificacion = [...combinados, tarjetaLista7];
+          }
         } else {
           const res = await fetch(URL_PLEX);
           const texto = await res.text();
@@ -2204,6 +2425,7 @@
       indiceBloque[seccion] = 0;
       btnRecomendados.classList.toggle("activo", seccion === "recomendados");
       btnPlex.classList.toggle("activo", seccion === "plex");
+      btnVerificacion.classList.toggle("activo", seccion === "verificacion");
       cargarSeccion(seccion);
     }
 
@@ -2249,7 +2471,9 @@
         const logoWrap = document.createElement("div");
         logoWrap.className = "logo-wrap";
 
-        if (c.logo) {
+        if (c.esBloqueoLista7) {
+          logoWrap.innerHTML = `<span class="logo-fallback">🔒 L7</span>`;
+        } else if (c.logo) {
           const img = document.createElement("img");
           img.className = "canal-logo";
           img.src = c.logo;
@@ -2274,13 +2498,20 @@
         btn.appendChild(logoWrap);
         btn.appendChild(tag);
         btn.appendChild(nombre);
-        btn.onclick = () => abrir(c);
+        btn.onclick = () => {
+          if (c.esBloqueoLista7) {
+            abrirModalPassword();
+          } else {
+            abrir(c);
+          }
+        };
         grid.appendChild(btn);
       });
 
       const etiquetas = {
         plex: "VGA PLUS",
-        recomendados: "Recomendados"
+        recomendados: "Recomendados",
+        verificacion: "EN VERIFICACIÓN"
       };
       const etiquetaSeccion = etiquetas[seccionActual] || "Recomendados";
 
@@ -2338,9 +2569,13 @@
     }
 
     modal.addEventListener("click", (e) => { if (e.target === modal) cerrar(); });
+    if (modalPassword) {
+      modalPassword.addEventListener("click", (e) => { if (e.target === modalPassword) cerrarModalPassword(); });
+    }
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         cerrar();
+        cerrarModalPassword();
       }
     });
 
