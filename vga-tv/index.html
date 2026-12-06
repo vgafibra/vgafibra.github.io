@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v20</title>
+  <title>VGA TV · Panel Personal · v21</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1200,7 +1200,7 @@
           🎄 Edición Navideña · ¡Felices Fiestas!
         </div>
         <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-          🚀 Versión en curso: v20
+          🚀 Versión en curso: v21
         </button>
       </div>
 
@@ -1230,8 +1230,6 @@
     <!-- Pestañas -->
     <div class="tabs">
       <button id="btnRecomendados" type="button" class="tab-btn activo" onclick="cambiarSeccion('recomendados')">Recomendados</button>
-      <button id="btnPlex" type="button" class="tab-btn" onclick="cambiarSeccion('plex')">VGA PLUS</button>
-      <button id="btnMx" type="button" class="tab-btn" onclick="cambiarSeccion('mx')">MX</button>
     </div>
 
     <div class="search-container">
@@ -1252,7 +1250,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v20</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v21</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
       </div>
@@ -1262,7 +1260,7 @@
     <!-- 🎁 Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v20 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v21 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1302,13 +1300,22 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v20";
+    const VERSION_ACTUAL = "v21";
 
     const BITACORA_VERSIONES = [
       {
+        version: "v21",
+        estado: "Recomendados sin pestañas extra y nombres limpios",
+        actual: true,
+        cambios: [
+          "Se quitaron las pestañas MX y VGA PLUS; sus canales siguen disponibles dentro de Recomendados.",
+          "Los nombres de los canales ya no muestran calidad (720p, 1080p) ni etiquetas técnicas. Los canales con el mismo nombre se distinguen con (1), (2), etc., y se conservan todos."
+        ]
+      },
+      {
         version: "v20",
         estado: "Logo oficial de VGA Fibra",
-        actual: true,
+        actual: false,
         cambios: [
           "Se reemplazó el logotipo de texto del encabezado por el logo oficial de VGA Fibra.",
           "La pantalla de carga inicial muestra el logo oficial mientras se actualizan los canales y la cartelera."
@@ -1560,11 +1567,11 @@
     ];
 
     const RESTO_PLEX = [
-      { match: "milenio", nombreOficial: "Milenio Televisión" },
-      { match: "cops en espanol", nombreOficial: "Cops en Español" },
-      { match: "cops en español", nombreOficial: "Cops en Español" },
-      { match: "coops en espanol", nombreOficial: "Cops en Español" },
-      { match: "coops en español", nombreOficial: "Cops en Español" }
+      { match: "milenio", nombreOficial: "Milenio Televisión", etiqueta: "Noticias" },
+      { match: "cops en espanol", nombreOficial: "Cops en Español", etiqueta: "Entretenimiento" },
+      { match: "cops en español", nombreOficial: "Cops en Español", etiqueta: "Entretenimiento" },
+      { match: "coops en espanol", nombreOficial: "Cops en Español", etiqueta: "Entretenimiento" },
+      { match: "coops en español", nombreOficial: "Cops en Español", etiqueta: "Entretenimiento" }
     ];
 
     const PERMITIDOS_ENTERTAINMENT = [
@@ -1586,15 +1593,11 @@
     ];
 
     const cache = {
-      recomendados: null,
-      plex: null,
-      mx: null
+      recomendados: null
     };
 
     const indiceBloque = {
-      recomendados: 0,
-      plex: 0,
-      mx: 0
+      recomendados: 0
     };
 
     let seccionActual = "recomendados";
@@ -1603,8 +1606,6 @@
     const estado = document.getElementById("estado");
     const buscar = document.getElementById("buscar");
     const btnRecomendados = document.getElementById("btnRecomendados");
-    const btnPlex = document.getElementById("btnPlex");
-    const btnMx = document.getElementById("btnMx");
     const paginacion = document.getElementById("paginacion");
     const paginaInfo = document.getElementById("paginaInfo");
     const modal = document.getElementById("modal");
@@ -2209,6 +2210,51 @@
       return await resProxy.text();
     }
 
+    /* 🏷️ NOMBRES LIMPIOS: solo el nombre del canal, sin calidad ni etiquetas técnicas */
+    const NOMBRES_BASE_LIMPIOS = [
+      ["Disney Channel Latin América México", "Disney Channel"],
+      ["Canal 5 (Mexico) XET-TDT", "Canal 5"],
+      ["Nick Jr. Latin America", "Nick Jr."],
+      ["ADN40|MX", "ADN 40"]
+    ];
+
+    function limpiarNombreCanal(nombre) {
+      const original = (nombre || "").trim();
+      let n = original;
+      const base = NOMBRES_BASE_LIMPIOS.find(([inicio]) => n.startsWith(inicio));
+      if (base) n = base[1];
+      n = n
+        .replace(/\s*[\(\[][^\)\]]*[\)\]]/g, " ")
+        .replace(/\|\s*[\w ]+$/g, " ")
+        .replace(/\b(720p|1080p|480p|576p|2160p|4k|uhd|fhd|hd|sd)\b/gi, " ")
+        .replace(/\bxet-tdt\b/gi, " ")
+        .replace(/\s+(mx|cdmx|m[eé]xico)\s*$/gi, " ")
+        .replace(/\s+/g, " ")
+        .replace(/[\s\-–|·:]+$/g, "")
+        .trim();
+      return n || original;
+    }
+
+    function limpiarCatalogo(lista) {
+      const limpios = lista.map((c) => ({ ...c, nombre: limpiarNombreCanal(c.nombre) }));
+      const clave = (nombre) => nombre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+      const conteo = new Map();
+      limpios.forEach((c) => {
+        const k = clave(c.nombre);
+        conteo.set(k, (conteo.get(k) || 0) + 1);
+      });
+
+      const vistos = new Map();
+      return limpios.map((c) => {
+        const k = clave(c.nombre);
+        if (conteo.get(k) < 2) return c;
+        const n = (vistos.get(k) || 0) + 1;
+        vistos.set(k, n);
+        return { ...c, nombre: `${c.nombre} (${n})` };
+      });
+    }
+
     async function cargarSeccion(seccion) {
       estado.style.color = "var(--cyan)";
 
@@ -2248,11 +2294,11 @@
           const listaEnt = parsearM3U(txtEnt, "Entertainment");
           const listaMov = parsearM3U(txtMov, "Movies");
           const listaFree = parsearM3U(txtFree, "Free-TV");
-          cache.plex = parsearM3U(txtPlex, "VGA PLUS");
+          const listaPlex = parsearM3U(txtPlex, "VGA PLUS");
 
           const listaAlploxMx = resAlploxMx.status === "fulfilled" ? parsearM3U(resAlploxMx.value, "México", true) : [];
           const listaM3uclMx = resM3uclMx.status === "fulfilled" ? parsearM3U(resM3uclMx.value, "México", true) : [];
-          const poolPromovidos = [...listaAlploxMx, ...listaM3uclMx, ...listaMx, ...listaFree, ...cache.plex];
+          const poolPromovidos = [...listaAlploxMx, ...listaM3uclMx, ...listaMx, ...listaFree, ...listaPlex];
 
           const canalEstrellasMx = listaMx.find(item => item.nombre.toLowerCase().includes("las estrellas"));
           const logosRespaldo = {
@@ -2323,7 +2369,7 @@
               url: conProxy("http://187.245.231.226:8000/play/a0uz/index.m3u8")
             },
             ...filtrarLista(listaMx, AZTECA_MX, "TV Azteca", agregados, logosRespaldo),
-            ...filtrarLista(cache.plex, AZTECA_PLEX, "TV Azteca", agregados, logosRespaldo)
+            ...filtrarLista(listaPlex, AZTECA_PLEX, "TV Azteca", agregados, logosRespaldo)
           ];
 
           // 3. Imagen
@@ -2372,27 +2418,20 @@
             ...filtrarLista(poolPromovidos, PROMOVIDOS_VERIFICACION, "México", agregados, logosRespaldo),
             ...filtrarLista(listaMx, RESTO_MX, "México", agregados, logosRespaldo),
             ...filtrarLista(listaFree, RESTO_FREETV, "México", agregados, logosRespaldo),
-            ...filtrarLista(cache.plex, RESTO_PLEX, "VGA PLUS", agregados, logosRespaldo),
+            ...filtrarLista(listaPlex, RESTO_PLEX, "Varios", agregados, logosRespaldo),
             ...filtrarLista(listaEnt, PERMITIDOS_ENTERTAINMENT, "Entretenimiento", agregados, logosRespaldo),
             ...filtrarLista(listaMov, PERMITIDOS_MOVIES, "Películas", agregados, logosRespaldo)
           ];
 
-          cache.recomendados = [
+          cache.recomendados = limpiarCatalogo([
             ...bloqueTelevisa,
             ...bloqueAzteca,
             ...bloqueImagen,
             ...bloqueSeleccionMx,
             ...bloqueResto
-          ];
+          ]);
 
           sincronizarLogosCortina(cache.recomendados);
-        } else if (seccion === "mx") {
-          const texto = await descargarLista(URL_MX);
-          cache.mx = parsearM3U(texto, "MX", true);
-        } else {
-          const res = await fetch(URL_PLEX);
-          const texto = await res.text();
-          cache.plex = parsearM3U(texto, "VGA PLUS");
         }
         renderizar();
       } catch (e) {
@@ -2405,8 +2444,6 @@
       seccionActual = seccion;
       indiceBloque[seccion] = 0;
       btnRecomendados.classList.toggle("activo", seccion === "recomendados");
-      btnPlex.classList.toggle("activo", seccion === "plex");
-      btnMx.classList.toggle("activo", seccion === "mx");
       cargarSeccion(seccion);
     }
 
@@ -2482,9 +2519,7 @@
       });
 
       const etiquetas = {
-        plex: "VGA PLUS",
-        recomendados: "Recomendados",
-        mx: "MX"
+        recomendados: "Recomendados"
       };
       const etiquetaSeccion = etiquetas[seccionActual] || "Recomendados";
 
