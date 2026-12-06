@@ -711,4 +711,17 @@
       limpiar();
     }
 
-    modal.addEventListener("click", (e)
+    modal.addEventListener("click", (e) => { if (e.target === modal) cerrar(); });
+    modalBienvenida.addEventListener("click", (e) => { if (e.target === modalBienvenida) cerrarBienvenida(); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        cerrar();
+        cerrarBienvenida();
+      }
+    });
+
+    buscar.addEventListener("input", renderizar);
+    cargarSeccion("verificados");
+  </script>
+</body>
+</html>
