@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v47</title>
+  <title>VGA TV · Panel Personal · v48</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1194,7 +1194,7 @@
           🎄 Edición Navideña · ¡Felices Fiestas!
         </div>
         <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-          🚀 Versión en curso: v47
+          🚀 Versión en curso: v48
         </button>
       </div>
 
@@ -1233,6 +1233,15 @@
       <button id="btnFavoritos" type="button" class="tab-btn" onclick="cambiarSeccion('favoritos')">★ Favoritos</button>
     </div>
 
+    <!-- Selector desplegable exclusivo para auditar listas en Recién Agregados -->
+    <div id="selectorRecientesWrap" style="display:none;justify-content:center;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+      <label for="selectListaRecientes" style="font-size:0.84rem;font-weight:700;color:#00f5d4;">Auditar fuente:</label>
+      <select id="selectListaRecientes" onchange="cambiarFuenteRecientes(this.value)" style="padding:9px 14px;border-radius:12px;border:1px solid rgba(0,210,255,0.45);background:rgba(15,20,44,0.95);color:#fff;font-size:0.86rem;font-weight:600;outline:none;cursor:pointer;">
+        <option value="lista1">Lista 1 · OwnerPlugins/pluto-tv-m3u</option>
+        <option value="lista2">Lista 2 · i.mjh.nz/PlutoTV/mx.m3u8</option>
+      </select>
+    </div>
+
     <div class="search-container">
       <input id="buscar" class="buscador" type="search" placeholder="🔍 Buscar canal o categoría..." />
     </div>
@@ -1251,7 +1260,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v47</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v48</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
       </div>
@@ -1261,7 +1270,7 @@
     <!-- 🎁 Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v47 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v48 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1313,13 +1322,21 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v47";
+    const VERSION_ACTUAL = "v48";
 
     const BITACORA_VERSIONES = [
       {
+        version: "v48",
+        estado: "Selector desplegable en Recién Agregados para auditar Lista 1 (OwnerPlugins/pluto-tv-m3u) y Lista 2 (i.mjh.nz/PlutoTV/mx.m3u)",
+        actual: true,
+        cambios: [
+          "Se agregó un selector desplegable en la pestaña Recién Agregados para separar los canales de Lista 1 y Lista 2 y auditar cuáles funcionan."
+        ]
+      },
+      {
         version: "v47",
         estado: "Recién Agregados con Canal 5 y Canal de las Estrellas + lista plutotv_mx.m3u",
-        actual: true,
+        actual: false,
         cambios: [
           "En Recién Agregados se conservaron únicamente Canal 5 y Canal de las Estrellas, reemplazando el resto por la lista https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/plutotv_mx.m3u."
         ]
@@ -1520,7 +1537,9 @@
 
     const CANALES_DIRECTOS_NUEVOS = [];
 
-    const URL_PLUTO_MX = "https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/plutotv_mx.m3u";
+    const URL_LISTA1_OWNERPLUGINS = "https://raw.githubusercontent.com/OwnerPlugins/pluto-tv-m3u/main/playlist.m3u";
+    const URL_LISTA2_MJH = "https://i.mjh.nz/PlutoTV/mx.m3u8";
+    let fuenteRecientesActual = "lista1";
 
     const CANALES_RECIEN_AGREGADOS = [
       {
@@ -1692,7 +1711,7 @@
 
     const cache = {
       recomendados: null,
-      recien_agregados: null,
+      recien_agregados: { lista1: null, lista2: null },
       plex: null,
       favoritos: null
     };
@@ -2482,7 +2501,13 @@
     async function cargarSeccion(seccion) {
       estado.style.color = "var(--cyan)";
 
-      if (cache[seccion] !== null) {
+      if (seccion === "recien_agregados") {
+        const f = fuenteRecientesActual || "lista1";
+        if (cache.recien_agregados && Array.isArray(cache.recien_agregados[f])) {
+          renderizar();
+          return;
+        }
+      } else if (cache[seccion] !== null) {
         renderizar();
         return;
       }
@@ -2704,12 +2729,38 @@
           ];
           cache.plex = completarLogos(limpiarCatalogo([...filtradaPlex, ...extraPlex]), cache.recomendados || []);
         } else if (seccion === "recien_agregados") {
-          const resPluto = await descargarLista(URL_PLUTO_MX);
-          const listaPluto = parsearM3U(resPluto, "Pluto TV MX", true);
-          cache.recien_agregados = completarLogos(
-            limpiarCatalogo([...CANALES_RECIEN_AGREGADOS, ...listaPluto]),
-            [...listaPluto, ...(cache.recomendados || [])]
-          );
+          if (!cache.recien_agregados || typeof cache.recien_agregados !== "object") {
+            cache.recien_agregados = { lista1: null, lista2: null };
+          }
+          const fuente = fuenteRecientesActual || "lista1";
+          if (cache.recien_agregados[fuente] === null) {
+            if (fuente === "lista1") {
+              const candidatosLista1 = [
+                URL_LISTA1_OWNERPLUGINS,
+                "https://raw.githubusercontent.com/OwnerPlugins/pluto-tv-m3u/main/pluto.m3u",
+                "https://raw.githubusercontent.com/OwnerPlugins/pluto-tv-m3u/main/plutotv.m3u"
+              ];
+              let textoL1 = "";
+              for (const uL1 of candidatosLista1) {
+                try {
+                  textoL1 = await descargarLista(uL1);
+                  if (textoL1 && textoL1.trim()) break;
+                } catch (_) {}
+              }
+              const parsedL1 = textoL1 ? parsearM3U(textoL1, "Lista 1 · OwnerPlugins", true) : [];
+              cache.recien_agregados.lista1 = completarLogos(
+                limpiarCatalogo([...CANALES_RECIEN_AGREGADOS, ...parsedL1]),
+                [...parsedL1, ...(cache.recomendados || [])]
+              );
+            } else {
+              const textoL2 = await descargarLista(URL_LISTA2_MJH);
+              const parsedL2 = parsearM3U(textoL2, "Lista 2 · mjh.nz MX", true);
+              cache.recien_agregados.lista2 = completarLogos(
+                limpiarCatalogo([...CANALES_RECIEN_AGREGADOS, ...parsedL2]),
+                [...parsedL2, ...(cache.recomendados || [])]
+              );
+            }
+          }
         } else if (seccion === "favoritos") {
           cache.favoritos = cargarFavoritos();
         }
@@ -2730,12 +2781,26 @@
       if (btnRecienAgregados) btnRecienAgregados.classList.toggle("activo", seccion === "recien_agregados");
       btnPlex.classList.toggle("activo", seccion === "plex");
       if (btnFavoritos) btnFavoritos.classList.toggle("activo", seccion === "favoritos");
+      const selWrap = document.getElementById("selectorRecientesWrap");
+      if (selWrap) selWrap.style.display = seccion === "recien_agregados" ? "flex" : "none";
       cargarSeccion(seccion);
+    }
+
+    function cambiarFuenteRecientes(fuente) {
+      fuenteRecientesActual = fuente === "lista2" ? "lista2" : "lista1";
+      indiceBloque.recien_agregados = 0;
+      const sel = document.getElementById("selectListaRecientes");
+      if (sel) sel.value = fuenteRecientesActual;
+      if (seccionActual === "recien_agregados") {
+        cargarSeccion("recien_agregados");
+      }
     }
 
     function siguienteBloque() {
       const filtro = buscar.value.trim().toLowerCase();
-      const origen = cache[seccionActual] || [];
+      const origen = seccionActual === "recien_agregados"
+        ? ((cache.recien_agregados && cache.recien_agregados[fuenteRecientesActual]) || [])
+        : (cache[seccionActual] || []);
       const filtrados = origen.filter(c =>
         !filtro || c.nombre.toLowerCase().includes(filtro) || c.categoria.toLowerCase().includes(filtro)
       );
@@ -2750,7 +2815,9 @@
 
     function renderizar() {
       const filtro = buscar.value.trim().toLowerCase();
-      const origen = cache[seccionActual] || [];
+      const origen = seccionActual === "recien_agregados"
+        ? ((cache.recien_agregados && cache.recien_agregados[fuenteRecientesActual]) || [])
+        : (cache[seccionActual] || []);
 
       const filtrados = origen.filter(c =>
         !filtro || c.nombre.toLowerCase().includes(filtro) || c.categoria.toLowerCase().includes(filtro)
