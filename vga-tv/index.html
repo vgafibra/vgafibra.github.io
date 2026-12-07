@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v44</title>
+  <title>VGA TV · Panel Personal · v45</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1194,7 +1194,7 @@
           🎄 Edición Navideña · ¡Felices Fiestas!
         </div>
         <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-          🚀 Versión en curso: v44
+          🚀 Versión en curso: v45
         </button>
       </div>
 
@@ -1250,7 +1250,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v44</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v45</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
       </div>
@@ -1260,7 +1260,7 @@
     <!-- 🎁 Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v44 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v45 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1305,12 +1305,22 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v44";
+    const VERSION_ACTUAL = "v45";
 
     const BITACORA_VERSIONES = [
       {
-        version: "v44",
+        version: "v45",
+        estado: "Ajustes de catálogo: retirado Canal 5 (2) y reubicados canales entre Recomendados y VGA PLUS",
         actual: true,
+        cambios: [
+          "Se retiró Canal 5 (2) para dejar una sola entrada de Canal 5.",
+          "Se movieron AyM Deportes, Cine Premium y Cine Familiar a VGA PLUS.",
+          "Se movieron C4 en Alerta, MasterChef, Naturaleza, Naturaleza Salvaje y PeliMex de VGA PLUS a Recomendados."
+        ]
+      },
+      {
+        version: "v44",
+        actual: false,
         cambios: [
         ]
       },
@@ -2490,7 +2500,6 @@
             ...agregarDeMx(["disney channel"], "Disney Channel Latin América México (720p)", "Infantil"),
             ...agregarDeMx(["azteca 7"], "Azteca 7 (1080p)", "TV Azteca"),
             ...agregarDeMx(["bandamax"], "Bandamax (1080p)", "Música"),
-            ...agregarDeMx(["xet-tdt", "canal 5"], "Canal 5 (Mexico) XET-TDT (1080p)", "Televisa"),
             ...agregarDeMx(["canal 22"], "Canal 22 Nacional (720p)", "México"),
             ...agregarDeMx(["cinelatino"], "CineLatino (720p)", "Películas"),
             ...agregarDeMx(["fox"], "FOX (1080p)", "Entretenimiento"),
@@ -2539,8 +2548,29 @@
             ...filtrarLista(listaMx, IMAGEN_MX, "Imagen", agregados, logosRespaldo)
           ];
 
+          const patronesDesdePlex = [
+            { rx: /c4 en alerta/i, cat: "Noticias" },
+            { rx: /masterchef/i, cat: "Entretenimiento" },
+            { rx: /naturaleza salvaje/i, cat: "Documentales" },
+            { rx: /\bnaturaleza\b/i, cat: "Documentales" },
+            { rx: /pelimex/i, cat: "Películas" }
+          ];
+          const movidosDesdePlex = [];
+          for (const regla of patronesDesdePlex) {
+            const match = listaPlex.find((item) => regla.rx.test(item.nombre || ""));
+            if (match && !movidosDesdePlex.some((m) => m.url === match.url)) {
+              movidosDesdePlex.push({
+                nombre: match.nombre,
+                logo: match.logo || "",
+                categoria: regla.cat,
+                url: match.url
+              });
+            }
+          }
+
           // 4. Resto de canales + canales verificados + promovidos (ADN40|MX, Multimedios CDMX, Teleritmo MX)
           const bloqueResto = [
+            ...movidosDesdePlex,
             {
               nombre: "Investigation Discovery",
               logo: LOGO_ID,
@@ -2552,24 +2582,6 @@
               logo: "",
               categoria: "Deportes",
               url: conProxy("https://streaming-live-fcdn.api.prd.univisionnow.com/zona/zona.isml/hls/zona.m3u8")
-            },
-            {
-              nombre: "AyM Deportes",
-              logo: "",
-              categoria: "Deportes",
-              url: conProxy("https://aym-as.otteravision.com/aym/as/as.m3u8")
-            },
-            {
-              nombre: "Cine Premium",
-              logo: "",
-              categoria: "Películas",
-              url: conProxy("http://181.78.8.199:8000/play/a09q/index.m3u8?hls")
-            },
-            {
-              nombre: "Cine Familiar",
-              logo: "",
-              categoria: "Películas",
-              url: conProxy("http://181.78.8.199:8000/play/a09p/index.m3u8?hls")
             },
             ...filtrarLista(poolPromovidos, PROMOVIDOS_VERIFICACION, "México", agregados, logosRespaldo),
             ...filtrarLista(listaMx, RESTO_MX, "México", agregados, logosRespaldo),
@@ -2592,7 +2604,38 @@
         } else if (seccion === "plex") {
           const res = await fetch(URL_PLEX);
           const texto = await res.text();
-          cache.plex = completarLogos(limpiarCatalogo(parsearM3U(texto, "VGA PLUS")), cache.recomendados || []);
+          const basePlex = parsearM3U(texto, "VGA PLUS");
+          const patronesMoverARecom = [
+            /c4 en alerta/i,
+            /masterchef/i,
+            /naturaleza salvaje/i,
+            /\bnaturaleza\b/i,
+            /pelimex/i
+          ];
+          const filtradaPlex = basePlex.filter(
+            (c) => !patronesMoverARecom.some((rx) => rx.test(c.nombre || ""))
+          );
+          const extraPlex = [
+            {
+              nombre: "AyM Deportes",
+              logo: "",
+              categoria: "VGA PLUS",
+              url: conProxy("https://aym-as.otteravision.com/aym/as/as.m3u8")
+            },
+            {
+              nombre: "Cine Premium",
+              logo: "",
+              categoria: "VGA PLUS",
+              url: conProxy("http://181.78.8.199:8000/play/a09q/index.m3u8?hls")
+            },
+            {
+              nombre: "Cine Familiar",
+              logo: "",
+              categoria: "VGA PLUS",
+              url: conProxy("http://181.78.8.199:8000/play/a09p/index.m3u8?hls")
+            }
+          ];
+          cache.plex = completarLogos(limpiarCatalogo([...filtradaPlex, ...extraPlex]), cache.recomendados || []);
         } else if (seccion === "favoritos") {
           cache.favoritos = cargarFavoritos();
         }
