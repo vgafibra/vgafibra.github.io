@@ -2719,7 +2719,7 @@
             }
           ];
           cache.plex = completarLogos(limpiarCatalogo([...filtradaPlex, ...extraPlex]), cache.recomendados || []);
- else if (seccion === "favoritos") {
+        } else if (seccion === "favoritos") {
           cache.favoritos = cargarFavoritos();
         }
         renderizar();
