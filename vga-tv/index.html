@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v45</title>
+  <title>VGA TV · Panel Personal · v46</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1194,7 +1194,7 @@
           🎄 Edición Navideña · ¡Felices Fiestas!
         </div>
         <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-          🚀 Versión en curso: v45
+          🚀 Versión en curso: v46
         </button>
       </div>
 
@@ -1228,6 +1228,7 @@
     <!-- Pestañas -->
     <div class="tabs">
       <button id="btnRecomendados" type="button" class="tab-btn activo" onclick="cambiarSeccion('recomendados')">Recomendados</button>
+      <button id="btnRecienAgregados" type="button" class="tab-btn" onclick="cambiarSeccion('recien_agregados')">Recién Agregados</button>
       <button id="btnPlex" type="button" class="tab-btn" onclick="cambiarSeccion('plex')">VGA PLUS</button>
       <button id="btnFavoritos" type="button" class="tab-btn" onclick="cambiarSeccion('favoritos')">★ Favoritos</button>
     </div>
@@ -1250,7 +1251,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v45</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v46</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
       </div>
@@ -1260,17 +1261,24 @@
     <!-- 🎁 Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v45 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v46 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
   <!-- ⏳ Pantalla de carga inicial: se oculta cuando la lista y la cartelera están listas -->
   <div id="cargaInicial" class="carga-inicial" role="status" aria-live="polite">
-    <div class="carga-caja">
+    <div class="carga-caja" style="max-width:420px;width:100%;">
       <div class="carga-logo" role="img" aria-label="VGA Fibra"></div>
+      <div style="display:inline-block;margin-bottom:12px;padding:6px 14px;border-radius:999px;background:linear-gradient(90deg,rgba(0,245,212,0.16),rgba(0,210,255,0.18));border:1px solid rgba(0,245,212,0.45);color:#00f5d4;font-size:0.82rem;font-weight:800;letter-spacing:0.3px;">
+        🎁 Beneficio gratis hasta enero 2027
+      </div>
       <div class="carga-spinner" aria-hidden="true"></div>
       <p class="carga-titulo">Preparando tu panel…</p>
-      <p id="cargaDetalle" class="carga-detalle">Actualizando canales y cartelera</p>
+      <p id="cargaDetalle" class="carga-detalle">Actualizando canales y guía de programación</p>
+      <div style="margin-top:14px;width:100%;height:8px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;">
+        <div id="cargaProgresoBar" style="height:100%;width:10%;background:linear-gradient(90deg,#00f5d4,#00d2ff,#9d4edd);transition:width 0.35s ease;"></div>
+      </div>
+      <p id="cargaPorcentaje" style="margin:6px 0 0;font-size:0.78rem;font-weight:700;color:#00d2ff;">Guía de programación: 10%</p>
     </div>
   </div>
 
@@ -1305,13 +1313,22 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v45";
+    const VERSION_ACTUAL = "v46";
 
     const BITACORA_VERSIONES = [
       {
+        version: "v46",
+        estado: "Pestaña Recién Agregados, aviso de beneficio hasta enero 2027 y barra de progreso EPG en carga inicial",
+        actual: true,
+        cambios: [
+          "Se agregó la pestaña RECIÉN AGREGADOS con Canal 5, ViX Novelas en Familia, ViX Novelas de Oro, Pluto TV Series de Sci-Fi, Pluto TV Series de Otros Continentes, Pluto TV Series de Drama y Canal de las Estrellas.",
+          "En la pantalla de carga inicial ahora se muestra el aviso 'Beneficio gratis hasta enero 2027' junto con una barra de progreso real de la descarga de canales y la guía EPG."
+        ]
+      },
+      {
         version: "v45",
         estado: "Ajustes de catálogo: retirado Canal 5 (2) y reubicados canales entre Recomendados y VGA PLUS",
-        actual: true,
+        actual: false,
         cambios: [
           "Se retiró Canal 5 (2) para dejar una sola entrada de Canal 5.",
           "Se movieron AyM Deportes, Cine Premium y Cine Familiar a VGA PLUS.",
@@ -1495,6 +1512,51 @@
 
     const CANALES_DIRECTOS_NUEVOS = [];
 
+    const CANALES_RECIEN_AGREGADOS = [
+      {
+        nombre: "Canal 5",
+        logo: LOGO_CANAL5,
+        categoria: "Recién Agregados",
+        url: "https://video0.rogohosting.com:19360/tvcozumel/tvcozumel.m3u8"
+      },
+      {
+        nombre: "ViX Novelas en Familia",
+        logo: "",
+        categoria: "Recién Agregados",
+        url: "https://jmp2.uk/rok-1d889b474b205fe385a2c552aa909b94.m3u8"
+      },
+      {
+        nombre: "ViX Novelas de Oro",
+        logo: "",
+        categoria: "Recién Agregados",
+        url: "https://jmp2.uk/rok-ab6cd6569bf6557a8c5d9798cfce202b.m3u8"
+      },
+      {
+        nombre: "Pluto TV Series de Sci-Fi",
+        logo: "",
+        categoria: "Recién Agregados",
+        url: "https://jmp2.uk/plu-65662f8a2c46f300088a84cc.m3u8"
+      },
+      {
+        nombre: "Pluto TV Series de Otros Continentes",
+        logo: "",
+        categoria: "Recién Agregados",
+        url: "https://jmp2.uk/plu-6806d570c178637410ae4962.m3u8"
+      },
+      {
+        nombre: "Pluto TV Series de Drama",
+        logo: "",
+        categoria: "Recién Agregados",
+        url: "https://jmp2.uk/plu-655f636d954b020008c93299.m3u8"
+      },
+      {
+        nombre: "Canal de las Estrellas",
+        logo: "",
+        categoria: "Recién Agregados",
+        url: conProxy("http://181.78.8.199:8000/play/a0cx/index.m3u8")
+      }
+    ];
+
     // Orden tipo Sky: 1) Televisa, 2) Azteca, 3) Imagen, 4) Resto de canales
     const TELEVISA_MX = [
       { match: "las estrellas", nombreOficial: "Las Estrellas" },
@@ -1650,12 +1712,14 @@
 
     const cache = {
       recomendados: null,
+      recien_agregados: null,
       plex: null,
       favoritos: null
     };
 
     const indiceBloque = {
       recomendados: 0,
+      recien_agregados: 0,
       plex: 0,
       favoritos: 0
     };
@@ -1666,6 +1730,7 @@
     const estado = document.getElementById("estado");
     const buscar = document.getElementById("buscar");
     const btnRecomendados = document.getElementById("btnRecomendados");
+    const btnRecienAgregados = document.getElementById("btnRecienAgregados");
     const btnPlex = document.getElementById("btnPlex");
     const btnFavoritos = document.getElementById("btnFavoritos");
     const paginacion = document.getElementById("paginacion");
@@ -2076,45 +2141,67 @@
       });
     }
 
+    function actualizarProgresoCarga(porcentaje, texto) {
+      const bar = document.getElementById("cargaProgresoBar");
+      const lbl = document.getElementById("cargaPorcentaje");
+      const det = document.getElementById("cargaDetalle");
+      if (bar) bar.style.width = `${Math.min(100, Math.max(0, porcentaje))}%`;
+      if (lbl) lbl.textContent = `Guía de programación: ${Math.min(100, Math.max(0, porcentaje))}%`;
+      if (texto && det) det.textContent = texto;
+    }
+
     async function asegurarEpgCargada() {
-      if (epgStore.loaded) return true;
+      if (epgStore.loaded) {
+        actualizarProgresoCarga(100, "Guía de programación lista");
+        return true;
+      }
       if (epgStore.loading) return epgStore.loading;
 
       epgStore.loading = (async () => {
+        actualizarProgresoCarga(25, "Descargando guía de programación...");
         try {
           const resXml = await fetch(EPG_XML_URL);
           if (resXml.ok) {
+            actualizarProgresoCarga(65, "Procesando horarios de programación...");
             const txt = await resXml.text();
             await cederPantalla();
             indexarXmltv(txt);
+            actualizarProgresoCarga(100, "Guía de programación lista");
             return true;
           }
         } catch (_) {}
 
         const gzUrls = [EPG_GZ_URL, EPG_LITE_GZ_URL];
-        for (const gzUrl of gzUrls) {
+        for (let i = 0; i < gzUrls.length; i++) {
+          const gzUrl = gzUrls[i];
           try {
+            actualizarProgresoCarga(45 + i * 20, "Descargando guía comprimida...");
             const resGz = await fetch(gzUrl);
             if (resGz.ok) {
               const buf = await resGz.arrayBuffer();
+              actualizarProgresoCarga(75, "Descomprimiendo guía de programación...");
               const xmlText = await descomprimirGzip(buf);
               await cederPantalla();
               indexarXmltv(xmlText);
+              actualizarProgresoCarga(100, "Guía de programación lista");
               return true;
             }
           } catch (_) {}
         }
 
         try {
+          actualizarProgresoCarga(80, "Sincronizando guía por respaldo...");
           const resProxy = await fetch(conProxy(EPG_XML_URL));
           if (resProxy.ok) {
             const txt = await resProxy.text();
             await cederPantalla();
             indexarXmltv(txt);
+            actualizarProgresoCarga(100, "Guía de programación lista");
             return true;
           }
         } catch (_) {}
 
+        actualizarProgresoCarga(100, "Continuando sin guía horaria");
         return false;
       })();
 
@@ -2636,6 +2723,11 @@
             }
           ];
           cache.plex = completarLogos(limpiarCatalogo([...filtradaPlex, ...extraPlex]), cache.recomendados || []);
+        } else if (seccion === "recien_agregados") {
+          cache.recien_agregados = completarLogos(
+            limpiarCatalogo([...CANALES_RECIEN_AGREGADOS]),
+            cache.recomendados || []
+          );
         } else if (seccion === "favoritos") {
           cache.favoritos = cargarFavoritos();
         }
@@ -2653,6 +2745,7 @@
         cache.favoritos = cargarFavoritos();
       }
       btnRecomendados.classList.toggle("activo", seccion === "recomendados");
+      if (btnRecienAgregados) btnRecienAgregados.classList.toggle("activo", seccion === "recien_agregados");
       btnPlex.classList.toggle("activo", seccion === "plex");
       if (btnFavoritos) btnFavoritos.classList.toggle("activo", seccion === "favoritos");
       cargarSeccion(seccion);
@@ -2742,6 +2835,7 @@
       const etiquetas = {
         plex: "VGA PLUS",
         recomendados: "Recomendados",
+        recien_agregados: "Recién Agregados",
         favoritos: "Favoritos"
       };
       const etiquetaSeccion = etiquetas[seccionActual] || "Recomendados";
@@ -2882,14 +2976,14 @@
     }
 
     async function iniciarPanel() {
-      if (cargaDetalle) cargaDetalle.textContent = "Actualizando lista de canales";
+      actualizarProgresoCarga(15, "Actualizando lista de canales y guía de programación...");
       const listaInicial = cargarSeccion("recomendados");
-
-      if (cargaDetalle) cargaDetalle.textContent = "Actualizando cartelera de programas";
       const cartelera = asegurarEpgCargada().catch(() => false);
 
       const limite = new Promise((resolve) => setTimeout(resolve, TIEMPO_MAX_CARGA_MS));
       await Promise.race([Promise.allSettled([listaInicial, cartelera]), limite]);
+      actualizarProgresoCarga(100, "Panel listo");
+      await new Promise((resolve) => setTimeout(resolve, 250));
       ocultarCargaInicial();
     }
 
