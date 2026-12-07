@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v47</title>
+  <title>VGA TV · Panel Personal · v48</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1024,7 +1024,7 @@
           🎄 Edición Navideña · ¡Felices Fiestas!
         </div>
         <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-          🚀 Versión en curso: v47
+          🚀 Versión en curso: v48
         </button>
       </div>
 
@@ -1054,8 +1054,7 @@
     </div>
 
     <div class="tabs">
-      <button id="btnRecomendados" type="button" class="tab-btn activo" onclick="cambiarSeccion('recomendados')">Recomendados</button>
-      <button id="btnRecienAgregados" type="button" class="tab-btn" onclick="cambiarSeccion('recien_agregados')">Recién Agregados</button>
+      <button id="btnRecomendados" type="button" class="tab-btn activo" onclick="cambiarSeccion('recomendados')">Principal</button>
       <button id="btnPlex" type="button" class="tab-btn" onclick="cambiarSeccion('plex')">VGA PLUS</button>
       <button id="btnFavoritos" type="button" class="tab-btn" onclick="cambiarSeccion('favoritos')">★ Favoritos</button>
     </div>
@@ -1077,7 +1076,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v47</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v48</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
       </div>
@@ -1086,7 +1085,7 @@
 
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v47 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v48 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1136,41 +1135,27 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v47";
+    const VERSION_ACTUAL = "v48";
 
     const BITACORA_VERSIONES = [
       {
-        version: "v47",
-        estado: "Nuevos canales de Tecnotv, HBO, Sony y 3 opciones de Las Estrellas en Recién Agregados vía conProxy()",
+        version: "v48",
+        estado: "Eliminación de Recién Agregados, renombrado a Principal e integración de canales exitosos de Tecnotv y HBO",
         actual: true,
         cambios: [
-          "Se actualizó CANALES_RECIEN_AGREGADOS con Sony Acción, Sony Cine, Sony Éxitos, Sony One Comedy, HBO, Canal 5, Claro Cinema, Golden Plus y las 3 opciones de Las Estrellas, todas envueltas en conProxy().",
+          "Se eliminó por completo la pestaña 'Recién Agregados' y su estado asociado.",
+          "Se renombró la pestaña 'Recomendados' a 'Principal' manteniéndola activa por defecto.",
+          "Se integraron en 'Principal' los 8 canales exitosos (Sony Acción, Sony Cine, Sony Éxitos, Sony One Comedy, HBO, Canal 5, Claro Cinema y Golden Plus) con conProxy(), retirando las opciones fallidas de Las Estrellas.",
           "Se conservó la lógica del Cloudflare Worker y las funciones existentes del portal."
         ]
       },
       {
-        version: "v50",
-        estado: "Eliminada pestaña de pruebas/recientes y agregadas opciones (2) de Canal 5 y Canal de las Estrellas en Recomendados",
+        version: "v47",
+        estado: "Nuevos canales de Tecnotv, HBO, Sony y 3 opciones de Las Estrellas en Recién Agregados vía conProxy()",
         actual: false,
         cambios: [
-          "Se retiró la pestaña y selector de listas externas que no cargaron.",
-          "Se agregaron Canal 5 (2) y Canal de las Estrellas (2) dentro de Recomendados."
-        ]
-      },
-      {
-        version: "v49",
-        estado: "Respaldo de descarga para Lista 2 y conservación de canales directos si la fuente externa falla",
-        actual: false,
-        cambios: [
-          "Se agregaron rutas de respaldo para Lista 2 (i.mjh.nz/PlutoTV/mx.m3u8, mx.m3u y plutotv_mx.m3u) y se conservan los canales directos si el origen externo rechaza o tarda en responder."
-        ]
-      },
-      {
-        version: "v48",
-        estado: "Selector desplegable en Recién Agregados para auditar Lista 1 (OwnerPlugins/pluto-tv-m3u) y Lista 2 (i.mjh.nz/PlutoTV/mx.m3u)",
-        actual: false,
-        cambios: [
-          "Se agregó un selector desplegable en la pestaña Recién Agregados para separar los canales de Lista 1 y Lista 2 y auditar cuáles funcionan."
+          "Se actualizó CANALES_RECIEN_AGREGADOS con Sony Acción, Sony Cine, Sony Éxitos, Sony One Comedy, HBO, Canal 5, Claro Cinema, Golden Plus y las 3 opciones de Las Estrellas, todas envueltas en conProxy().",
+          "Se conservó la lógica del Cloudflare Worker y las funciones existentes del portal."
         ]
       }
     ];
@@ -1318,24 +1303,6 @@
         logo: "",
         categoria: "Películas",
         url: conProxy("http://45.5.118.152:8000/play/a03p/index.m3u8")
-      },
-      {
-        nombre: "Las Estrellas",
-        logo: "",
-        categoria: "Televisa",
-        url: conProxy("https://channel01-onlymex.akamaized.net/hls/live/2022749/event01/index.m3u8")
-      },
-      {
-        nombre: "Las Estrellas (Opción 2)",
-        logo: "",
-        categoria: "Televisa",
-        url: conProxy("https://channel01-onlymex.akamaized.net/hls/live/2022749/event01/index_1.m3u8")
-      },
-      {
-        nombre: "Las Estrellas (Opción 3)",
-        logo: "",
-        categoria: "Televisa",
-        url: conProxy("https://channel01-onlymex.akamaized.net/hls/live/2022749/event01/index_4.m3u8")
       }
     ];
 
@@ -1492,14 +1459,12 @@
 
     const cache = {
       recomendados: null,
-      recien_agregados: null,
       plex: null,
       favoritos: null
     };
 
     const indiceBloque = {
       recomendados: 0,
-      recien_agregados: 0,
       plex: 0,
       favoritos: 0
     };
@@ -1510,7 +1475,6 @@
     const estado = document.getElementById("estado");
     const buscar = document.getElementById("buscar");
     const btnRecomendados = document.getElementById("btnRecomendados");
-    const btnRecienAgregados = document.getElementById("btnRecienAgregados");
     const btnPlex = document.getElementById("btnPlex");
     const btnFavoritos = document.getElementById("btnFavoritos");
     const paginacion = document.getElementById("paginacion");
@@ -2444,20 +2408,18 @@
             ...CANALES_DIRECTOS_NUEVOS
           ];
 
-          cache.recomendados = completarLogos(limpiarCatalogo([
+          const listaCompleta = [
             ...bloqueTelevisa,
             ...bloqueAzteca,
             ...bloqueImagen,
             ...bloqueSeleccionMx,
-            ...bloqueResto
-          ]), [...poolPromovidos, ...listaEnt, ...listaMov]);
+            ...bloqueResto,
+            ...CANALES_RECIEN_AGREGADOS
+          ];
+
+          cache.recomendados = completarLogos(limpiarCatalogo(listaCompleta), [...poolPromovidos, ...listaEnt, ...listaMov]);
 
           sincronizarLogosCortina(cache.recomendados);
-        } else if (seccion === "recien_agregados") {
-          cache.recien_agregados = completarLogos(
-            limpiarCatalogo([...CANALES_RECIEN_AGREGADOS]),
-            cache.recomendados || []
-          );
         } else if (seccion === "plex") {
           const res = await fetch(URL_PLEX);
           const texto = await res.text();
@@ -2510,7 +2472,6 @@
         cache.favoritos = cargarFavoritos();
       }
       btnRecomendados.classList.toggle("activo", seccion === "recomendados");
-      if (btnRecienAgregados) btnRecienAgregados.classList.toggle("activo", seccion === "recien_agregados");
       btnPlex.classList.toggle("activo", seccion === "plex");
       if (btnFavoritos) btnFavoritos.classList.toggle("activo", seccion === "favoritos");
       cargarSeccion(seccion);
@@ -2599,11 +2560,10 @@
 
       const etiquetas = {
         plex: "VGA PLUS",
-        recomendados: "Recomendados",
-        recien_agregados: "Recién Agregados",
+        recomendados: "Principal",
         favoritos: "Favoritos"
       };
-      const etiquetaSeccion = etiquetas[seccionActual] || "Recomendados";
+      const etiquetaSeccion = etiquetas[seccionActual] || "Principal";
 
       if (totalEncontrados > TAMANO_BLOQUE) {
         const fin = inicio + visibles.length;
