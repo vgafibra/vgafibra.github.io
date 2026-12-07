@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v43</title>
+  <title>VGA TV · Panel Personal · v44</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1194,7 +1194,7 @@
           🎄 Edición Navideña · ¡Felices Fiestas!
         </div>
         <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-          🚀 Versión en curso: v43
+          🚀 Versión en curso: v44
         </button>
       </div>
 
@@ -1251,7 +1251,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v43</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v44</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
       </div>
@@ -1261,7 +1261,7 @@
     <!-- 🎁 Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v43 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v44 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1306,13 +1306,21 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v43";
+    const VERSION_ACTUAL = "v44";
 
     const BITACORA_VERSIONES = [
       {
+        version: "v44",
+        estado: "Conservado Alcarria TV y agregada lista LITUATUI Mexico.m3u",
+        actual: true,
+        cambios: [
+          "Se retiraron los demás canales de prueba dejando únicamente Alcarria TV y se integró https://raw.githubusercontent.com/LITUATUI/M3UPT/main/M3U/Mexico.m3u."
+        ]
+      },
+      {
         version: "v43",
         estado: "Pestaña 🧪 Pruebas con listas LITUATUI, AndresIvan, Free-TV y canales directos",
-        actual: true,
+        actual: false,
         cambios: [
           "Se incorporó la pestaña 🧪 Pruebas cargando listas M3U de LITUATUI, AndresIvan y Free-TV México junto con los nuevos canales directos (Deportes, Películas/Series y Anime Ottera TV)."
         ]
@@ -1480,69 +1488,13 @@
     const URL_LITUATUI = "https://raw.githubusercontent.com/LITUATUI/M3UPT/main/M3U/Mexico.m3u";
     const URL_ANDRES = "https://raw.githubusercontent.com/AndresIvan/IPTV-LATAM/main/lista.m3u";
 
+    // 📺 Canal directo conservado de la tanda de pruebas (Alcarria TV)
     const CANALES_DIRECTOS_NUEVOS = [
-      // --- DEPORTES (Nuevas IPs y CDNs) ---
       {
-        nombre: "Fox Sports 1 (Nueva IP)",
+        nombre: "Alcarria TV",
         logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://200.115.120.1:8000/play/a00a/index.m3u8")
-      },
-      {
-        nombre: "ESPN 2 (Nueva IP)",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://181.119.124.150:8000/play/a00a/index.m3u8")
-      },
-      {
-        nombre: "TUDN USA",
-        logo: "",
-        categoria: "Deportes",
-        url: "https://d3uyzh8j2h8b7h.cloudfront.net/out/v1/8b72f6d3c3c1491999d1a5cb61a4535b/index.m3u8"
-      },
-      {
-        nombre: "Golazo Network",
-        logo: "",
-        categoria: "Deportes",
-        url: "https://stream.ads.ottera.tv/playlist.m3u8?network_id=1071"
-      },
-      // --- PELÍCULAS Y SERIES (Ottera TV y otras IPs) ---
-      {
-        nombre: "Sony Cine",
-        logo: "",
-        categoria: "Películas",
-        url: conProxy("http://201.159.48.106:8080/SonyCine/index.m3u8")
-      },
-      {
-        nombre: "Star Channel",
-        logo: "",
-        categoria: "Películas",
-        url: conProxy("http://179.50.12.200:8000/play/a01b/index.m3u8")
-      },
-      {
-        nombre: "TNT Novelas",
-        logo: "",
-        categoria: "Series",
-        url: conProxy("http://181.78.8.199:8000/play/a06c/index.m3u8")
-      },
-      {
-        nombre: "Cine de Horror",
-        logo: "",
-        categoria: "Películas",
-        url: "https://stream.ads.ottera.tv/playlist.m3u8?network_id=1320"
-      },
-      // --- ANIME (Nuevos, fuera de BozzTV) ---
-      {
-        nombre: "BitMe (México)",
-        logo: "",
-        categoria: "Anime",
-        url: "https://stream.ads.ottera.tv/playlist.m3u8?network_id=1457"
-      },
-      {
-        nombre: "Anime Zone TV",
-        logo: "",
-        categoria: "Anime",
-        url: "https://stream.ads.ottera.tv/playlist.m3u8?network_id=1271"
+        categoria: "Pruebas",
+        url: conProxy("https://stream.ads.ottera.tv/playlist.m3u8?network_id=1457")
       }
     ];
 
@@ -2660,21 +2612,13 @@
         } else if (seccion === "favoritos") {
           cache.favoritos = cargarFavoritos();
         } else if (seccion === "pruebas") {
-          const [resLitua, resAndres, resFreeMx] = await Promise.allSettled([
-            descargarLista(URL_LITUATUI),
-            descargarLista(URL_ANDRES),
-            descargarLista(URL_FREETV)
-          ]);
-          const listaLitua = resLitua.status === "fulfilled" ? parsearM3U(resLitua.value, "LITUATUI MX", true) : [];
-          const listaAndres = resAndres.status === "fulfilled" ? parsearM3U(resAndres.value, "AndresIvan LATAM", true) : [];
-          const listaFreeMx = resFreeMx.status === "fulfilled" ? parsearM3U(resFreeMx.value, "Free-TV MX", true) : [];
+          const resLitua = await descargarLista(URL_LITUATUI);
+          const listaLitua = parsearM3U(resLitua, "LITUATUI MX", true);
 
           cache.pruebas = completarLogos(
             limpiarCatalogo([
               ...CANALES_DIRECTOS_NUEVOS,
-              ...listaLitua,
-              ...listaAndres,
-              ...listaFreeMx
+              ...listaLitua
             ]),
             cache.recomendados || []
           );
