@@ -1,1 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VGA TV · Pruebas Rápidas</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body {
+      margin: 0;
+      padding: 18px;
+      background: #090d16;
+      color: #f3f4f6;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 1.25rem;
+    }
+    .fila {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    input {
+      flex: 1 1 280px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #283248;
+      background: #121826;
+      color: #fff;
+      font-size: 0.92rem;
+    }
+    button {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid #2f3d5c;
+      background: #182236;
+      color: #e5e7eb;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #22304d;
+    }
+    .canales {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 10px;
+      border: 1px solid #1f293d;
+    }
+    #msg {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: #93c5fd;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Pruebas Rápidas · VGA TV</h1>
 
+    <div class="canales">
+      <button type="button" onclick="cargar('http://190.11.225.124:5000/live/canal5_hd/playlist.m3u8', true, 'Canal 5 · Opción 1 (Proxy)')">
+        Canal 5 Opción 1 (Proxy)
+      </button>
+      <button type="button" onclick="cargar('http://38.49.128.38:8000/play/a0n6/index.m3u8', true, 'Canal 5 · Opción 2 MX (Proxy)')">
+        Canal 5 Opción 2 MX (Proxy)
+      </button>
+      <button type="button" onclick="probarManual(true)">Probar URL (Proxy)</button>
+      <button type="button" onclick="probarManual(false)">Probar URL (Directa)</button>
+    </div>
+
+    <div class="fila">
+      <input id="urlInput" type="url" placeholder="Pega aquí una URL .m3u8 para probar..." />
+    </div>
+
+    <video id="video" controls autoplay playsinline></video>
+    <p id="msg">Listo para probar.</p>
+  </div>
+
+  <script>
+    const PROXY_URL = "https://vga-proxy.acostaenn.workers.dev";
+    const conProxy = (u) => `${PROXY_URL}/?url=${encodeURIComponent(u)}`;
+
+    const video = document.getElementById("video");
+    const urlInput = document.getElementById("urlInput");
+    const msg = document.getElementById("msg");
+    let hls = null;
+
+    function limpiar() {
+      if (hls) {
+        hls.destroy();
+        hls = null;
+      }
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    }
+
+    function cargar(url, usarProxy = true, etiqueta = "Stream") {
+      if (!url) {
+        msg.textContent = "Escribe o selecciona una URL válida.";
+        return;
+      }
+      limpiar();
+      const finalUrl = usarProxy ? conProxy(url) : url;
+      urlInput.value = url;
+      msg.textContent = `Cargando ${etiqueta}...`;
+
+      if (window.Hls && Hls.isSupported()) {
+        hls = new Hls();
+        hls.loadSource(finalUrl);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          msg.textContent = `Reproduciendo: ${etiqueta}`;
+          video.play().catch(() => {});
+        });
+        hls.on(Hls.Events.ERROR, (_e, data) => {
+          if (data && data.fatal) {
+            msg.textContent = `Error (${data.type}): no cargó ${etiqueta}.`;
+          }
+        });
+      } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        video.src = finalUrl;
+        video.play().catch(() => {});
+        msg.textContent = `Reproduciendo nativo: ${etiqueta}`;
+      } else {
+        msg.textContent = "Navegador sin soporte HLS.";
+      }
+    }
+
+    function probarManual(usarProxy) {
+      const u = urlInput.value.trim();
+      cargar(u, usarProxy, usarProxy ? "URL manual (Proxy)" : "URL manual (Directa)");
+    }
+  </script>
+</body>
+</html>
