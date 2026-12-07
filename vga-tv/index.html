@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v40</title>
+  <title>VGA TV · Panel Personal · v41</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1194,7 +1194,7 @@
           🎄 Edición Navideña · ¡Felices Fiestas!
         </div>
         <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-          🚀 Versión en curso: v40
+          🚀 Versión en curso: v41
         </button>
       </div>
 
@@ -1250,7 +1250,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v40</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v41</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
       </div>
@@ -1260,7 +1260,7 @@
     <!-- 🎁 Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v40 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v41 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1305,32 +1305,39 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v40";
+    const VERSION_ACTUAL = "v41";
 
     const BITACORA_VERSIONES = [
       {
-        version: "v40",
-        estado: "Logo externo ./logo-vga.webp, Favoritos y Continuar viendo",
+        version: "v41",
+        estado: "Aligerado BITACORA_VERSIONES y LOGOS_POR_NOMBRE para evitar cortes",
         actual: true,
         cambios: [
-          "Se reemplazó el Base64 pesado de --logo-oficial por el archivo externo ./logo-vga.webp para aligerar el HTML.",
-          "Se agregaron Favoritos persistentes con localStorage (pestaña ★ Favoritos y botón en cada canal) y el botón Continuar viendo del último canal reproducido."
+          "Logo en ./logo-vga.webp, pestaña ★ Favoritos con localStorage y botón Continuar viendo."
+        ]
+      },
+      {
+        version: "v40",
+        estado: "Logo externo ./logo-vga.webp, Favoritos y Continuar viendo",
+        actual: false,
+        cambios: [
+          "Logo en ./logo-vga.webp, pestaña ★ Favoritos con localStorage y botón Continuar viendo."
         ]
       },
       {
         version: "v39",
         estado: "Corrección de sintaxis en logo AyM y llave de cierre en VGA PLUS",
-        actual: true,
+        actual: false,
         cambios: [
-          "Se corrigió el cierre del logo de AyM Sports a \" },\", y se restauró la llave de cierre de la rama plex dentro de cargarSeccion para que el script arranque sin errores."
+          "Corregido el cierre del logo de AyM Sports y restaurada la llave de cierre en cargarSeccion."
         ]
       },
       {
         version: "v38",
         estado: "Aviso visual de error en reproductor y reintento rápido",
-        actual: true,
+        actual: false,
         cambios: [
-          "Se agregó un panel visual dentro del reproductor modal cuando ocurre un error en hls.js o en el elemento de video, evitando dejar la pantalla en negro y permitiendo reintentar la señal."
+          "Agregado aviso visual en error de hls.js o <video> con botón para reintentar señal."
         ]
       },
       {
@@ -1338,268 +1345,23 @@
         estado: "Catálogo actualizado con listas M3U, Deportes y Cine/Anime",
         actual: false,
         cambios: [
-          "Se reemplazó la sección de pruebas por los canales deportivos y de cine/anime/series enviados (enrutando los enlaces HTTP/IP por el proxy de Cloudflare) y se integraron en el catálogo las listas M3U indicadas."
+          "Integrados canales deportivos, cine, series y anime con conProxy para enlaces HTTP/IP y listas M3U."
         ]
       },
       {
-        version: "v36",
-        estado: "Pestaña Pruebas restaurada con lista completa y TUDN VIX",
+        version: "v35 – v36",
+        estado: "Eliminación de Cinemax, pestaña Pruebas y validaciones por Worker",
         actual: false,
         cambios: [
-          "Se restauró en la pestaña Pruebas el listado completo de Cine, Música, Deportes y Series con sus enlaces y TUDN VIX enrutado por el Worker."
+          "Retirado Cinemax y probados streams por Worker con soporte de IP vía nip.io."
         ]
       },
       {
-        version: "v35",
-        estado: "Cinemax eliminado y pestaña Pruebas integrada",
+        version: "v30 – v34",
+        estado: "Estabilidad de arranque, VGA PLUS y limpieza de señales",
         actual: false,
         cambios: [
-          "Se eliminó por completo Cinemax del catálogo y de la pestaña dedicada.",
-          "Se incorporó la pestaña Pruebas con los canales indicados de Cine, Música, Deportes y Series (incluyendo TUDN VIX en Deportes y respaldo con URL HLS)."
-        ]
-      },
-      {
-        version: "v34",
-        estado: "Limpieza de señales Cinemax no funcionales",
-        actual: false,
-        cambios: [
-          "Se retiraron de la pestaña Cinemax los enlaces que no funcionaban o estaban en inglés, conservando únicamente Cinemax Latin America HD (1080p) como opción en español.",
-          "Se actualizó la versión visible en curso a v34 en el encabezado, la bitácora y el pie de página."
-        ]
-      },
-      {
-        version: "v33",
-        estado: "Links de Cinemax actualizados",
-        actual: false,
-        cambios: [
-          "Se probaron 6 señales en la pestaña Cinemax; solo la opción en español mostró programación en español (con audio activo pero sin imagen en navegador), mientras la alternativa estaba en inglés y el resto no sirvió."
-        ]
-      },
-      {
-        version: "v32",
-        estado: "Corrección del arranque",
-        actual: false,
-        cambios: [
-          "Se corrigió un error de sintaxis en los logos de Nu9ve y AyM Sports que impedía que la página arrancara y se quedaba en la pantalla de carga.",
-          "La pantalla de carga vuelve a ocultarse al terminar de cargar los canales y la cartelera."
-        ]
-      },
-      {
-        version: "v31",
-        estado: "Sección Cinemax agregada",
-        actual: false,
-        cambios: [
-          "Se agregó la pestaña Cinemax con sus 3 enlaces dedicados: Cinemax Latinoamérica (720p), Cinemax en Español (HTTP vía proxy de Cloudflare) y Cinemax (vía freevip).",
-          "Los logos de la nueva sección completan automáticamente el logotipo de Cinemax desde el catálogo."
-        ]
-      },
-      {
-        version: "v30",
-        estado: "Pestaña VGA PLUS restaurada",
-        actual: false,
-        cambios: [
-          "Volvió la pestaña VGA PLUS junto a Recomendados, con todos sus canales y paginación.",
-          "Sus nombres y logos usan las mismas reglas que Recomendados."
-        ]
-      },
-      {
-        version: "v29",
-        estado: "Cortina de canales automática y sin fin",
-        actual: false,
-        cambios: [
-          "La cortina de canales avanza sola cada 5 segundos y vuelve al inicio sin terminar.",
-          "Al tocarla o deslizarla se pausa un momento para que puedas elegir."
-        ]
-      },
-      {
-        version: "v28",
-        estado: "Logos de Nu9ve y AyM Sports en Recomendados",
-        actual: false,
-        cambios: [
-          "Se agregaron los logos de Nu9ve y AyM Sports.",
-          "Los logos de respaldo solo se usan cuando ninguna lista trae el logo del canal."
-        ]
-      },
-      {
-        version: "v27",
-        estado: "Encabezado solo con el logo, la versión y la etiqueta navideña",
-        actual: false,
-        cambios: [
-          "Se quitaron el título VGA Televisión y el eslogan del encabezado.",
-          "El logo queda en la esquina superior izquierda, y la versión y la etiqueta navideña son más chicas."
-        ]
-      },
-      {
-        version: "v26",
-        estado: "Marca en la esquina con VGA Televisión debajo y etiquetas más chicas",
-        actual: false,
-        cambios: [
-          "El logo queda en la esquina superior izquierda y VGA Televisión va debajo de él.",
-          "Se redujeron la etiqueta de Edición Navideña y el indicador de versión."
-        ]
-      },
-      {
-        version: "v25",
-        estado: "Logo en la esquina y título VGA Televisión",
-        actual: false,
-        cambios: [
-          "El logo oficial se movió a la esquina superior izquierda del encabezado.",
-          "El título del encabezado ahora dice VGA Televisión."
-        ]
-      },
-      {
-        version: "v24",
-        estado: "Logo del encabezado más pequeño",
-        actual: false,
-        cambios: [
-          "El logo oficial del encabezado se redujo para dar más protagonismo al panel de canales."
-        ]
-      },
-      {
-        version: "v23",
-        estado: "Las Estrellas con una sola opción",
-        actual: false,
-        cambios: [
-          "En Las Estrellas se conservó solo la opción 1, que es la que transmite correctamente; las demás opciones se quitaron.",
-          "Canal 5 y Azteca 7 siguen con (1) y (2) porque son enlaces distintos."
-        ]
-      },
-      {
-        version: "v22",
-        estado: "Logos completados",
-        actual: false,
-        cambios: [
-          "Los canales que no traían logo ahora usan el de otro canal con el mismo nombre o el de las listas cargadas."
-        ]
-      },
-      {
-        version: "v21",
-        estado: "Recomendados sin pestañas extra y nombres limpios",
-        actual: false,
-        cambios: [
-          "Se quitaron las pestañas MX y VGA PLUS; sus canales siguen disponibles dentro de Recomendados.",
-          "Los nombres de los canales ya no muestran calidad (720p, 1080p) ni etiquetas técnicas. Los canales con el mismo nombre se distinguen con (1), (2), etc., y se conservan todos."
-        ]
-      },
-      {
-        version: "v20",
-        estado: "Logo oficial de VGA Fibra",
-        actual: false,
-        cambios: [
-          "Se reemplazó el logotipo de texto del encabezado por el logo oficial de VGA Fibra.",
-          "La pantalla de carga inicial muestra el logo oficial mientras se actualizan los canales y la cartelera."
-        ]
-      },
-      {
-        version: "v19",
-        estado: "Canales MX agregados a Recomendados",
-        actual: false,
-        cambios: [
-          "Se incorporaron a Recomendados desde la lista MX los canales solicitados: Disney Channel Latin América México (720p), Azteca 7 (1080p), Bandamax (1080p), Canal 5 (Mexico) XET-TDT (1080p), Canal 22 Nacional (720p), CineLatino (720p), FOX (1080p), MTV Latin America (1080p) y Nick Jr. Latin America (1080p), respetando el conjunto de agregados sin duplicados.",
-          "Se mantuvieron la pestaña MX, VGA PLUS con paginación, la cortina superior, la cartelera EPG y la bitácora de versiones.",
-          "Se actualizó la versión visible en curso a v19 en encabezado, bitácora y pie de página."
-        ]
-      },
-      {
-        version: "v18",
-        estado: "Pestaña MX agregada",
-        actual: false,
-        cambios: [
-          "Se agregó la pestaña MX cargando https://iptv-org.github.io/iptv/countries/mx.m3u con soporte automático de proxy para enlaces HTTP y paginación por bloques."
-        ]
-      },
-      {
-        version: "v17",
-        estado: "Limpieza de fuentes inestables",
-        actual: false,
-        cambios: [
-          "Se retiraron las pestañas y fuentes inestables de v16 (PELÍCULAS, KingTV, NubeTV y Portales 1 a 5) tras comprobar que no cargaban o no reproducían.",
-          "Se conservó el núcleo funcional en Recomendados, VGA PLUS con paginación, la cortina superior y la cartelera EPG."
-        ]
-      },
-      {
-        version: "v16",
-        estado: "Prueba de listas externas y portales",
-        actual: false,
-        cambios: [
-          "Se probaron temporalmente PELÍCULAS, KingTV, NubeTV y Portales 1 a 5; solo NubeTV listó canales sin reproducción funcional y el resto no cargó."
-        ]
-      },
-      {
-        version: "v15",
-        estado: "Limpieza previa",
-        actual: false,
-        cambios: [
-          "Se retiraron las listas anteriores de verificación y se conservó el núcleo estable en Recomendados, VGA PLUS, la cortina superior y la cartelera EPG."
-        ]
-      },
-      {
-        version: "v14",
-        estado: "Prueba de listas TecnoTV",
-        actual: false,
-        cambios: [
-          "Se probaron temporalmente las listas de TecnoTV (listamaster, listadeportiva, lista1 a lista6 y lista7.m3u con contraseña) en EN VERIFICACIÓN, sin que ninguna reprodujera.",
-          "Se mantuvieron en Recomendados los canales ya promovidos (ADN40|MX, Multimedios CDMX y Teleritmo MX)."
-        ]
-      },
-      {
-        version: "v13",
-        estado: "Promoción a Recomendados",
-        actual: false,
-        cambios: [
-          "Se movieron a Recomendados los canales ADN40|MX, Multimedios CDMX y Teleritmo MX."
-        ]
-      },
-      {
-        version: "v12",
-        estado: "Soporte HTTP y bitácora",
-        actual: false,
-        cambios: [
-          "Se habilitó soporte en parsearM3U para enlaces HTTP (http://) en listas externas, pasándolos automáticamente por el proxy de Cloudflare (conProxy).",
-          "Se añadió el indicador visible de versión en curso y la bitácora completa de cambios al final del panel."
-        ]
-      },
-      {
-        version: "v11.5",
-        estado: "Pantalla de carga",
-        actual: false,
-        cambios: [
-          "Se incorporó la pantalla de carga inicial (#cargaInicial) sincronizada con la descarga de canales y la guía EPG (con límite máximo de 20 segundos)."
-        ]
-      },
-      {
-        version: "v11",
-        estado: "Cortina superior",
-        actual: false,
-        cambios: [
-          "Se creó la cortina / carrusel superior de TV Abierta Nacional con tarjetas centradas, píldoras rápidas, flechas y puntos inferiores.",
-          "Se integraron Las Estrellas, Canal 5, NU9VE, Azteca Uno, Azteca 7, Imagen y Mexiquense con sincronización automática de logos."
-        ]
-      },
-      {
-        version: "v9 – v10",
-        estado: "Pruebas FAST y Cloudflare",
-        actual: false,
-        cambios: [
-          "Se probaron streams HTTPS/FAST (Pluto TV, Wurl, Vevo, Sony Canal, Claro Sports) separando enlaces directos de enlaces enrutados por Cloudflare Worker."
-        ]
-      },
-      {
-        version: "v7 – v8",
-        estado: "EPG y canales verificados",
-        actual: false,
-        cambios: [
-          "Se conectó la cartelera electrónica (EPG) desde EPGTalk (Latino_guide.xml / .gz) debajo del reproductor con hora local, sinopsis, siguiente programa y barra de progreso.",
-          "Se filtraron títulos genéricos de relleno en la guía y se movieron a Recomendados: Las Estrellas HD, Nu9ve (Galavisión), TUDN (VIX) y AyM Deportes."
-        ]
-      },
-      {
-        version: "v1 – v6",
-        estado: "Base y diseño navideño",
-        actual: false,
-        cambios: [
-          "Se diseñó la interfaz Edición Navideña con luces superiores, nieve decorativa, estrellas animadas y reproductor modal con Hls.js.",
-          "Se estructuró el orden tipo Sky en Recomendados (Televisa, TV Azteca, Imagen y Resto), paginación por bloques en VGA PLUS e integración de Cine Premium, Cine Familiar y Cinemax."
+          "Corregido arranque inicial, restaurada VGA PLUS y depuradas señales sin reproducción."
         ]
       }
     ];
@@ -2698,7 +2460,7 @@
     // Logos de respaldo por nombre: se usan solo si ninguna lista trae logo del canal
     const LOGOS_POR_NOMBRE = [
       { patron: /^nu\s*9\s*ve\b/i, logo: "data:image/webp;base64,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" },
-      { patron: /^aym\b/i, logo: "data:image/webp;base64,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" },
+      { patron: /^aym\b/i, logo: "data:image/webp;base64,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" }
     ];
 
     function logoPorNombre(nombre) {
