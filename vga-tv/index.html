@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v42</title>
+  <title>VGA TV · Panel Personal · v43</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1194,7 +1194,7 @@
           🎄 Edición Navideña · ¡Felices Fiestas!
         </div>
         <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-          🚀 Versión en curso: v42
+          🚀 Versión en curso: v43
         </button>
       </div>
 
@@ -1230,6 +1230,7 @@
       <button id="btnRecomendados" type="button" class="tab-btn activo" onclick="cambiarSeccion('recomendados')">Recomendados</button>
       <button id="btnPlex" type="button" class="tab-btn" onclick="cambiarSeccion('plex')">VGA PLUS</button>
       <button id="btnFavoritos" type="button" class="tab-btn" onclick="cambiarSeccion('favoritos')">★ Favoritos</button>
+      <button id="btnPruebas" type="button" class="tab-btn" onclick="cambiarSeccion('pruebas')">🧪 Pruebas</button>
     </div>
 
     <div class="search-container">
@@ -1250,7 +1251,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v42</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v43</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
       </div>
@@ -1260,7 +1261,7 @@
     <!-- 🎁 Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v42 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v43 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1305,13 +1306,21 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v42";
+    const VERSION_ACTUAL = "v43";
 
     const BITACORA_VERSIONES = [
       {
+        version: "v43",
+        estado: "Pestaña 🧪 Pruebas con listas LITUATUI, AndresIvan, Free-TV y canales directos",
+        actual: true,
+        cambios: [
+          "Se incorporó la pestaña 🧪 Pruebas cargando listas M3U de LITUATUI, AndresIvan y Free-TV México junto con los nuevos canales directos (Deportes, Películas/Series y Anime Ottera TV)."
+        ]
+      },
+      {
         version: "v42",
         estado: "Limpieza de canales sin señal y conservación de Telemundo Deportes",
-        actual: true,
+        actual: false,
         cambios: [
           "Se retiraron los canales de la tanda que no funcionaron y se conservó únicamente Telemundo Deportes Ahora."
         ]
@@ -1468,14 +1477,72 @@
     const URL_ACERAY50_TV = "https://raw.githubusercontent.com/aceray50/iptv/main/tv.m3u";
     const URL_EGHOST1_GIST = "https://gist.githubusercontent.com/Eghost1/cdae6249795e033e7d14c49d41590b26/raw";
     const URL_KONE9_ANIME = "https://raw.githubusercontent.com/kone9/Listas-IPTV/main/IPTV%20Canales%20separados%20ANIME.txt";
+    const URL_LITUATUI = "https://raw.githubusercontent.com/LITUATUI/M3UPT/main/M3U/Mexico.m3u";
+    const URL_ANDRES = "https://raw.githubusercontent.com/AndresIvan/IPTV-LATAM/main/lista.m3u";
 
-    // ⚽ Canal directo conservado de la tanda
     const CANALES_DIRECTOS_NUEVOS = [
+      // --- DEPORTES (Nuevas IPs y CDNs) ---
       {
-        nombre: "Telemundo Deportes Ahora",
+        nombre: "Fox Sports 1 (Nueva IP)",
         logo: "",
         categoria: "Deportes",
-        url: "https://d1rqgw5gocwo9i.cloudfront.net/10009/99951459/hls/master.m3u8?ads.xumo_channelId=99951459"
+        url: conProxy("http://200.115.120.1:8000/play/a00a/index.m3u8")
+      },
+      {
+        nombre: "ESPN 2 (Nueva IP)",
+        logo: "",
+        categoria: "Deportes",
+        url: conProxy("http://181.119.124.150:8000/play/a00a/index.m3u8")
+      },
+      {
+        nombre: "TUDN USA",
+        logo: "",
+        categoria: "Deportes",
+        url: "https://d3uyzh8j2h8b7h.cloudfront.net/out/v1/8b72f6d3c3c1491999d1a5cb61a4535b/index.m3u8"
+      },
+      {
+        nombre: "Golazo Network",
+        logo: "",
+        categoria: "Deportes",
+        url: "https://stream.ads.ottera.tv/playlist.m3u8?network_id=1071"
+      },
+      // --- PELÍCULAS Y SERIES (Ottera TV y otras IPs) ---
+      {
+        nombre: "Sony Cine",
+        logo: "",
+        categoria: "Películas",
+        url: conProxy("http://201.159.48.106:8080/SonyCine/index.m3u8")
+      },
+      {
+        nombre: "Star Channel",
+        logo: "",
+        categoria: "Películas",
+        url: conProxy("http://179.50.12.200:8000/play/a01b/index.m3u8")
+      },
+      {
+        nombre: "TNT Novelas",
+        logo: "",
+        categoria: "Series",
+        url: conProxy("http://181.78.8.199:8000/play/a06c/index.m3u8")
+      },
+      {
+        nombre: "Cine de Horror",
+        logo: "",
+        categoria: "Películas",
+        url: "https://stream.ads.ottera.tv/playlist.m3u8?network_id=1320"
+      },
+      // --- ANIME (Nuevos, fuera de BozzTV) ---
+      {
+        nombre: "BitMe (México)",
+        logo: "",
+        categoria: "Anime",
+        url: "https://stream.ads.ottera.tv/playlist.m3u8?network_id=1457"
+      },
+      {
+        nombre: "Anime Zone TV",
+        logo: "",
+        categoria: "Anime",
+        url: "https://stream.ads.ottera.tv/playlist.m3u8?network_id=1271"
       }
     ];
 
@@ -1635,13 +1702,15 @@
     const cache = {
       recomendados: null,
       plex: null,
-      favoritos: null
+      favoritos: null,
+      pruebas: null
     };
 
     const indiceBloque = {
       recomendados: 0,
       plex: 0,
-      favoritos: 0
+      favoritos: 0,
+      pruebas: 0
     };
 
     let seccionActual = "recomendados";
@@ -1652,6 +1721,7 @@
     const btnRecomendados = document.getElementById("btnRecomendados");
     const btnPlex = document.getElementById("btnPlex");
     const btnFavoritos = document.getElementById("btnFavoritos");
+    const btnPruebas = document.getElementById("btnPruebas");
     const paginacion = document.getElementById("paginacion");
     const paginaInfo = document.getElementById("paginaInfo");
     const modal = document.getElementById("modal");
@@ -2589,6 +2659,25 @@
           cache.plex = completarLogos(limpiarCatalogo(parsearM3U(texto, "VGA PLUS")), cache.recomendados || []);
         } else if (seccion === "favoritos") {
           cache.favoritos = cargarFavoritos();
+        } else if (seccion === "pruebas") {
+          const [resLitua, resAndres, resFreeMx] = await Promise.allSettled([
+            descargarLista(URL_LITUATUI),
+            descargarLista(URL_ANDRES),
+            descargarLista(URL_FREETV)
+          ]);
+          const listaLitua = resLitua.status === "fulfilled" ? parsearM3U(resLitua.value, "LITUATUI MX", true) : [];
+          const listaAndres = resAndres.status === "fulfilled" ? parsearM3U(resAndres.value, "AndresIvan LATAM", true) : [];
+          const listaFreeMx = resFreeMx.status === "fulfilled" ? parsearM3U(resFreeMx.value, "Free-TV MX", true) : [];
+
+          cache.pruebas = completarLogos(
+            limpiarCatalogo([
+              ...CANALES_DIRECTOS_NUEVOS,
+              ...listaLitua,
+              ...listaAndres,
+              ...listaFreeMx
+            ]),
+            cache.recomendados || []
+          );
         }
 
         renderizar();
@@ -2607,6 +2696,7 @@
       btnRecomendados.classList.toggle("activo", seccion === "recomendados");
       btnPlex.classList.toggle("activo", seccion === "plex");
       if (btnFavoritos) btnFavoritos.classList.toggle("activo", seccion === "favoritos");
+      if (btnPruebas) btnPruebas.classList.toggle("activo", seccion === "pruebas");
       cargarSeccion(seccion);
     }
 
@@ -2694,7 +2784,8 @@
       const etiquetas = {
         plex: "VGA PLUS",
         recomendados: "Recomendados",
-        favoritos: "Favoritos"
+        favoritos: "Favoritos",
+        pruebas: "Pruebas"
       };
       const etiquetaSeccion = etiquetas[seccionActual] || "Recomendados";
 
