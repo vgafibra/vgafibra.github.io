@@ -1230,7 +1230,6 @@
       <button id="btnRecomendados" type="button" class="tab-btn activo" onclick="cambiarSeccion('recomendados')">Recomendados</button>
       <button id="btnPlex" type="button" class="tab-btn" onclick="cambiarSeccion('plex')">VGA PLUS</button>
       <button id="btnFavoritos" type="button" class="tab-btn" onclick="cambiarSeccion('favoritos')">★ Favoritos</button>
-      <button id="btnPruebas" type="button" class="tab-btn" onclick="cambiarSeccion('pruebas')">🧪 Pruebas</button>
     </div>
 
     <div class="search-container">
@@ -1311,10 +1310,8 @@
     const BITACORA_VERSIONES = [
       {
         version: "v44",
-        estado: "Conservado Alcarria TV y agregada lista LITUATUI Mexico.m3u",
         actual: true,
         cambios: [
-          "Se retiraron los demás canales de prueba dejando únicamente Alcarria TV y se integró https://raw.githubusercontent.com/LITUATUI/M3UPT/main/M3U/Mexico.m3u."
         ]
       },
       {
@@ -1327,10 +1324,8 @@
       },
       {
         version: "v42",
-        estado: "Limpieza de canales sin señal y conservación de Telemundo Deportes",
         actual: false,
         cambios: [
-          "Se retiraron los canales de la tanda que no funcionaron y se conservó únicamente Telemundo Deportes Ahora."
         ]
       },
       {
@@ -1488,15 +1483,7 @@
     const URL_LITUATUI = "https://raw.githubusercontent.com/LITUATUI/M3UPT/main/M3U/Mexico.m3u";
     const URL_ANDRES = "https://raw.githubusercontent.com/AndresIvan/IPTV-LATAM/main/lista.m3u";
 
-    // 📺 Canal directo conservado de la tanda de pruebas (Alcarria TV)
-    const CANALES_DIRECTOS_NUEVOS = [
-      {
-        nombre: "Alcarria TV",
-        logo: "",
-        categoria: "Pruebas",
-        url: conProxy("https://stream.ads.ottera.tv/playlist.m3u8?network_id=1457")
-      }
-    ];
+    const CANALES_DIRECTOS_NUEVOS = [];
 
     // Orden tipo Sky: 1) Televisa, 2) Azteca, 3) Imagen, 4) Resto de canales
     const TELEVISA_MX = [
@@ -1654,15 +1641,13 @@
     const cache = {
       recomendados: null,
       plex: null,
-      favoritos: null,
-      pruebas: null
+      favoritos: null
     };
 
     const indiceBloque = {
       recomendados: 0,
       plex: 0,
-      favoritos: 0,
-      pruebas: 0
+      favoritos: 0
     };
 
     let seccionActual = "recomendados";
@@ -1673,7 +1658,6 @@
     const btnRecomendados = document.getElementById("btnRecomendados");
     const btnPlex = document.getElementById("btnPlex");
     const btnFavoritos = document.getElementById("btnFavoritos");
-    const btnPruebas = document.getElementById("btnPruebas");
     const paginacion = document.getElementById("paginacion");
     const paginaInfo = document.getElementById("paginaInfo");
     const modal = document.getElementById("modal");
@@ -2611,18 +2595,7 @@
           cache.plex = completarLogos(limpiarCatalogo(parsearM3U(texto, "VGA PLUS")), cache.recomendados || []);
         } else if (seccion === "favoritos") {
           cache.favoritos = cargarFavoritos();
-        } else if (seccion === "pruebas") {
-          const resLitua = await descargarLista(URL_LITUATUI);
-          const listaLitua = parsearM3U(resLitua, "LITUATUI MX", true);
 
-          cache.pruebas = completarLogos(
-            limpiarCatalogo([
-              ...CANALES_DIRECTOS_NUEVOS,
-              ...listaLitua
-            ]),
-            cache.recomendados || []
-          );
-        }
 
         renderizar();
       } catch (e) {
@@ -2640,7 +2613,6 @@
       btnRecomendados.classList.toggle("activo", seccion === "recomendados");
       btnPlex.classList.toggle("activo", seccion === "plex");
       if (btnFavoritos) btnFavoritos.classList.toggle("activo", seccion === "favoritos");
-      if (btnPruebas) btnPruebas.classList.toggle("activo", seccion === "pruebas");
       cargarSeccion(seccion);
     }
 
@@ -2728,8 +2700,7 @@
       const etiquetas = {
         plex: "VGA PLUS",
         recomendados: "Recomendados",
-        favoritos: "Favoritos",
-        pruebas: "Pruebas"
+        favoritos: "Favoritos"
       };
       const etiquetaSeccion = etiquetas[seccionActual] || "Recomendados";
 
