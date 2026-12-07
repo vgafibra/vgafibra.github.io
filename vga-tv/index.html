@@ -2595,8 +2595,7 @@
           cache.plex = completarLogos(limpiarCatalogo(parsearM3U(texto, "VGA PLUS")), cache.recomendados || []);
         } else if (seccion === "favoritos") {
           cache.favoritos = cargarFavoritos();
-
-
+        }
         renderizar();
       } catch (e) {
         estado.textContent = "No se pudo cargar esta lista.";
