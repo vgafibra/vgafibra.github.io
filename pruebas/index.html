@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Pruebas Rápidas</title>
+  <title>Verificador de Videos · VGA TV</title>
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
       padding: 18px;
@@ -14,12 +14,17 @@
       color: #f3f4f6;
     }
     .wrap {
-      max-width: 860px;
+      max-width: 880px;
       margin: 0 auto;
     }
     h1 {
-      margin: 0 0 12px;
+      margin: 0 0 6px;
       font-size: 1.25rem;
+    }
+    .sub {
+      margin: 0 0 14px;
+      font-size: 0.88rem;
+      color: #9ca3af;
     }
     .fila {
       display: flex;
@@ -28,31 +33,46 @@
       flex-wrap: wrap;
     }
     input {
-      flex: 1 1 280px;
-      padding: 10px 12px;
+      flex: 1 1 320px;
+      padding: 11px 13px;
       border-radius: 8px;
       border: 1px solid #283248;
       background: #121826;
       color: #fff;
       font-size: 0.92rem;
     }
+    input:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
     button {
-      padding: 10px 14px;
+      padding: 11px 15px;
       border-radius: 8px;
       border: 1px solid #2f3d5c;
       background: #182236;
       color: #e5e7eb;
       font-weight: 600;
       cursor: pointer;
+      transition: background 0.15s ease;
     }
     button:hover {
-      background: #22304d;
+      background: #233352;
     }
-    .canales {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
+    button.primario {
+      background: #1d4ed8;
+      border-color: #2563eb;
+      color: #fff;
+    }
+    button.primario:hover {
+      background: #2563eb;
+    }
+    button.limpiar {
+      background: #1a1622;
+      border-color: #3b2d4a;
+      color: #e9d5ff;
+    }
+    button.limpiar:hover {
+      background: #2b2238;
     }
     video {
       width: 100%;
@@ -60,38 +80,66 @@
       background: #000;
       border-radius: 10px;
       border: 1px solid #1f293d;
+      display: block;
     }
-    #msg {
-      margin-top: 10px;
+    .estado {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #1f293d;
+      background: #101624;
       font-size: 0.88rem;
+      line-height: 1.45;
+    }
+    .estado.ok {
+      border-color: #166534;
+      background: #0b1f14;
+      color: #86efac;
+    }
+    .estado.cargando {
+      border-color: #1e40af;
+      background: #0c1730;
       color: #93c5fd;
+    }
+    .estado.error {
+      border-color: #991b1b;
+      background: #240d12;
+      color: #fca5a5;
+    }
+    .detalle {
+      margin-top: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>Pruebas Rápidas · VGA TV</h1>
-
-    <div class="canales">
-      <button type="button" onclick="cargar('http://vod.cdn.iutpcdn.com/LIVE/H01/CANAL105/PROFILE03.m3u8', true, 'Opción 1 · Vía iutpcdn (Proxy)')">
-        Opción 1 · Vía iutpcdn (Proxy)
-      </button>
-      <button type="button" onclick="cargar('http://live207.budtv.tv:8081/budtv/canal_5_masterbox_170/playlist.m3u8', true, 'Opción 2 · Vía budtv (Proxy)')">
-        Opción 2 · Vía budtv (Proxy)
-      </button>
-      <button type="button" onclick="cargar('http://186.33.0.101:4430/play/canal5/index.m3u8', true, 'Opción 3 · Canal 5 :4430 (Proxy)')">
-        Opción 3 · Canal 5 :4430 (Proxy)
-      </button>
-      <button type="button" onclick="probarManual(true)">Probar URL (Proxy)</button>
-      <button type="button" onclick="probarManual(false)">Probar URL (Directa)</button>
-    </div>
+    <h1>Verificador de Videos por URL</h1>
+    <p class="sub">Pega cualquier enlace (.m3u8, .mp4, etc.) y revisa si carga o qué error devuelve.</p>
 
     <div class="fila">
-      <input id="urlInput" type="url" placeholder="Pega aquí una URL .m3u8 para probar..." />
+      <input
+        id="urlInput"
+        type="url"
+        placeholder="Pega aquí la URL del video o stream (.m3u8 / .mp4)..."
+        autofocus
+      />
+      <button type="button" class="primario" onclick="verificar('proxy')">Probar con Proxy</button>
+      <button type="button" onclick="verificar('directa')">Probar Directa</button>
+      <button type="button" onclick="verificar('auto')">Directa y si falla Proxy</button>
+      <button type="button" class="limpiar" onclick="limpiarTodo()">Limpiar</button>
     </div>
 
     <video id="video" controls autoplay playsinline></video>
-    <p id="msg">Listo para probar.</p>
+
+    <div id="estadoBox" class="estado cargando">
+      <div id="msg">Esperando una URL para verificar.</div>
+      <div id="detalle" class="detalle"></div>
+    </div>
   </div>
 
   <script>
@@ -100,55 +148,174 @@
 
     const video = document.getElementById("video");
     const urlInput = document.getElementById("urlInput");
+    const estadoBox = document.getElementById("estadoBox");
     const msg = document.getElementById("msg");
-    let hls = null;
+    const detalle = document.getElementById("detalle");
 
-    function limpiar() {
+    let hls = null;
+    let intentoActual = 0;
+
+    function setEstado(tipo, texto, infoExtra = "") {
+      estadoBox.className = `estado ${tipo}`;
+      msg.textContent = texto;
+      detalle.textContent = infoExtra;
+    }
+
+    function destruirHls() {
       if (hls) {
         hls.destroy();
         hls = null;
       }
+    }
+
+    function limpiarTodo() {
+      intentoActual++;
+      destruirHls();
       video.pause();
       video.removeAttribute("src");
       video.load();
+      urlInput.value = "";
+      setEstado("cargando", "Limpiado. Pega una URL para probar.");
     }
 
-    function cargar(url, usarProxy = true, etiqueta = "Stream") {
-      if (!url) {
-        msg.textContent = "Escribe o selecciona una URL válida.";
+    function describirMediaError(mediaErr) {
+      if (!mediaErr) return "Error desconocido de reproducción.";
+      const mapa = {
+        1: "MEDIA_ERR_ABORTED: La carga fue abortada por el usuario o el reproductor.",
+        2: "MEDIA_ERR_NETWORK: Error de red al descargar el video o stream.",
+        3: "MEDIA_ERR_DECODE: Error al decodificar el video/audio (formato o códec incompatible).",
+        4: "MEDIA_ERR_SRC_NOT_SUPPORTED: Fuente no soportada, URL inválida o bloqueada por CORS/servidor."
+      };
+      const base = mapa[mediaErr.code] || `Código de error de medio: ${mediaErr.code}`;
+      return mediaErr.message ? `${base}\nMensaje: ${mediaErr.message}` : base;
+    }
+
+    function esStreamHls(url) {
+      return /\.m3u8($|\?)/i.test(url);
+    }
+
+    function reproducirConHls(targetUrl, rawUrl, modoLabel, idIntento, fallbackProxySiFalla) {
+      hls = new Hls({ enableWorker: true });
+      hls.loadSource(targetUrl);
+      hls.attachMedia(video);
+
+      hls.on(Hls.Events.MANIFEST_PARSED, (_e, data) => {
+        if (idIntento !== intentoActual) return;
+        const niveles = Array.isArray(data?.levels) ? data.levels.length : 0;
+        setEstado(
+          "ok",
+          `Funcionando (${modoLabel})`,
+          `URL probada: ${targetUrl}\nCalidades/niveles detectados: ${niveles}`
+        );
+        video.play().catch(() => {});
+      });
+
+      hls.on(Hls.Events.ERROR, (_e, data) => {
+        if (idIntento !== intentoActual) return;
+        if (!data || !data.fatal) return;
+
+        const codigoHttp = data.response?.code ? `\nHTTP Status: ${data.response.code}` : "";
+        const razon = data.reason ? `\nRazón: ${data.reason}` : "";
+        const info = `Modo: ${modoLabel}\nTipo: ${data.type}\nDetalle: ${data.details}${codigoHttp}${razon}\nURL: ${targetUrl}`;
+
+        if (fallbackProxySiFalla) {
+          setEstado("cargando", "Falló en modo directo; reintentando con Proxy...", info);
+          destruirHls();
+          iniciarCarga(rawUrl, "proxy", idIntento, false);
+          return;
+        }
+
+        setEstado("error", `Error al cargar (${data.details || data.type})`, info);
+        destruirHls();
+      });
+    }
+
+    function reproducirDirectoEnVideo(targetUrl, rawUrl, modoLabel, idIntento, fallbackProxySiFalla) {
+      const onPlaying = () => {
+        if (idIntento !== intentoActual) return;
+        setEstado("ok", `Funcionando (${modoLabel})`, `URL probada: ${targetUrl}`);
+      };
+
+      const onError = () => {
+        if (idIntento !== intentoActual) return;
+        const info = `${describirMediaError(video.error)}\nModo: ${modoLabel}\nURL: ${targetUrl}`;
+        if (fallbackProxySiFalla) {
+          setEstado("cargando", "Falló en modo directo; reintentando con Proxy...", info);
+          iniciarCarga(rawUrl, "proxy", idIntento, false);
+          return;
+        }
+        setEstado("error", "Error al reproducir el video", info);
+      };
+
+      video.addEventListener("playing", onPlaying, { once: true });
+      video.addEventListener("error", onError, { once: true });
+
+      video.src = targetUrl;
+      video.load();
+      video.play().catch((err) => {
+        if (idIntento !== intentoActual) return;
+        if (err && err.name !== "NotAllowedError") {
+          const info = `${err.name}: ${err.message}\nModo: ${modoLabel}\nURL: ${targetUrl}`;
+          if (fallbackProxySiFalla) {
+            setEstado("cargando", "Falló en modo directo; reintentando con Proxy...", info);
+            iniciarCarga(rawUrl, "proxy", idIntento, false);
+            return;
+          }
+          setEstado("error", "Error al iniciar reproducción", info);
+        }
+      });
+    }
+
+    function iniciarCarga(rawUrl, modo, idIntento, fallbackProxySiFalla) {
+      destruirHls();
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+
+      const usarProxy = modo === "proxy";
+      const targetUrl = usarProxy ? conProxy(rawUrl) : rawUrl;
+      const modoLabel = usarProxy ? "Proxy" : "Directa";
+
+      setEstado("cargando", `Probando (${modoLabel})...`, `URL: ${targetUrl}`);
+
+      if (esStreamHls(rawUrl) && window.Hls && Hls.isSupported()) {
+        reproducirConHls(targetUrl, rawUrl, modoLabel, idIntento, fallbackProxySiFalla);
+      } else {
+        reproducirDirectoEnVideo(targetUrl, rawUrl, modoLabel, idIntento, fallbackProxySiFalla);
+      }
+    }
+
+    function verificar(modo = "proxy") {
+      const rawUrl = urlInput.value.trim();
+      if (!rawUrl) {
+        setEstado("error", "Falta la URL", "Pega un enlace válido en el campo de texto antes de probar.");
+        urlInput.focus();
         return;
       }
-      limpiar();
-      const finalUrl = usarProxy ? conProxy(url) : url;
-      urlInput.value = url;
-      msg.textContent = `Cargando ${etiqueta}...`;
 
-      if (window.Hls && Hls.isSupported()) {
-        hls = new Hls();
-        hls.loadSource(finalUrl);
-        hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => {
-          msg.textContent = `Reproduciendo: ${etiqueta}`;
-          video.play().catch(() => {});
-        });
-        hls.on(Hls.Events.ERROR, (_e, data) => {
-          if (data && data.fatal) {
-            msg.textContent = `Error (${data.type}): no cargó ${etiqueta}.`;
-          }
-        });
-      } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-        video.src = finalUrl;
-        video.play().catch(() => {});
-        msg.textContent = `Reproduciendo nativo: ${etiqueta}`;
+      try {
+        new URL(rawUrl);
+      } catch {
+        setEstado("error", "URL con formato inválido", `Revisa que empiece con http:// o https://\nValor ingresado: ${rawUrl}`);
+        return;
+      }
+
+      intentoActual++;
+      const idIntento = intentoActual;
+
+      if (modo === "auto") {
+        iniciarCarga(rawUrl, "directa", idIntento, true);
       } else {
-        msg.textContent = "Navegador sin soporte HLS.";
+        iniciarCarga(rawUrl, modo, idIntento, false);
       }
     }
 
-    function probarManual(usarProxy) {
-      const u = urlInput.value.trim();
-      cargar(u, usarProxy, usarProxy ? "URL manual (Proxy)" : "URL manual (Directa)");
-    }
+    urlInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        verificar("proxy");
+      }
+    });
   </script>
 </body>
 </html>
