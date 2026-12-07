@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v5.1.0</title>
+  <title>VGA TV · Panel Personal · v5.1.1</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1221,7 +1221,7 @@
       <p id="loginError" class="login-error" role="alert"></p>
 
       <button type="submit" class="login-btn">Ingresar</button>
-      <div class="login-ver">Acceso seguro · VGA TV v5.1.0</div>
+      <div class="login-ver">Acceso seguro · VGA TV v5.1.1</div>
     </form>
   </div>
 
@@ -1252,7 +1252,7 @@
             🎄 Edición Navideña · ¡Felices Fiestas!
           </div>
           <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-            🚀 Versión en curso: v5.1.0
+            🚀 Versión en curso: v5.1.1
           </button>
         </div>
       </header>
@@ -1302,7 +1302,7 @@
         <div class="changelog-header">
           <div class="changelog-title-wrap">
             <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-            <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.1.0</span>
+            <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.1.1</span>
           </div>
           <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
         </div>
@@ -1311,7 +1311,7 @@
 
       <div class="footer-nav">
         <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-        <span id="footerVersion">VGA TV · Panel Personal · Versión v5.1.0 · Con el poder de la fibra óptica</span>
+        <span id="footerVersion">VGA TV · Panel Personal · Versión v5.1.1 · Con el poder de la fibra óptica</span>
       </div>
     </div>
 
@@ -1362,13 +1362,22 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v5.1.0";
+    const VERSION_ACTUAL = "v5.1.1";
 
     const BITACORA_VERSIONES = [
       {
+        version: "v5.1.1",
+        estado: "Nueva estructura comercial Doble Play en 3 planes: prueba (Plan 300), 30mbps (Plan 350) y 70mbps (Plan 450 Premium)",
+        actual: true,
+        cambios: [
+          "Se actualizaron las etiquetas de sesión en aplicarEstadoSesionUI() a 'PLAN 300 (PRUEBA)', 'PLAN 350' y 'PLAN 450 PREMIUM', manteniendo visibles la cortina y la pestaña VGA PLUS en los 3 planes.",
+          "Se segmentó cargarSeccion() en Principal y VGA PLUS: 'prueba' accede solo a TV abierta, '30mbps' suma películas/series FAST sin deportes ni canales premium, y '70mbps' desbloquea el catálogo completo con Tecnotv, HBO y Sony."
+        ]
+      },
+      {
         version: "v5.1.0",
         estado: "Lanzamiento Doble Play: organización por categorías (group-title) y filtrado de VGA PLUS por planes 20 Mbps y 40 Mbps",
-        actual: true,
+        actual: false,
         cambios: [
           "Se actualizó parsearM3U() para extraer group-title como categoría de cada canal y usar la etiqueta por defecto si no está definido.",
           "Se configuró cargarSeccion() en VGA PLUS para restringir el plan '20mbps' a Películas, Cine, Series e Infantil, liberando el catálogo completo para '40mbps' y ordenando las tarjetas por categoría.",
@@ -1463,19 +1472,15 @@
       const plan = (sesion.paquete || "").toLowerCase();
 
       if (usuarioActivoBadge) {
-        let etiquetaPaquete = "BÁSICO";
-        if (plan === "20mbps") etiquetaPaquete = "20 MBPS";
-        else if (plan === "40mbps") etiquetaPaquete = "40 MBPS";
-        else if (plan === "premium") etiquetaPaquete = "PREMIUM";
+        let etiquetaPaquete = "PLAN 300 (PRUEBA)";
+        if (plan === "prueba") etiquetaPaquete = "PLAN 300 (PRUEBA)";
+        else if (plan === "30mbps") etiquetaPaquete = "PLAN 350";
+        else if (plan === "70mbps") etiquetaPaquete = "PLAN 450 PREMIUM";
         usuarioActivoBadge.textContent = `● ${sesion.usuario} (${etiquetaPaquete})`;
       }
 
-      if (curtainSection) {
-        curtainSection.style.display = (plan === "basico" || plan === "20mbps") ? "" : "none";
-      }
-      if (btnPlexEl) {
-        btnPlexEl.style.display = plan === "basico" ? "none" : "";
-      }
+      if (curtainSection) curtainSection.style.display = "";
+      if (btnPlexEl) btnPlexEl.style.display = "";
     }
 
     function reiniciarCachesPorSesion() {
@@ -2638,9 +2643,15 @@
       estado.style.color = "var(--cyan)";
 
       const sesion = obtenerSesionActual();
-      const paqueteUsuario = (sesion ? sesion.paquete : "basico").toLowerCase();
+      const paqueteUsuario = (sesion ? sesion.paquete : "prueba").toLowerCase();
 
       if (cache[seccion] !== null) {
+        if (seccion === "plex" && paqueteUsuario === "prueba" && cache.plex.length === 0) {
+          grid.innerHTML = "";
+          paginacion.classList.remove("visible");
+          estado.textContent = "Actualiza tu paquete para ver este contenido";
+          return;
+        }
         renderizar();
         return;
       }
@@ -2808,24 +2819,45 @@
             ...CANALES_DIRECTOS_NUEVOS
           ];
 
-          const estrellasBasico = CANALES_RECIEN_AGREGADOS.filter((c) => c.categoria === "Televisa");
-          const tecnotvPremium = CANALES_RECIEN_AGREGADOS.filter((c) => c.categoria !== "Televisa");
+          // TV Abierta (Televisa, Azteca, Imagen, MX, FreeTV) sin CANALES_RECIEN_AGREGADOS
+          const estrellasDirectas = CANALES_RECIEN_AGREGADOS.filter((c) => /las estrellas/i.test(c.nombre || ""));
+          const bloqueTvAbierta = [
+            ...bloqueTelevisa,
+            ...estrellasDirectas,
+            ...bloqueAzteca,
+            ...bloqueImagen,
+            ...bloqueSeleccionMx.filter((c) => c.categoria === "TV Azteca" || c.categoria === "México"),
+            ...filtrarLista(poolPromovidos, PROMOVIDOS_VERIFICACION, "México", new Set(), logosRespaldo),
+            ...filtrarLista(listaMx, RESTO_MX, "México", new Set(), logosRespaldo),
+            ...filtrarLista(listaFree, RESTO_FREETV, "México", new Set(), logosRespaldo)
+          ];
+
+          // Canales FAST de películas y series (sin señales premium de Tecnotv/HBO/Sony)
+          const bloqueFastPelisSeries = [
+            ...bloqueSeleccionMx.filter((c) => ["Películas", "Entretenimiento", "Infantil"].includes(c.categoria)),
+            ...movidosDesdePlex.filter((c) => ["Películas", "Entretenimiento"].includes(c.categoria)),
+            ...filtrarLista(listaPlex, RESTO_PLEX, "Varios", new Set(), logosRespaldo),
+            ...filtrarLista(listaEnt, PERMITIDOS_ENTERTAINMENT, "Entretenimiento", new Set(), logosRespaldo),
+            ...filtrarLista(listaMov, PERMITIDOS_MOVIES, "Películas", new Set(), logosRespaldo)
+          ];
 
           let listaCompleta = [];
-          if (paqueteUsuario === "basico") {
-            const azteca7Mx = bloqueSeleccionMx.filter((c) => c.categoria === "TV Azteca");
+          if (paqueteUsuario === "prueba") {
+            listaCompleta = [...bloqueTvAbierta];
+          } else if (paqueteUsuario === "30mbps") {
             listaCompleta = [
-              ...bloqueTelevisa,
-              ...estrellasBasico,
-              ...bloqueAzteca,
-              ...azteca7Mx
+              ...bloqueTvAbierta,
+              ...bloqueFastPelisSeries
             ];
           } else {
+            // 70mbps: todo el catálogo incluyendo CANALES_RECIEN_AGREGADOS
             listaCompleta = [
-              ...tecnotvPremium,
+              ...bloqueTelevisa,
+              ...bloqueAzteca,
               ...bloqueImagen,
-              ...bloqueSeleccionMx.filter((c) => c.categoria !== "TV Azteca"),
-              ...bloqueResto
+              ...bloqueSeleccionMx,
+              ...bloqueResto,
+              ...CANALES_RECIEN_AGREGADOS
             ];
           }
 
@@ -2833,9 +2865,11 @@
 
           sincronizarLogosCortina(cache.recomendados);
         } else if (seccion === "plex") {
-          if (paqueteUsuario === "basico") {
+          if (paqueteUsuario === "prueba") {
             cache.plex = [];
-            renderizar();
+            grid.innerHTML = "";
+            paginacion.classList.remove("visible");
+            estado.textContent = "Actualiza tu paquete para ver este contenido";
             return;
           }
 
@@ -2873,20 +2907,25 @@
             }
           ];
 
-          let listaPlex = [...filtradaPlex, ...extraPlex];
+          const urlsPremium = new Set(CANALES_RECIEN_AGREGADOS.map((c) => c.url));
+          const nombresPremiumRx = /\b(sony|hbo|claro cinema|golden plus)\b/i;
 
-          if (paqueteUsuario === "20mbps") {
-            const categoriasPermitidas20 = ["peliculas", "cine", "series", "infantil"];
-            listaPlex = listaPlex.filter((c) => {
+          let listaPlex = [];
+          if (paqueteUsuario === "30mbps") {
+            listaPlex = [...filtradaPlex, ...extraPlex].filter((c) => {
               const catNorm = (c.categoria || "")
                 .toLowerCase()
                 .normalize("NFD")
                 .replace(/[\u0300-\u036f]/g, "");
-              return categoriasPermitidas20.some((permitida) => catNorm.includes(permitida));
+              const esDeportes = catNorm.includes("deporte") || /deporte|sport/i.test(c.nombre || "");
+              const esPremium = urlsPremium.has(c.url) || nombresPremiumRx.test(c.nombre || "") || /tecnotv\.club/i.test(c.url || "");
+              return !esDeportes && !esPremium;
             });
+          } else {
+            // 70mbps: lista completa (Plex + Tecnotv/HBO/Sony)
+            listaPlex = [...filtradaPlex, ...extraPlex, ...CANALES_RECIEN_AGREGADOS];
           }
 
-          // Agrupar visualmente por categoría (group-title) en el grid
           listaPlex.sort((a, b) =>
             (a.categoria || "").localeCompare(b.categoria || "", "es", { sensitivity: "base" })
           );
