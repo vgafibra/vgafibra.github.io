@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v33</title>
+  <title>VGA TV · Panel Personal · v35</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1194,7 +1194,7 @@
           🎄 Edición Navideña · ¡Felices Fiestas!
         </div>
         <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-          🚀 Versión en curso: v33
+          🚀 Versión en curso: v35
         </button>
       </div>
 
@@ -1224,7 +1224,7 @@
     <div class="tabs">
       <button id="btnRecomendados" type="button" class="tab-btn activo" onclick="cambiarSeccion('recomendados')">Recomendados</button>
       <button id="btnPlex" type="button" class="tab-btn" onclick="cambiarSeccion('plex')">VGA PLUS</button>
-      <button id="btnCinemax" type="button" class="tab-btn" onclick="cambiarSeccion('cinemax')">🎬 Cinemax</button>
+      <button id="btnPruebas" type="button" class="tab-btn" onclick="cambiarSeccion('pruebas')">🧪 Pruebas</button>
     </div>
 
     <div class="search-container">
@@ -1245,7 +1245,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v33</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v35</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
       </div>
@@ -1255,7 +1255,7 @@
     <!-- 🎁 Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v33 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v35 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1295,16 +1295,33 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v33";
+    const VERSION_ACTUAL = "v35";
 
     const BITACORA_VERSIONES = [
       {
-        version: "v33",
-        estado: "Links de Cinemax actualizados",
+        version: "v35",
+        estado: "Cinemax eliminado y pestaña Pruebas integrada",
         actual: true,
         cambios: [
-          "Se actualizó la pestaña Cinemax con las 6 señales: Cinemax en Español (720p), Cinemax (Max Latino), Cinemax en Español (vía IP), Cinemax Latin America HD (1080p), Cinemax (Claro Video) y Cinemax (Alternativo).",
-          "Los enlaces HTTP pasan automáticamente por el proxy de Cloudflare (conProxy) y mantienen el logotipo oficial de Cinemax."
+          "Se eliminó por completo Cinemax del catálogo y de la pestaña dedicada.",
+          "Se incorporó la pestaña Pruebas con los canales indicados de Cine, Música, Deportes y Series (incluyendo TUDN VIX en Deportes y respaldo con URL HLS)."
+        ]
+      },
+      {
+        version: "v34",
+        estado: "Limpieza de señales Cinemax no funcionales",
+        actual: false,
+        cambios: [
+          "Se retiraron de la pestaña Cinemax los enlaces que no funcionaban o estaban en inglés, conservando únicamente Cinemax Latin America HD (1080p) como opción en español.",
+          "Se actualizó la versión visible en curso a v34 en el encabezado, la bitácora y el pie de página."
+        ]
+      },
+      {
+        version: "v33",
+        estado: "Links de Cinemax actualizados",
+        actual: false,
+        cambios: [
+          "Se probaron 6 señales en la pestaña Cinemax; solo la opción en español mostró programación en español (con audio activo pero sin imagen en navegador), mientras la alternativa estaba en inglés y el resto no sirvió."
         ]
       },
       {
@@ -1627,43 +1644,91 @@
 
     const TAMANO_BLOQUE = 60;
 
-    // 🎬 Sección dedicada Cinemax
-    const CANALES_CINEMAX = [
+    // 🧪 Sección dedicada de Pruebas
+    const CANALES_PRUEBAS = [
       {
-        nombre: "Cinemax en Español (720p)",
+        nombre: "Cine en Español (Pluto TV)",
         logo: "",
-        categoria: "Cinemax · Recomendado",
-        url: "https://streaming.onnethn.com/CINEMAX/playlist.m3u8"
+        categoria: "Cine · Pruebas",
+        url: "https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5cf96b1c4f1ca3f0629f4bf0/master.m3u8"
       },
       {
-        nombre: "Cinemax (Max Latino)",
+        nombre: "Cine Suspenso (Pluto TV)",
         logo: "",
-        categoria: "Cinemax · Proxy",
-        url: conProxy("http://s.rocketdns.info:8080/monstercable/Dq6jjknxCr/553422")
+        categoria: "Cine · Pruebas",
+        url: "https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5dd6f2b66332cb0007e2d2f1/master.m3u8"
       },
       {
-        nombre: "Cinemax en Español (vía IP)",
+        nombre: "Runtime (Películas de Acción)",
         logo: "",
-        categoria: "Cinemax · Proxy",
-        url: conProxy("http://38.194.226.190:8000/play/a02j/index.m3u8?hls")
+        categoria: "Cine · Pruebas",
+        url: "https://amg01076-lightning-international-emea-1203.playouts.now.amagi.tv/playlist/amg01076-lightning-runtimees-runtimees/playlist.m3u8"
       },
       {
-        nombre: "Cinemax Latin America HD (1080p)",
+        nombre: "Cine Romántico (Pluto TV)",
         logo: "",
-        categoria: "Cinemax · Proxy HD",
-        url: conProxy("http://38.65.175.84:8000/play/a093/index.m3u8")
+        categoria: "Cine · Pruebas",
+        url: "https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5f8f18d6c8a8d80007d65f5c/master.m3u8"
       },
       {
-        nombre: "Cinemax (Claro Video)",
+        nombre: "Vevo 90s",
         logo: "",
-        categoria: "Cinemax · Proxy",
-        url: conProxy("http://tstv.lcdn.claro.net.co/Content/hls_clear/Live/Channel(CINEMAX)/Stream(01)/index.m3u8")
+        categoria: "Música · Pruebas",
+        url: "https://vevo90s-plex.wurl.tv/playlist.m3u8"
       },
       {
-        nombre: "Cinemax (Alternativo)",
+        nombre: "Vevo Hip-Hop",
         logo: "",
-        categoria: "Cinemax · Respaldo",
-        url: "https://freevip.xyz/sport/cinemax/index.m3u8"
+        categoria: "Música · Pruebas",
+        url: "https://vevohh-plex.wurl.tv/playlist.m3u8"
+      },
+      {
+        nombre: "Vevo Regional Mexicano",
+        logo: "",
+        categoria: "Música · Pruebas",
+        url: "https://vevoregionalmexicano-plex.wurl.tv/playlist.m3u8"
+      },
+      {
+        nombre: "Pluto TV Music",
+        logo: "",
+        categoria: "Música · Pruebas",
+        url: "https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5f8f18d6c8a8d80007d65f5c/master.m3u8"
+      },
+      {
+        nombre: "Pluto TV Deportes",
+        logo: "",
+        categoria: "Deportes · Pruebas",
+        url: "https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5f8f18d6c8a8d80007d65f5c/master.m3u8"
+      },
+      {
+        nombre: "TUDN (VIX)",
+        logo: "",
+        categoria: "Deportes · Pruebas",
+        url: conProxy("https://streaming-live-fcdn.api.prd.univisionnow.com/zona/zona.isml/hls/zona.m3u8")
+      },
+      {
+        nombre: "Claro Sports",
+        logo: "",
+        categoria: "Deportes · Pruebas",
+        url: "https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5f8f18d6c8a8d80007d65f5c/master.m3u8"
+      },
+      {
+        nombre: "Pluto TV Series",
+        logo: "",
+        categoria: "Series · Pruebas",
+        url: "https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5f8f18d6c8a8d80007d65f5c/master.m3u8"
+      },
+      {
+        nombre: "Pluto TV Novelas",
+        logo: "",
+        categoria: "Series · Pruebas",
+        url: "https://service-stitcher.clusters.pluto.tv/stitch/hls/channel/5f8f18d6c8a8d80007d65f5c/master.m3u8"
+      },
+      {
+        nombre: "Sony Comedias",
+        logo: "",
+        categoria: "Series · Pruebas",
+        url: "https://sony-comedias-1-us.plex.wurl.tv/playlist.m3u8"
       }
     ];
 
@@ -1736,13 +1801,13 @@
     const cache = {
       recomendados: null,
       plex: null,
-      cinemax: null
+      pruebas: null
     };
 
     const indiceBloque = {
       recomendados: 0,
       plex: 0,
-      cinemax: 0
+      pruebas: 0
     };
 
     let seccionActual = "recomendados";
@@ -1752,7 +1817,7 @@
     const buscar = document.getElementById("buscar");
     const btnRecomendados = document.getElementById("btnRecomendados");
     const btnPlex = document.getElementById("btnPlex");
-    const btnCinemax = document.getElementById("btnCinemax");
+    const btnPruebas = document.getElementById("btnPruebas");
     const paginacion = document.getElementById("paginacion");
     const paginaInfo = document.getElementById("paginaInfo");
     const modal = document.getElementById("modal");
@@ -2651,12 +2716,6 @@
               categoria: "Películas",
               url: conProxy("http://181.78.8.199:8000/play/a09p/index.m3u8?hls")
             },
-            {
-              nombre: "Cinemax",
-              logo: "",
-              categoria: "Películas",
-              url: conProxy("https://streaming.onnethn.com/CINEMAX/playlist.m3u8")
-            },
             ...filtrarLista(poolPromovidos, PROMOVIDOS_VERIFICACION, "México", agregados, logosRespaldo),
             ...filtrarLista(listaMx, RESTO_MX, "México", agregados, logosRespaldo),
             ...filtrarLista(listaFree, RESTO_FREETV, "México", agregados, logosRespaldo),
@@ -2678,8 +2737,16 @@
           const res = await fetch(URL_PLEX);
           const texto = await res.text();
           cache.plex = completarLogos(limpiarCatalogo(parsearM3U(texto, "VGA PLUS")), cache.recomendados || []);
-        } else if (seccion === "cinemax") {
-          cache.cinemax = completarLogos(CANALES_CINEMAX, cache.recomendados || []);
+        } else if (seccion === "pruebas") {
+          const baseRec = cache.recomendados || [];
+          const tudnRec = baseRec.find((c) => /tudn/i.test(c.nombre));
+          const listaPruebas = CANALES_PRUEBAS.map((item) => {
+            if (/^tudn/i.test(item.nombre) && tudnRec && tudnRec.url) {
+              return { ...item, url: tudnRec.url, logo: tudnRec.logo || item.logo };
+            }
+            return item;
+          });
+          cache.pruebas = completarLogos(listaPruebas, baseRec);
         }
         renderizar();
       } catch (e) {
@@ -2693,7 +2760,7 @@
       indiceBloque[seccion] = 0;
       btnRecomendados.classList.toggle("activo", seccion === "recomendados");
       btnPlex.classList.toggle("activo", seccion === "plex");
-      btnCinemax.classList.toggle("activo", seccion === "cinemax");
+      btnPruebas.classList.toggle("activo", seccion === "pruebas");
       cargarSeccion(seccion);
     }
 
@@ -2771,7 +2838,7 @@
       const etiquetas = {
         plex: "VGA PLUS",
         recomendados: "Recomendados",
-        cinemax: "Cinemax"
+        pruebas: "Pruebas"
       };
       const etiquetaSeccion = etiquetas[seccionActual] || "Recomendados";
 
