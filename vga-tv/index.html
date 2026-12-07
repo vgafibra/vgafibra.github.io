@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v46</title>
+  <title>VGA TV · Panel Personal · v47</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1194,7 +1194,7 @@
           🎄 Edición Navideña · ¡Felices Fiestas!
         </div>
         <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-          🚀 Versión en curso: v46
+          🚀 Versión en curso: v47
         </button>
       </div>
 
@@ -1251,7 +1251,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v46</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v47</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
       </div>
@@ -1261,7 +1261,7 @@
     <!-- 🎁 Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v46 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v47 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1313,15 +1313,23 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v46";
+    const VERSION_ACTUAL = "v47";
 
     const BITACORA_VERSIONES = [
       {
-        version: "v46",
-        estado: "Pestaña Recién Agregados, aviso de beneficio hasta enero 2027 y barra de progreso EPG en carga inicial",
+        version: "v47",
+        estado: "Recién Agregados con Canal 5 y Canal de las Estrellas + lista plutotv_mx.m3u",
         actual: true,
         cambios: [
-          "Se agregó la pestaña RECIÉN AGREGADOS con Canal 5, ViX Novelas en Familia, ViX Novelas de Oro, Pluto TV Series de Sci-Fi, Pluto TV Series de Otros Continentes, Pluto TV Series de Drama y Canal de las Estrellas.",
+          "En Recién Agregados se conservaron únicamente Canal 5 y Canal de las Estrellas, reemplazando el resto por la lista https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/plutotv_mx.m3u."
+        ]
+      },
+      {
+        version: "v46",
+        estado: "Pestaña Recién Agregados, aviso de beneficio hasta enero 2027 y barra de progreso EPG en carga inicial",
+        actual: false,
+        cambios: [
+          "Se agregó la pestaña RECIÉN AGREGADOS con Canal 5, Canal de las Estrellas.",
           "En la pantalla de carga inicial ahora se muestra el aviso 'Beneficio gratis hasta enero 2027' junto con una barra de progreso real de la descarga de canales y la guía EPG."
         ]
       },
@@ -1512,42 +1520,14 @@
 
     const CANALES_DIRECTOS_NUEVOS = [];
 
+    const URL_PLUTO_MX = "https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/plutotv_mx.m3u";
+
     const CANALES_RECIEN_AGREGADOS = [
       {
         nombre: "Canal 5",
         logo: LOGO_CANAL5,
         categoria: "Recién Agregados",
         url: "https://video0.rogohosting.com:19360/tvcozumel/tvcozumel.m3u8"
-      },
-      {
-        nombre: "ViX Novelas en Familia",
-        logo: "",
-        categoria: "Recién Agregados",
-        url: "https://jmp2.uk/rok-1d889b474b205fe385a2c552aa909b94.m3u8"
-      },
-      {
-        nombre: "ViX Novelas de Oro",
-        logo: "",
-        categoria: "Recién Agregados",
-        url: "https://jmp2.uk/rok-ab6cd6569bf6557a8c5d9798cfce202b.m3u8"
-      },
-      {
-        nombre: "Pluto TV Series de Sci-Fi",
-        logo: "",
-        categoria: "Recién Agregados",
-        url: "https://jmp2.uk/plu-65662f8a2c46f300088a84cc.m3u8"
-      },
-      {
-        nombre: "Pluto TV Series de Otros Continentes",
-        logo: "",
-        categoria: "Recién Agregados",
-        url: "https://jmp2.uk/plu-6806d570c178637410ae4962.m3u8"
-      },
-      {
-        nombre: "Pluto TV Series de Drama",
-        logo: "",
-        categoria: "Recién Agregados",
-        url: "https://jmp2.uk/plu-655f636d954b020008c93299.m3u8"
       },
       {
         nombre: "Canal de las Estrellas",
@@ -2724,9 +2704,11 @@
           ];
           cache.plex = completarLogos(limpiarCatalogo([...filtradaPlex, ...extraPlex]), cache.recomendados || []);
         } else if (seccion === "recien_agregados") {
+          const resPluto = await descargarLista(URL_PLUTO_MX);
+          const listaPluto = parsearM3U(resPluto, "Pluto TV MX", true);
           cache.recien_agregados = completarLogos(
-            limpiarCatalogo([...CANALES_RECIEN_AGREGADOS]),
-            cache.recomendados || []
+            limpiarCatalogo([...CANALES_RECIEN_AGREGADOS, ...listaPluto]),
+            [...listaPluto, ...(cache.recomendados || [])]
           );
         } else if (seccion === "favoritos") {
           cache.favoritos = cargarFavoritos();
