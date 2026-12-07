@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Mi VGA | App de Clientes · VGA Fibra</title>
-  <meta name="description" content="App privada de clientes VGA Fibra. Consulta tu conexión en vivo, fechas de pago, CLABEs SPEI y soporte directo.">
+  <title>Mi VGA v2.1.0 | App de Clientes · VGA Fibra</title>
+  <meta name="description" content="App privada de clientes VGA Fibra v2.1.0. Consulta tu conexión en vivo, fechas de pago, CLABEs SPEI, beneficios y soporte directo.">
   <meta name="theme-color" content="#060912">
   <meta name="color-scheme" content="dark">
   <meta name="format-detection" content="telephone=no">
@@ -22,8 +22,8 @@
 
   <style>
     /* ==========================================================================
-       MI VGA — APP PWA DEFINITIVA v2.4 (Android + iPhone)
-       Diseño futurista v2.0 + Motor robusto y seguro
+       MI VGA — APP PWA DEFINITIVA v2.1.0 (Android + iPhone)
+       Diseño futurista v2.0 + Motor robusto, Login Worker y Paquetes
        ========================================================================== */
     :root {
       --bg: #060912;
@@ -161,9 +161,9 @@
     .app-header-inner {
       max-width: 560px; margin: 0 auto;
       padding: 10px 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
-    .brand-row { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand-row { display: flex; align-items: center; gap: 10px; text-decoration: none; min-width: 0; }
     .brand-row img {
       width: 38px; height: 38px; border-radius: 10px;
       object-fit: cover;
@@ -177,11 +177,18 @@
       box-shadow: 0 0 20px rgba(0, 229, 255, 0.45);
     }
     .brand-row strong { display: block; font-size: 16px; font-weight: 900; letter-spacing: -0.01em; line-height: 1.1; }
-    .brand-row small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+    .brand-row small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .header-right { display: flex; align-items: center; gap: 7px; }
+    .header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .user-badge {
+      display: inline-flex; align-items: center;
+      min-height: 32px; padding: 4px 9px; border-radius: var(--radius-pill);
+      background: rgba(155, 92, 255, 0.15); border: 1px solid rgba(155, 92, 255, 0.42);
+      color: var(--purple2); font-family: var(--mono); font-size: 10.8px; font-weight: 800;
+      letter-spacing: 0.02em; white-space: nowrap; max-width: 175px; overflow: hidden; text-overflow: ellipsis;
+    }
     .chip-btn {
-      min-height: 36px; padding: 6px 11px; border-radius: 10px;
+      min-height: 36px; padding: 6px 10px; border-radius: 10px;
       border: 1px solid var(--line); background: rgba(148, 163, 184, 0.1);
       color: var(--text2); font-size: 12.5px; font-weight: 700;
       text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
@@ -313,6 +320,7 @@
     .btn-cyan { background: linear-gradient(135deg, #00e5ff 0%, #38bdf8 100%); color: #031018; box-shadow: 0 8px 20px rgba(0, 229, 255, 0.2); }
     .btn-purple { background: linear-gradient(135deg, #a855f7 0%, #9b5cff 100%); color: #ffffff; box-shadow: 0 8px 20px rgba(155, 92, 255, 0.24); }
     .btn-red { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: #ffffff; box-shadow: 0 8px 20px rgba(239, 68, 68, 0.26); }
+    .btn-amber { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); color: #1f1300; box-shadow: 0 8px 20px rgba(251, 191, 36, 0.22); }
     .btn-ghost { background: rgba(148, 163, 184, 0.1); border-color: var(--line); color: var(--text); }
     .btn-sm { min-height: 38px; padding: 8px 13px; font-size: 13.2px; border-radius: var(--radius-sm); }
     .btn.copied {
@@ -350,12 +358,12 @@
       width: 100%; min-height: 48px; padding: 12px 14px;
       border-radius: var(--radius-md); border: 1px solid var(--line-strong);
       background: var(--well); color: var(--text);
-      font-family: var(--mono); font-size: 16px; font-weight: 800; letter-spacing: 0.06em;
+      font-family: var(--mono); font-size: 15.5px; font-weight: 700; letter-spacing: 0.03em;
     }
-    .input.upper { text-transform: uppercase; }
+    .input.with-eye { padding-right: 44px; }
     .input::placeholder {
-      color: var(--muted); font-family: var(--sans); font-size: 14.5px;
-      font-weight: 600; text-transform: none; letter-spacing: 0;
+      color: var(--muted); font-family: var(--sans); font-size: 14px;
+      font-weight: 600; letter-spacing: 0;
     }
     .input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.16); }
     .eye-btn {
@@ -773,7 +781,7 @@
         <img src="./icon-192.png" alt="Logo VGA Fibra" width="38" height="38">
         <div>
           <strong>Mi VGA</strong>
-          <small>VGA Fibra · Tu conexión nos mueve</small>
+          <small>VGA Fibra · v2.1.0</small>
         </div>
       </a>
 
@@ -785,6 +793,7 @@
         <button type="button" class="chip-btn hidden" id="btn-refresh-top" title="Actualizar estado" aria-label="Actualizar estado">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
         </button>
+        <span class="user-badge hidden" id="user-badge">vga02@vga (INTERNET)</span>
         <button type="button" class="chip-btn hidden" id="btn-logout-top">Salir</button>
         <a class="chip-btn" id="btn-web-top" href="https://vgafibra.github.io/index.html">Inicio</a>
       </div>
@@ -834,21 +843,21 @@
         <img src="./icon-192.png" alt="VGA Fibra - Tu conexión nos mueve" width="82" height="82">
       </div>
       <div class="login-hero">
-        <h1>Acceso privado</h1>
-        <p>Consulta tu servicio en vivo, tus pagos y reporta fallas directo desde tu celular.</p>
+        <h1>Acceso privado · v2.1.0</h1>
+        <p>Inicia sesión con tu cuenta VGA para ver tu conexión en vivo, pagos y beneficios.</p>
       </div>
 
       <form class="form-stack" id="login-form" novalidate autocomplete="on">
         <div class="field">
-          <label for="inp-id">Número de red</label>
-          <input type="text" id="inp-id" class="input upper" placeholder="Ej. VGA01" maxlength="12" autocomplete="username" autocapitalize="characters" spellcheck="false" required>
+          <label for="inp-user">Usuario</label>
+          <input type="text" id="inp-user" class="input" placeholder="vga02@vga" maxlength="40" autocomplete="username" autocapitalize="none" spellcheck="false" required>
         </div>
 
         <div class="field">
-          <label for="inp-pin">Últimos 4 dígitos de tu WhatsApp</label>
+          <label for="inp-pass">Contraseña</label>
           <div class="input-wrap">
-            <input type="password" id="inp-pin" class="input" placeholder="Ej. 1530" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required>
-            <button type="button" class="eye-btn" id="toggle-pin" aria-label="Mostrar u ocultar dígitos" aria-pressed="false">
+            <input type="password" id="inp-pass" class="input with-eye" placeholder="VGA-02-2026!" autocomplete="current-password" required>
+            <button type="button" class="eye-btn" id="toggle-pass" aria-label="Mostrar u ocultar contraseña" aria-pressed="false">
               <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
             </button>
           </div>
@@ -861,10 +870,10 @@
 
         <div class="err-box" id="login-error" role="alert" aria-live="assertive"></div>
 
-        <button type="submit" class="btn btn-cyan" id="btn-submit">Entrar a Mi VGA</button>
+        <button type="submit" class="btn btn-cyan" id="btn-submit">Ingresar</button>
 
         <p class="help-link">
-          ¿Olvidaste tu número de red o cambiaste de WhatsApp?<br>
+          ¿Olvidaste tu usuario o contraseña?<br>
           <a href="https://wa.me/527218891530?text=Hola%20VGA%20Fibra%2C%20necesito%20ayuda%20para%20entrar%20a%20la%20app%20Mi%20VGA" target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a>
         </p>
       </form>
@@ -877,8 +886,8 @@
       <section class="tab-panel" id="tab-red" role="tabpanel" aria-labelledby="tab-red-btn" style="display:flex;flex-direction:column;gap:14px;">
         <div class="id-hero">
           <div>
-            <small>Sesión privada</small>
-            <h2 id="c-greeting">Red VGA01</h2>
+            <small>Sesión privada · v2.1.0</small>
+            <h2 id="c-greeting">Red VGA02</h2>
             <span class="status-pill ok" id="c-service-pill">● Servicio activo</span>
           </div>
           <button type="button" class="chip-btn" id="btn-refresh-card">
@@ -924,13 +933,23 @@
           <a class="btn btn-cyan btn-sm" href="https://vgafibra.github.io/vga-tv/" target="_blank" rel="noopener noreferrer">📺 Ver VGA TV en vivo</a>
           <button type="button" class="btn btn-purple btn-sm" data-go-tab="beneficios">🎁 Beneficios VGA: YouTube y Music Premium</button>
         </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card-title" style="margin-bottom:0;">Refuerzo temporal</div>
+          <h3 style="font-size:17px;font-weight:900;">🚀 Aumenta tu Velocidad</h3>
+          <p class="kv">¿Necesitas más potencia temporal para descargas, clases o streaming? Solicita un Speed Boost por WhatsApp.</p>
+          <div class="quick-pair">
+            <a class="btn btn-cyan btn-sm" id="btn-boost-15" href="https://wa.me/527218891530?text=Hola%2C%20quiero%20un%20Speed%20Boost%20de%2015%20D%C3%ADas" target="_blank" rel="noopener noreferrer">Boost 15 Días</a>
+            <a class="btn btn-purple btn-sm" id="btn-boost-30" href="https://wa.me/527218891530?text=Hola%2C%20quiero%20un%20Speed%20Boost%20de%2030%20D%C3%ADas" target="_blank" rel="noopener noreferrer">Boost 30 Días</a>
+          </div>
+        </div>
       </section>
 
       <!-- TAB 2: PAGAR -->
       <section class="tab-panel hidden" id="tab-pagar" role="tabpanel" aria-labelledby="tab-pagar-btn" style="display:flex;flex-direction:column;gap:14px;">
         <div class="card" style="display:flex;flex-direction:column;gap:10px;">
           <div class="card-title" style="margin-bottom:0;">Concepto de transferencia</div>
-          <p class="kv">Escribe tu número de red <b id="pay-net-code" style="color:var(--cyan);font-family:var(--mono);">VGA01</b> en el concepto y manda tu comprobante por WhatsApp.</p>
+          <p class="kv">Escribe tu número de red <b id="pay-net-code" style="color:var(--cyan);font-family:var(--mono);">VGA02</b> en el concepto y manda tu comprobante por WhatsApp.</p>
           <a class="btn btn-wa" id="pay-receipt-btn" href="#" target="_blank" rel="noopener noreferrer">Enviar comprobante por WhatsApp</a>
         </div>
 
@@ -981,7 +1000,7 @@
         <div class="benefit-hero">
           <span class="benefit-pill">★ Beneficios exclusivos de ser VGA</span>
           <h2>Disfruta YouTube Premium, YouTube Music Premium y VGA TV</h2>
-          <p>Descarga e instala estas apps en tu celular Android en el orden indicado o abre VGA TV para ver canales en vivo por ser cliente VGA.</p>
+          <p id="benefits-package-note">Descarga e instala estas apps en tu celular Android en el orden indicado o abre VGA TV para ver canales en vivo por ser cliente VGA.</p>
         </div>
 
         <article class="card app-dl-card">
@@ -1019,9 +1038,12 @@
             </div>
           </div>
           <p class="app-dl-desc">Escucha millones de canciones, playlists y álbumes sin comerciales, sin interrupciones y en segundo plano.</p>
-          <a class="btn btn-purple btn-sm" href="https://drive.google.com/file/d/1O9gDlKGeMooULb3Q2El-B-ftquF-jtrW/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">
+          <a class="btn btn-purple btn-sm" id="dl-yt-music" href="https://drive.google.com/file/d/1O9gDlKGeMooULb3Q2El-B-ftquF-jtrW/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Descargar YouTube Music Premium
+          </a>
+          <a class="btn btn-amber btn-sm hidden" id="lock-yt-music" href="#" target="_blank" rel="noopener noreferrer">
+            🔒 Mejora al Doble Play por $50 más al mes
           </a>
         </article>
 
@@ -1039,9 +1061,12 @@
             </div>
           </div>
           <p class="app-dl-desc">Mira tus videos favoritos sin comerciales, con reproducción en segundo plano y pantalla apagada.</p>
-          <a class="btn btn-red btn-sm" href="https://drive.google.com/file/d/11PC-hKkvdaT1yDmopXRPDK_kNwdvMoJT/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">
+          <a class="btn btn-red btn-sm" id="dl-yt-premium" href="https://drive.google.com/file/d/11PC-hKkvdaT1yDmopXRPDK_kNwdvMoJT/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Descargar YouTube Premium
+          </a>
+          <a class="btn btn-amber btn-sm hidden" id="lock-yt-premium" href="#" target="_blank" rel="noopener noreferrer">
+            🔒 Mejora al Doble Play por $50 más al mes
           </a>
         </article>
 
@@ -1066,7 +1091,7 @@
         </article>
 
         <div class="android-note">
-          <b>Guía rápida (Android):</b> Instala primero <b>MicroGo</b> y después <b>YouTube Music Premium</b> y/o <b>YouTube Premium</b>. Si tu teléfono muestra un aviso de permiso para instalar aplicaciones externas, actívalo y continúa. ¿Necesitas ayuda para instalarlas? Escríbenos desde la pestaña <b>Soporte</b>.
+          <b>Guía rápida (Android):</b> Instala primero <b>MicroGo</b> y después <b>YouTube Music Premium</b> y/o <b>YouTube Premium</b> (disponibles en <b>Doble Play</b> y <b>Doble Plus</b>). Si tu teléfono muestra un aviso de permiso para instalar aplicaciones externas, actívalo y continúa.
         </div>
       </section>
 
@@ -1122,7 +1147,7 @@
       <img src="./icon-192.png" alt="Logo VGA Fibra" class="welcome-logo" width="76" height="76">
       <span class="welcome-badge">🎁 Regalo por ser cliente VGA</span>
       <h2 id="welcome-benefits-title">¡Conoce tus beneficios exclusivos!</h2>
-      <p>Por ser parte de <b>VGA Fibra</b>, entra a la sección <b>Beneficios</b> y descarga gratis <b>YouTube Premium</b> y <b>YouTube Music Premium</b> sin comerciales ni interrupciones.</p>
+      <p>Por ser parte de <b>VGA Fibra</b>, entra a la sección <b>Beneficios</b> y consulta tus opciones de <b>YouTube Premium</b>, <b>YouTube Music Premium</b> y <b>VGA TV</b>.</p>
       <div class="welcome-actions">
         <button type="button" class="btn btn-cyan" id="welcome-benefits-go">🎁 Ir a Beneficios ahora</button>
         <button type="button" class="btn btn-ghost btn-sm" id="welcome-benefits-later">Ver después</button>
@@ -1157,10 +1182,12 @@
     (function () {
       "use strict";
 
-      /* -------------------- CONFIGURACIÓN -------------------- */
+      /* -------------------- CONFIGURACIÓN v2.1.0 -------------------- */
+      var LOGIN_WORKER_URL = "https://vga-proxy.acostaenn.workers.dev/login";
       var API_URL = "https://script.google.com/macros/s/AKfycbzhQa3-rTnsdn-SKKOkVDJlLDkPiAcUz7REKhlYhTX9HypuSKy6f-RMnfGqLBHba4sY_w/exec";
-      var STORAGE_AUTH = "vgafibra_mivga_auth_v1";
-      var STORAGE_CACHE = "vgafibra_mivga_cache_v1";
+      var WA_NUMBER = "527218891530";
+      var STORAGE_SESSION = "vgafibra_mivga_session_v210";
+      var STORAGE_CACHE = "vgafibra_mivga_cache_v210";
       var STORAGE_INSTALL_DISMISS = "vgafibra_mivga_install_dismissed_until_v1";
       var FETCH_TIMEOUT_MS = 12000;
       var FETCH_RETRIES = 1;
@@ -1168,7 +1195,7 @@
       var STALE_REFRESH_MS = 5 * 60 * 1000;
 
       /* -------------------- ESTADO -------------------- */
-      var currentAuth = null;
+      var currentSession = null; /* { usuario: "vga02@vga", paquete: "internet" | "doble_play" | "doble_plus", redCode: "VGA02", pin: "" } */
       var refreshing = false;
       var lastRefreshAt = 0;
       var deferredPrompt = null;
@@ -1192,6 +1219,38 @@
         try { localStorage.removeItem(key); } catch (e) {}
       }
 
+      /* Extrae número de red como VGA02 a partir de vga02@vga o vga02 */
+      function extractNetCode(usuario) {
+        var raw = String(usuario || "").trim();
+        var prefix = raw.split("@")[0].trim().toUpperCase();
+        var match = prefix.match(/^([A-Z]+)[-_]?0*(\d+)$/);
+        if (match) {
+          var num = parseInt(match[2], 10);
+          return match[1] + (num < 10 ? "0" + num : String(num));
+        }
+        return prefix.replace(/[^A-Z0-9_-]/g, "");
+      }
+
+      function normalizePackage(pkg) {
+        var p = String(pkg || "internet").toLowerCase().trim();
+        if (p === "doble_plus" || p === "doble plus" || p === "doble_play" || p === "doble play" || p === "internet") {
+          return p.replace(/\s+/g, "_");
+        }
+        return "internet";
+      }
+
+      function formatPackageLabel(pkg) {
+        var p = normalizePackage(pkg);
+        if (p === "doble_plus") return "DOBLE_PLUS";
+        if (p === "doble_play") return "DOBLE_PLAY";
+        return "INTERNET";
+      }
+
+      function hasPremiumMedia(pkg) {
+        var p = normalizePackage(pkg);
+        return p === "doble_play" || p === "doble_plus";
+      }
+
       /* -------------------- TOAST -------------------- */
       var toastEl = $("toast");
       var toastTimer = null;
@@ -1207,16 +1266,20 @@
       }
 
       /* -------------------- FETCH ROBUSTO -------------------- */
-      function fetchJSONOnce(url, timeoutMs) {
+      function fetchJSONOnce(url, fetchOpts, timeoutMs) {
         var ctrl = new AbortController();
         var timer = setTimeout(function () { ctrl.abort(); }, timeoutMs);
-        return fetch(url, {
-          method: "GET",
+        var merged = {
+          method: (fetchOpts && fetchOpts.method) || "GET",
           cache: "no-store",
           credentials: "omit",
           referrerPolicy: "no-referrer",
           signal: ctrl.signal
-        })
+        };
+        if (fetchOpts && fetchOpts.headers) merged.headers = fetchOpts.headers;
+        if (fetchOpts && fetchOpts.body) merged.body = fetchOpts.body;
+
+        return fetch(url, merged)
           .then(function (res) {
             clearTimeout(timer);
             if (!res.ok) {
@@ -1239,10 +1302,10 @@
           });
       }
 
-      function fetchJSON(url) {
+      function fetchJSON(url, fetchOpts) {
         var attempt = 0;
         function tryOnce() {
-          return fetchJSONOnce(url, FETCH_TIMEOUT_MS).catch(function (err) {
+          return fetchJSONOnce(url, fetchOpts, FETCH_TIMEOUT_MS).catch(function (err) {
             var isRetryable = !err.status && err.code !== "parse" && err.name !== "AbortError";
             if (isRetryable && attempt < FETCH_RETRIES) {
               attempt++;
@@ -1257,14 +1320,10 @@
       function classifyFetchError(err) {
         if (!err) return "Error desconocido.";
         if (err.name === "AbortError") return "El servidor tardó demasiado en responder. Revisa tu conexión.";
-        if (err.status === 401 || err.status === 403) return "Sesión no autorizada.";
+        if (err.status === 401 || err.status === 403) return "Usuario o contraseña incorrectos.";
         if (err.status) return "El servidor respondió con error (" + err.status + "). Intenta de nuevo.";
         if (err.code === "parse") return "Respuesta inválida del servidor.";
         return "Sin conexión al servidor. Verifica tu internet e intenta de nuevo.";
-      }
-
-      function isAuthError(message) {
-        return /sesi[oó]n|expirad|autoriz|credencial|incorrect/i.test(String(message || ""));
       }
 
       /* -------------------- SERVICE WORKER + ONLINE -------------------- */
@@ -1420,19 +1479,53 @@
       }
       loadNetStatus();
 
+      /* -------------------- BLOQUEO POR PAQUETE EN BENEFICIOS -------------------- */
+      function applyPackageBenefitsUI(session) {
+        var pkg = normalizePackage(session && session.paquete);
+        var unlocked = hasPremiumMedia(pkg);
+        var netCode = (session && session.redCode) || "tu red";
+        var upgradeMsg = "Hola VGA Fibra, soy de la red " + netCode + " (" + (session && session.usuario ? session.usuario : "") + ") y quiero mejorar al Plan Doble Play por $50 más al mes.";
+        var upgradeUrl = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(upgradeMsg);
+
+        var dlMusic = $("dl-yt-music");
+        var lockMusic = $("lock-yt-music");
+        var dlPremium = $("dl-yt-premium");
+        var lockPremium = $("lock-yt-premium");
+        var noteEl = $("benefits-package-note");
+
+        if (dlMusic) dlMusic.classList.toggle("hidden", !unlocked);
+        if (lockMusic) {
+          lockMusic.classList.toggle("hidden", unlocked);
+          lockMusic.href = upgradeUrl;
+        }
+        if (dlPremium) dlPremium.classList.toggle("hidden", !unlocked);
+        if (lockPremium) {
+          lockPremium.classList.toggle("hidden", unlocked);
+          lockPremium.href = upgradeUrl;
+        }
+        if (noteEl) {
+          if (unlocked) {
+            noteEl.textContent = "Tu paquete " + formatPackageLabel(pkg) + " incluye acceso a YouTube Music Premium, YouTube Premium y VGA TV.";
+          } else {
+            noteEl.textContent = "Con tu paquete INTERNET tienes acceso a VGA TV y MicroGo; mejora a Doble Play por $50 más al mes para desbloquear YouTube Music Premium y YouTube Premium.";
+          }
+        }
+      }
+
       /* -------------------- LOGIN / PANEL -------------------- */
       var viewLogin = $("view-login");
       var viewApp = $("view-app");
       var bottomNav = $("bottom-nav");
       var btnRefreshTop = $("btn-refresh-top");
       var btnRefreshCard = $("btn-refresh-card");
+      var userBadgeEl = $("user-badge");
       var btnLogoutTop = $("btn-logout-top");
       var btnWebTop = $("btn-web-top");
 
       var loginForm = $("login-form");
-      var inpId = $("inp-id");
-      var inpPin = $("inp-pin");
-      var togglePin = $("toggle-pin");
+      var inpUser = $("inp-user");
+      var inpPass = $("inp-pass");
+      var togglePass = $("toggle-pass");
       var inpRemember = $("inp-remember");
       var loginErr = $("login-error");
       var btnSubmit = $("btn-submit");
@@ -1462,14 +1555,42 @@
         });
       }
 
+      function updateHeaderBadge(session) {
+        if (!userBadgeEl) return;
+        if (!session || !session.usuario) {
+          userBadgeEl.classList.add("hidden");
+          return;
+        }
+        userBadgeEl.textContent = session.usuario + " (" + formatPackageLabel(session.paquete) + ")";
+        userBadgeEl.classList.remove("hidden");
+      }
+
+      function updateWhatsAppLinks(session) {
+        var netCode = (session && session.redCode) || "";
+        var waBase = "https://wa.me/" + WA_NUMBER + "?text=";
+        var receiptUrl = waBase + encodeURIComponent("Hola VGA Fibra, te envío mi comprobante de pago para la red " + netCode + ".");
+        if ($("qa-receipt")) $("qa-receipt").href = receiptUrl;
+        if ($("pay-receipt-btn")) $("pay-receipt-btn").href = receiptUrl;
+        if ($("btn-change-plan")) {
+          $("btn-change-plan").href = waBase + encodeURIComponent("Hola VGA Fibra, soy de la red " + netCode + " y quiero solicitar un cambio de plan.");
+        }
+        if ($("btn-boost-15")) {
+          $("btn-boost-15").href = waBase + encodeURIComponent("Hola, quiero un Speed Boost de 15 Días para la red " + netCode + ".");
+        }
+        if ($("btn-boost-30")) {
+          $("btn-boost-30").href = waBase + encodeURIComponent("Hola, quiero un Speed Boost de 30 Días para la red " + netCode + ".");
+        }
+      }
+
       function renderClient(res, opts) {
         opts = opts || {};
-        if (!res || !res.cliente) return;
-        var c = res.cliente;
-        if (res.red) renderNet(res.red);
+        var session = currentSession || {};
+        var c = (res && res.cliente) ? res.cliente : { id: session.redCode || session.usuario || "VGA" };
+        if (res && res.red) renderNet(res.red);
 
-        $("c-greeting").textContent = c.id ? "Red " + c.id : "Mi red";
-        $("pay-net-code").textContent = c.id || "—";
+        var displayNet = c.id || session.redCode || session.usuario || "—";
+        $("c-greeting").textContent = "Red " + displayNet;
+        $("pay-net-code").textContent = displayNet;
 
         var st = String(c.estado_servicio || "activo").toLowerCase();
         var pill = $("c-service-pill");
@@ -1524,7 +1645,7 @@
         $("c-uptime").textContent = (online && c.uptime) ? c.uptime : "Desconectado";
         $("c-sync").textContent = c.ultima_sync || "Pendiente";
 
-        $("c-plan").textContent = c.plan_nombre || "Fibra óptica VGA";
+        $("c-plan").textContent = c.plan_nombre || ("Paquete " + formatPackageLabel(session.paquete));
         $("c-price").textContent = c.mensualidad ? ("$" + c.mensualidad + " / mes") : "Consultar por WhatsApp";
 
         var periodWrap = $("c-period-wrap");
@@ -1544,11 +1665,9 @@
         else payBadge.classList.add("paid");
         payBadge.textContent = ep;
 
-        var waBase = "https://wa.me/527218891530?text=";
-        var receiptUrl = waBase + encodeURIComponent("Hola VGA Fibra, te envío mi comprobante de pago para la red " + (c.id || "") + ".");
-        $("qa-receipt").href = receiptUrl;
-        $("pay-receipt-btn").href = receiptUrl;
-        $("btn-change-plan").href = waBase + encodeURIComponent("Hola VGA Fibra, soy de la red " + (c.id || "") + " y quiero solicitar un cambio de plan.");
+        updateWhatsAppLinks(session);
+        updateHeaderBadge(session);
+        applyPackageBenefitsUI(session);
 
         document.body.classList.remove("is-login-only");
         viewLogin.classList.add("hidden");
@@ -1580,153 +1699,164 @@
       function setSubmitting(state) {
         if (!btnSubmit) return;
         btnSubmit.disabled = state;
-        btnSubmit.textContent = state ? "Verificando..." : "Entrar a Mi VGA";
+        btnSubmit.textContent = state ? "Verificando..." : "Ingresar";
       }
 
-      function fetchClient(id, pin, mode) {
-        mode = mode || "login";
-        if (mode === "refresh" || mode === "auto") {
-          if (refreshing) return;
-          if (mode === "refresh" && Date.now() - lastRefreshAt < REFRESH_COOLDOWN_MS) return;
-          if (mode === "refresh") setRefreshing(true);
-          else refreshing = true;
-        }
-        if (mode === "login") {
-          setError("");
-          setSubmitting(true);
+      function fetchGasClientData(session, mode) {
+        mode = mode || "refresh";
+        var redCode = (session && session.redCode) || extractNetCode(session && session.usuario);
+        if (!redCode) return Promise.resolve();
+
+        if (mode === "refresh") {
+          if (refreshing || (Date.now() - lastRefreshAt < REFRESH_COOLDOWN_MS)) return Promise.resolve();
+          setRefreshing(true);
+        } else if (mode === "auto") {
+          if (refreshing) return Promise.resolve();
+          refreshing = true;
         }
 
-        var url = API_URL + "?action=consulta&id=" + encodeURIComponent(id) + "&pin=" + encodeURIComponent(pin);
+        var pinParam = (session && session.pin) ? ("&pin=" + encodeURIComponent(session.pin)) : "";
+        var url = API_URL + "?action=consulta&id=" + encodeURIComponent(redCode) + pinParam;
 
-        fetchJSON(url)
+        return fetchJSON(url)
           .then(function (res) {
-            if (!res || !res.ok) {
-              var msg = (res && res.error) ? String(res.error) : "Número de red o últimos 4 dígitos incorrectos.";
-              if (mode === "login") {
-                setError(msg);
-              } else if (mode === "refresh") {
-                if (isAuthError(msg)) forceLogout("Tu sesión expiró. Inicia de nuevo.");
-                else showToast("No se pudo actualizar", "err");
-              } else if (mode === "auto" && isAuthError(msg)) {
-                forceLogout("Tu clave cambió. Vuelve a iniciar sesión.");
-              }
+            if (!res || !res.ok || !res.cliente) {
+              if (mode === "refresh") showToast("No se pudo actualizar el estado", "err");
               return;
             }
-            currentAuth = { id: id, pin: pin };
-            var remember = inpRemember ? inpRemember.checked : true;
-            if (remember) {
-              storageSet(STORAGE_AUTH, JSON.stringify(currentAuth));
+            if (storageGet(STORAGE_SESSION)) {
               storageSet(STORAGE_CACHE, JSON.stringify(res));
-            } else {
-              storageRemove(STORAGE_AUTH);
-              storageRemove(STORAGE_CACHE);
             }
-            renderClient(res, { resetTab: mode === "login", showWelcome: mode === "login" });
+            renderClient(res, { resetTab: false, showWelcome: false });
             if (mode === "refresh") showToast("Estado actualizado");
           })
           .catch(function (err) {
-            if (mode === "login" || mode === "auto") {
-              var cached = safeParse(storageGet(STORAGE_CACHE));
-              if (cached && cached.ok && cached.cliente && cached.cliente.id === id) {
-                currentAuth = { id: id, pin: pin };
-                renderClient(cached, { resetTab: mode === "login", showWelcome: mode === "login" });
-                if (mode === "login") showToast("Sin red: mostrando último estado guardado", "info");
-                return;
-              }
-              if (mode === "login") setError(classifyFetchError(err));
-            } else if (mode === "refresh") {
-              showToast(classifyFetchError(err), "err");
+            var cached = safeParse(storageGet(STORAGE_CACHE));
+            if (cached && cached.ok && cached.cliente) {
+              renderClient(cached, { resetTab: false, showWelcome: false });
             }
+            if (mode === "refresh") showToast(classifyFetchError(err), "err");
           })
           .finally(function () {
             if (mode === "refresh") setRefreshing(false);
             else if (mode === "auto") refreshing = false;
-            if (mode === "login") setSubmitting(false);
           });
       }
 
-      function forceLogout(reason, opts) {
+      function loginWithWorker(usuario, password, opts) {
         opts = opts || {};
-        currentAuth = null;
-        welcomeShownThisLoad = false;
-        closeWelcomeBenefits();
-        storageRemove(STORAGE_AUTH);
+        var isAuto = Boolean(opts.silent);
+        if (!isAuto) {
+          setError("");
+          setSubmitting(true);
+        }
+
+        return fetchJSON(LOGIN_WORKER_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ usuario: usuario, password: password })
+        })
+          .then(function (data) {
+            if (!data || !data.ok) {
+              var msg = (data && (data.error || data.message)) ? String(data.error || data.message) : "Usuario o contraseña incorrectos.";
+              if (isAuto) {
+                logoutAndReload();
+              } else {
+                setError(msg);
+              }
+              return;
+            }
+
+            var pkg = normalizePackage(data.paquete || (data.usuario_data && data.usuario_data.paquete) || data.plan);
+            var redCode = extractNetCode(usuario);
+            currentSession = {
+              usuario: usuario,
+              paquete: pkg,
+              redCode: redCode,
+              pin: /^[0-9]{4}$/.test(String(password || "").trim()) ? String(password).trim() : ""
+            };
+
+            var remember = inpRemember ? inpRemember.checked : true;
+            if (remember) {
+              storageSet(STORAGE_SESSION, JSON.stringify({
+                usuario: currentSession.usuario,
+                paquete: currentSession.paquete,
+                redCode: currentSession.redCode
+              }));
+            } else {
+              storageRemove(STORAGE_SESSION);
+              storageRemove(STORAGE_CACHE);
+            }
+
+            var cached = safeParse(storageGet(STORAGE_CACHE));
+            renderClient(cached && cached.ok ? cached : { cliente: { id: redCode, plan_nombre: "Paquete " + formatPackageLabel(pkg) } }, {
+              resetTab: !isAuto,
+              showWelcome: !isAuto
+            });
+
+            fetchGasClientData(currentSession, isAuto ? "auto" : "refresh");
+          })
+          .catch(function (err) {
+            var cached = safeParse(storageGet(STORAGE_CACHE));
+            if (isAuto && currentSession) {
+              renderClient(cached && cached.ok ? cached : { cliente: { id: currentSession.redCode, plan_nombre: "Paquete " + formatPackageLabel(currentSession.paquete) } }, {
+                resetTab: false,
+                showWelcome: false
+              });
+              return;
+            }
+            if (!isAuto) setError(classifyFetchError(err));
+          })
+          .finally(function () {
+            if (!isAuto) setSubmitting(false);
+          });
+      }
+
+      function logoutAndReload() {
+        storageRemove(STORAGE_SESSION);
         storageRemove(STORAGE_CACHE);
-        document.body.classList.add("is-login-only");
-        viewApp.classList.add("hidden");
-        bottomNav.classList.add("hidden");
-        btnRefreshTop.classList.add("hidden");
-        btnLogoutTop.classList.add("hidden");
-        if (btnWebTop) btnWebTop.classList.remove("hidden");
-        viewLogin.classList.remove("hidden");
-        if (inpPin) inpPin.value = "";
-        if (togglePin) { togglePin.setAttribute("aria-pressed", "false"); if (inpPin) inpPin.type = "password"; }
-        switchTab("red");
-        setError(reason || "");
-        showToast(reason || "Sesión cerrada", opts.tone || "err");
+        storageRemove("vgafibra_mivga_auth_v1");
+        storageRemove("vgafibra_mivga_cache_v1");
+        window.location.reload();
       }
 
       /* -------------------- INPUTS -------------------- */
-      function cleanId(v) {
-        return String(v || "").toUpperCase().replace(/[^A-Z0-9_-]/g, "");
-      }
-      function cleanPin(v) {
-        return String(v || "").replace(/[^0-9]/g, "").slice(0, 4);
-      }
-
-      on(inpId, "input", function () {
-        var start = inpId.selectionStart;
-        inpId.value = cleanId(inpId.value);
-        try { inpId.setSelectionRange(start, start); } catch (e) {}
-      });
-      on(inpId, "paste", function (e) {
-        var data = (e.clipboardData || window.clipboardData);
-        if (!data) return;
-        e.preventDefault();
-        inpId.value = cleanId(data.getData("text"));
-      });
-
-      on(inpPin, "input", function () {
-        inpPin.value = cleanPin(inpPin.value);
-      });
-      on(inpPin, "paste", function (e) {
-        var data = (e.clipboardData || window.clipboardData);
-        if (!data) return;
-        e.preventDefault();
-        inpPin.value = cleanPin(data.getData("text"));
-      });
-
-      on(togglePin, "click", function () {
-        if (!inpPin) return;
-        var show = inpPin.type === "password";
-        inpPin.type = show ? "text" : "password";
-        togglePin.setAttribute("aria-pressed", show ? "true" : "false");
+      on(togglePass, "click", function () {
+        if (!inpPass) return;
+        var show = inpPass.type === "password";
+        inpPass.type = show ? "text" : "password";
+        togglePass.setAttribute("aria-pressed", show ? "true" : "false");
       });
 
       on(loginForm, "submit", function (e) {
         e.preventDefault();
         if (btnSubmit && btnSubmit.disabled) return;
-        var id = cleanId(inpId.value.trim());
-        var pin = cleanPin(inpPin.value.trim());
-        if (id.length < 3) { setError("Escribe tu número de red (ej. VGA01)."); inpId.focus(); return; }
-        if (!/^[0-9]{4}$/.test(pin)) { setError("Escribe los últimos 4 dígitos de tu WhatsApp."); inpPin.focus(); return; }
-        fetchClient(id, pin, "login");
+        var usuario = inpUser ? inpUser.value.trim() : "";
+        var password = inpPass ? inpPass.value : "";
+        if (!usuario) {
+          setError("Escribe tu usuario (ej. vga02@vga).");
+          if (inpUser) inpUser.focus();
+          return;
+        }
+        if (!password) {
+          setError("Escribe tu contraseña.");
+          if (inpPass) inpPass.focus();
+          return;
+        }
+        loginWithWorker(usuario, password, { silent: false });
       });
 
       function doRefresh() {
-        if (!currentAuth) return;
-        fetchClient(currentAuth.id, currentAuth.pin, "refresh");
+        if (!currentSession) return;
+        fetchGasClientData(currentSession, "refresh");
       }
       function doSilentRefresh() {
-        if (!currentAuth) return;
-        fetchClient(currentAuth.id, currentAuth.pin, "auto");
+        if (!currentSession) return;
+        fetchGasClientData(currentSession, "auto");
       }
       on(btnRefreshTop, "click", doRefresh);
       on(btnRefreshCard, "click", doRefresh);
-
-      on(btnLogoutTop, "click", function () {
-        forceLogout("", { tone: "info" });
-      });
+      on(btnLogoutTop, "click", logoutAndReload);
 
       /* -------------------- NAVEGACIÓN INFERIOR -------------------- */
       var tabBtns = Array.prototype.slice.call(document.querySelectorAll(".tab-btn"));
@@ -1875,12 +2005,12 @@
       });
 
       on($("btn-send-fault"), "click", function () {
-        if (!currentAuth) { showToast("Inicia sesión para reportar", "err"); return; }
+        if (!currentSession) { showToast("Inicia sesión para reportar", "err"); return; }
         var cfg = ledConfigs[selectedMode];
         var diagText = (cfg && cfg.wa) || "";
-        var msg = "Hola VGA Fibra, reporto una falla desde la app Mi VGA para la red " +
-                  currentAuth.id + ". Luces del convertidor: " + diagText + ".";
-        var url = "https://wa.me/527218891530?text=" + encodeURIComponent(msg);
+        var msg = "Hola VGA Fibra, reporto una falla desde la app Mi VGA v2.1.0 para la red " +
+                  (currentSession.redCode || currentSession.usuario) + ". Luces del convertidor: " + diagText + ".";
+        var url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg);
         try { window.open(url, "_blank", "noopener,noreferrer"); }
         catch (e) { window.location.href = url; }
       });
@@ -2018,29 +2148,37 @@
         });
       })();
 
-      /* -------------------- AUTO-LOGIN -------------------- */
+      /* -------------------- AUTO-LOGIN DESDE LOCALSTORAGE -------------------- */
       (function autoLogin() {
-        var saved = safeParse(storageGet(STORAGE_AUTH));
-        if (!saved || !saved.id || !saved.pin) return;
-        inpId.value = saved.id;
-        inpPin.value = saved.pin;
-        currentAuth = saved;
+        var saved = safeParse(storageGet(STORAGE_SESSION));
+        if (!saved || !saved.usuario) return;
+        currentSession = {
+          usuario: saved.usuario,
+          paquete: normalizePackage(saved.paquete),
+          redCode: saved.redCode || extractNetCode(saved.usuario),
+          pin: ""
+        };
+        if (inpUser) inpUser.value = currentSession.usuario;
         var cached = safeParse(storageGet(STORAGE_CACHE));
-        if (cached && cached.ok && cached.cliente && cached.cliente.id === saved.id) {
-          renderClient(cached, { resetTab: true, showWelcome: true });
-        }
-        fetchClient(saved.id, saved.pin, "auto");
+        renderClient(cached && cached.ok ? cached : {
+          cliente: {
+            id: currentSession.redCode,
+            plan_nombre: "Paquete " + formatPackageLabel(currentSession.paquete)
+          }
+        }, { resetTab: true, showWelcome: false });
+
+        fetchGasClientData(currentSession, "auto");
       })();
 
       /* -------------------- REFRESH SILENCIOSO AL VOLVER / PERIÓDICO -------------------- */
       on(document, "visibilitychange", function () {
         if (document.visibilityState !== "visible") return;
-        if (!currentAuth) return;
+        if (!currentSession) return;
         if (Date.now() - lastRefreshAt > STALE_REFRESH_MS) doSilentRefresh();
       });
 
       setInterval(function () {
-        if (!currentAuth) return;
+        if (!currentSession) return;
         if (document.visibilityState !== "visible") return;
         if (Date.now() - lastRefreshAt > STALE_REFRESH_MS) doSilentRefresh();
       }, 90000);
