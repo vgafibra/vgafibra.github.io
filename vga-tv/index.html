@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v41</title>
+  <title>VGA TV · Panel Personal · v42</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1194,7 +1194,7 @@
           🎄 Edición Navideña · ¡Felices Fiestas!
         </div>
         <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-          🚀 Versión en curso: v41
+          🚀 Versión en curso: v42
         </button>
       </div>
 
@@ -1250,7 +1250,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v41</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v42</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
       </div>
@@ -1260,7 +1260,7 @@
     <!-- 🎁 Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v41 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v42 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1305,13 +1305,21 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v41";
+    const VERSION_ACTUAL = "v42";
 
     const BITACORA_VERSIONES = [
       {
+        version: "v42",
+        estado: "Limpieza de canales sin señal y conservación de Telemundo Deportes",
+        actual: true,
+        cambios: [
+          "Se retiraron los canales de la tanda que no funcionaron y se conservó únicamente Telemundo Deportes Ahora."
+        ]
+      },
+      {
         version: "v41",
         estado: "Aligerado BITACORA_VERSIONES y LOGOS_POR_NOMBRE para evitar cortes",
-        actual: true,
+        actual: false,
         cambios: [
           "Logo en ./logo-vga.webp, pestaña ★ Favoritos con localStorage y botón Continuar viendo."
         ]
@@ -1461,109 +1469,13 @@
     const URL_EGHOST1_GIST = "https://gist.githubusercontent.com/Eghost1/cdae6249795e033e7d14c49d41590b26/raw";
     const URL_KONE9_ANIME = "https://raw.githubusercontent.com/kone9/Listas-IPTV/main/IPTV%20Canales%20separados%20ANIME.txt";
 
-    // ⚽🎬 Canales directos solicitados (HTTP/IP enrutados automáticamente con conProxy)
+    // ⚽ Canal directo conservado de la tanda
     const CANALES_DIRECTOS_NUEVOS = [
-      {
-        nombre: "ViX Zona TUDN",
-        logo: "",
-        categoria: "Deportes",
-        url: "https://streaming-live-fcdn.api.prd.univisionnow.com/zona/zona.isml/hls/zona.m3u8"
-      },
       {
         nombre: "Telemundo Deportes Ahora",
         logo: "",
         categoria: "Deportes",
         url: "https://d1rqgw5gocwo9i.cloudfront.net/10009/99951459/hls/master.m3u8?ads.xumo_channelId=99951459"
-      },
-      {
-        nombre: "TVC Deportes",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://190.11.225.124:5000/deportes_tvc_hd/playlist.m3u8")
-      },
-      {
-        nombre: "ESPN HD",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://168.232.168.242:4000/play/a05e/index.m3u8")
-      },
-      {
-        nombre: "ESPN 2 HD",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://168.232.168.242:4000/play/a05q/index.m3u8")
-      },
-      {
-        nombre: "ESPN 3 HD",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://168.232.168.242:4000/play/a05g/index.m3u8")
-      },
-      {
-        nombre: "ESPN 4 HD",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://168.232.168.242:4000/play/a05j/index.m3u8")
-      },
-      {
-        nombre: "ESPN 5 HD",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://168.232.168.242:4000/play/a05o/index.m3u8")
-      },
-      {
-        nombre: "FOX Sports 3 HD",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://168.232.168.242:4000/play/a01v/index.m3u8")
-      },
-      {
-        nombre: "SKY Sport",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://168.232.168.242:4000/play/a04g/index.m3u8")
-      },
-      {
-        nombre: "Claro Sports (La Liga)",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://kstv.us:8080/N427DpynGE/7049166651/47091")
-      },
-      {
-        nombre: "Cine.Ar",
-        logo: "",
-        categoria: "Películas",
-        url: "https://5fb24b460df87.streamlock.net/live-cont.ar/cinear/playlist.m3u8"
-      },
-      {
-        nombre: "Zonda TV",
-        logo: "",
-        categoria: "Series",
-        url: "https://cnnsanjuan.com:9999/zonda/zonda/playlist.m3u8"
-      },
-      {
-        nombre: "+CINE",
-        logo: "",
-        categoria: "Películas",
-        url: "https://tv.streaming-chile.com:19360/8142/8142.m3u8"
-      },
-      {
-        nombre: "Retromágico (Anime)",
-        logo: "",
-        categoria: "Anime",
-        url: "https://ssh101-fl.bozztv.com/ssh101/retromagicochnl/playlist.m3u8"
-      },
-      {
-        nombre: "ZTV Anime",
-        logo: "",
-        categoria: "Anime",
-        url: "https://mitv.zplay.cl/Ztv/video.m3u8?token=D4lm1R0m-tFJES"
-      },
-      {
-        nombre: "Animestation",
-        logo: "",
-        categoria: "Anime",
-        url: "https://ssh101-fl.bozztv.com/ssh101/livestreamingtv/playlist.m3u8"
       }
     ];
 
@@ -2814,6 +2726,10 @@
     function reintentarCanalActual() {
       if (!canalAbiertoActual) return;
       const actual = { ...canalAbiertoActual };
+      if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
+      const errBox = document.getElementById("playerErrorBox");
+      if (errBox) errBox.style.display = "none";
+      videoEl.src = "";
       abrir(actual);
     }
 
