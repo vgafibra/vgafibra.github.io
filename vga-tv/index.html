@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v48</title>
+  <title>VGA TV · Panel Personal · v5.0.0</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -69,6 +69,156 @@
       100% { transform: translate3d(35px, 105vh, 0) rotate(360deg); opacity: 0; }
     }
 
+    /* Pantalla de Login Glassmorphism */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(157, 78, 221, 0.24) 0%, transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(0, 210, 255, 0.18) 0%, transparent 55%),
+        linear-gradient(180deg, rgba(6, 7, 20, 0.96) 0%, rgba(10, 14, 39, 0.98) 100%);
+      backdrop-filter: blur(14px);
+      overflow: hidden;
+    }
+    .login-overlay.oculto {
+      display: none;
+    }
+    .login-waves {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0.45;
+    }
+    .login-waves::before,
+    .login-waves::after {
+      content: "";
+      position: absolute;
+      left: -25%;
+      width: 150%;
+      height: 260px;
+      border-radius: 45%;
+      background: radial-gradient(ellipse at center, rgba(0, 210, 255, 0.28), rgba(157, 78, 221, 0.16), transparent 72%);
+      animation: vgaWave 9s ease-in-out infinite alternate;
+    }
+    .login-waves::before {
+      bottom: -110px;
+    }
+    .login-waves::after {
+      top: -120px;
+      animation-delay: -4s;
+    }
+    @keyframes vgaWave {
+      0%   { transform: translateX(-4%) rotate(-2deg) scale(1); }
+      100% { transform: translateX(4%) rotate(2deg) scale(1.06); }
+    }
+    .login-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 400px;
+      padding: 32px 28px 26px;
+      border-radius: 22px;
+      background: rgba(18, 23, 52, 0.72);
+      border: 1px solid rgba(0, 210, 255, 0.3);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 30px rgba(0, 210, 255, 0.16);
+      backdrop-filter: blur(18px);
+      text-align: center;
+      animation: fadeInUp 0.5s ease;
+    }
+    .login-logo {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 12px;
+      background: var(--logo-oficial) center / contain no-repeat;
+      border-radius: 16px;
+      box-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+    }
+    .login-brand {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--cyan), #fff, var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .login-slogan {
+      margin: 2px 0 18px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      letter-spacing: 0.4px;
+    }
+    .login-field {
+      text-align: left;
+      margin-bottom: 14px;
+    }
+    .login-field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--cyan);
+      margin-bottom: 5px;
+    }
+    .login-field input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(8, 11, 28, 0.78);
+      color: #fff;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .login-field input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(0, 210, 255, 0.25);
+    }
+    .login-error {
+      min-height: 18px;
+      margin: 4px 0 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #f87171;
+    }
+    .login-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      letter-spacing: 0.4px;
+      box-shadow: 0 8px 22px rgba(0, 210, 255, 0.3);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(0, 210, 255, 0.45);
+    }
+    .login-btn:disabled {
+      opacity: 0.7;
+      cursor: wait;
+      transform: none;
+    }
+    .login-ver {
+      margin-top: 14px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .app-protegida.bloqueada {
+      display: none;
+    }
+
     .christmas-lights {
       display: flex;
       justify-content: space-evenly;
@@ -115,6 +265,7 @@
       margin-bottom: 20px;
       animation: fadeInDown 0.8s ease;
       position: relative;
+      min-height: 48px;
     }
 
     .hero-star {
@@ -138,7 +289,51 @@
       gap: 8px;
       flex-wrap: wrap;
       margin-bottom: 14px;
-      padding-left: 60px;
+      padding: 0 92px 0 60px;
+    }
+
+    .user-session-bar {
+      position: absolute;
+      top: 0;
+      right: 0;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 245, 212, 0.12);
+      border: 1px solid rgba(0, 245, 212, 0.35);
+      color: var(--green);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .btn-salir {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(220, 38, 38, 0.45);
+      background: rgba(220, 38, 38, 0.16);
+      color: #fca5a5;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-salir:hover {
+      background: #dc2626;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(220, 38, 38, 0.45);
+    }
+
+    @media (max-width: 640px) {
+      .top-badges {
+        padding: 44px 4px 0;
+      }
     }
 
     .navidad-ribbon {
@@ -920,7 +1115,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .snow-layer, .christmas-lights span, .hero-star, .navidad-ribbon { animation: none !important; }
+      .snow-layer, .christmas-lights span, .hero-star, .navidad-ribbon, .login-waves::before, .login-waves::after { animation: none !important; }
       .snow-layer { display: none; }
     }
 
@@ -1005,143 +1200,196 @@
 
   <div id="snowLayer" class="snow-layer" aria-hidden="true"></div>
 
-  <div class="christmas-lights" aria-hidden="true">
-    <span></span><span></span><span></span><span></span><span></span>
-    <span></span><span></span><span></span><span></span><span></span>
-    <span></span><span></span><span></span><span></span><span></span>
-    <span></span><span></span><span></span><span></span><span></span>
+  <!-- Pantalla de Login a pantalla completa -->
+  <div id="loginOverlay" class="login-overlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="login-waves" aria-hidden="true"></div>
+    <form id="loginForm" class="login-card" onsubmit="manejarLogin(event)">
+      <div class="login-logo" role="img" aria-label="Logo VGA Fibra"></div>
+      <h1 id="loginTitle" class="login-brand">VGA TV</h1>
+      <p class="login-slogan">Con el poder de la fibra óptica</p>
+
+      <div class="login-field">
+        <label for="loginUsuario">Usuario</label>
+        <input id="loginUsuario" type="text" autocomplete="username" placeholder="Ingresa tu usuario" required />
+      </div>
+
+      <div class="login-field">
+        <label for="loginPassword">Contraseña</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" required />
+      </div>
+
+      <p id="loginError" class="login-error" role="alert"></p>
+
+      <button type="submit" class="login-btn">Ingresar</button>
+      <div class="login-ver">Acceso seguro · VGA TV v5.0.0</div>
+    </form>
   </div>
 
-  <div class="container">
-    <header>
-      <span class="hero-star" style="top:6%; left:8%;" aria-hidden="true">✦</span>
-      <span class="hero-star" style="top:14%; right:10%; animation-delay:1.1s;" aria-hidden="true">✦</span>
-      <span class="hero-star" style="bottom:10%; left:18%; animation-delay:2.1s;" aria-hidden="true">✦</span>
-      <span class="hero-star" style="bottom:16%; right:16%; animation-delay:1.6s;" aria-hidden="true">✦</span>
+  <div id="appProtegida" class="app-protegida bloqueada">
+    <div class="christmas-lights" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
 
-      <div class="top-badges">
-        <div class="navidad-ribbon">
-          🎄 Edición Navideña · ¡Felices Fiestas!
+    <div class="container">
+      <header>
+        <span class="hero-star" style="top:6%; left:8%;" aria-hidden="true">✦</span>
+        <span class="hero-star" style="top:14%; right:10%; animation-delay:1.1s;" aria-hidden="true">✦</span>
+        <span class="hero-star" style="bottom:10%; left:18%; animation-delay:2.1s;" aria-hidden="true">✦</span>
+        <span class="hero-star" style="bottom:16%; right:16%; animation-delay:1.6s;" aria-hidden="true">✦</span>
+
+        <div class="logo-esquina" role="img" aria-label="Logo VGA Fibra"></div>
+
+        <div class="user-session-bar">
+          <span id="usuarioActivoBadge" class="user-pill">● Sesión</span>
+          <button type="button" class="btn-salir" onclick="cerrarSesion()" title="Cerrar sesión">Salir</button>
         </div>
-        <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-          🚀 Versión en curso: v48
-        </button>
-      </div>
 
-      <div class="logo-esquina" role="img" aria-label="Logo VGA Fibra"></div>
-    </header>
-
-    <section class="curtain-section" aria-label="Canales principales en vivo">
-      <div class="curtain-header">
-        <span class="curtain-kicker">TV Abierta Nacional</span>
-        <h2 class="curtain-title">Canales principales en vivo</h2>
-      </div>
-
-      <div id="curtainPills" class="curtain-pills"></div>
-
-      <div class="curtain-stage">
-        <button type="button" class="curtain-arrow prev" aria-label="Canal anterior" onclick="moverCortina(-1)">‹</button>
-        <div id="curtainTrack" class="curtain-track"></div>
-        <button type="button" class="curtain-arrow next" aria-label="Canal siguiente" onclick="moverCortina(1)">›</button>
-      </div>
-
-      <div id="curtainDots" class="curtain-dots"></div>
-      <p class="curtain-hint">Desliza o toca una tarjeta lateral para cambiar de canal</p>
-    </section>
-
-    <div id="continuarBar" style="display:none;justify-content:center;margin-bottom:14px;">
-      <button id="btnContinuarViendo" type="button" onclick="abrirUltimoCanal()" style="padding:9px 18px;border-radius:999px;border:1px solid rgba(0,245,212,0.45);background:rgba(0,245,212,0.12);color:#00f5d4;font-weight:700;font-size:0.84rem;cursor:pointer;">▶ Continuar viendo: <span id="ultimoCanalNombre"></span></button>
-    </div>
-
-    <div class="tabs">
-      <button id="btnRecomendados" type="button" class="tab-btn activo" onclick="cambiarSeccion('recomendados')">Principal</button>
-      <button id="btnPlex" type="button" class="tab-btn" onclick="cambiarSeccion('plex')">VGA PLUS</button>
-      <button id="btnFavoritos" type="button" class="tab-btn" onclick="cambiarSeccion('favoritos')">★ Favoritos</button>
-    </div>
-
-    <div class="search-container">
-      <input id="buscar" class="buscador" type="search" placeholder="🔍 Buscar canal o categoría..." />
-    </div>
-
-    <p id="estado">Cargando canales...</p>
-
-    <div id="grid" class="grid"></div>
-
-    <div id="paginacion" class="paginacion">
-      <span id="paginaInfo" class="pagina-info"></span>
-      <button id="btnSiguiente" type="button" class="btn-siguiente" onclick="siguienteBloque()">Siguiente →</button>
-    </div>
-
-    <section id="bitacoraSection" class="changelog-section" aria-label="Bitácora de versiones">
-      <div class="changelog-header">
-        <div class="changelog-title-wrap">
-          <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v48</span>
+        <div class="top-badges">
+          <div class="navidad-ribbon">
+            🎄 Edición Navideña · ¡Felices Fiestas!
+          </div>
+          <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
+            🚀 Versión en curso: v5.0.0
+          </button>
         </div>
-        <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
-      </div>
-      <div id="changelogBody" class="changelog-body"></div>
-    </section>
+      </header>
 
-    <div class="footer-nav">
-      <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v48 · Con el poder de la fibra óptica</span>
-    </div>
-  </div>
-
-  <div id="cargaInicial" class="carga-inicial" role="status" aria-live="polite">
-    <div class="carga-caja" style="max-width:420px;width:100%;">
-      <div class="carga-logo" role="img" aria-label="VGA Fibra"></div>
-      <div style="display:inline-block;margin-bottom:12px;padding:6px 14px;border-radius:999px;background:linear-gradient(90deg,rgba(0,245,212,0.16),rgba(0,210,255,0.18));border:1px solid rgba(0,245,212,0.45);color:#00f5d4;font-size:0.82rem;font-weight:800;letter-spacing:0.3px;">
-        🎁 Beneficio gratis hasta enero 2027
-      </div>
-      <div class="carga-spinner" aria-hidden="true"></div>
-      <p class="carga-titulo">Preparando tu panel…</p>
-      <p id="cargaDetalle" class="carga-detalle">Actualizando canales y guía de programación</p>
-      <div style="margin-top:14px;width:100%;height:8px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;">
-        <div id="cargaProgresoBar" style="height:100%;width:10%;background:linear-gradient(90deg,#00f5d4,#00d2ff,#9d4edd);transition:width 0.35s ease;"></div>
-      </div>
-      <p id="cargaPorcentaje" style="margin:6px 0 0;font-size:0.78rem;font-weight:700;color:#00d2ff;">Guía de programación: 10%</p>
-    </div>
-  </div>
-
-  <div id="modal" class="modal">
-    <div class="box">
-      <div class="barra">
-        <span id="titulo">Canal</span>
-        <button type="button" class="cerrar" onclick="cerrar()">✕ Cerrar</button>
-      </div>
-      <div class="wrap" style="position:relative;">
-        <video id="videoEl" controls autoplay playsinline></video>
-        <div id="playerErrorBox" style="display:none;position:absolute;inset:0;background:rgba(6,8,20,0.92);color:#f3f4f6;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;z-index:10;gap:10px;">
-          <div style="font-size:1.1rem;font-weight:700;color:#f87171;">No se pudo reproducir la señal</div>
-          <p id="playerErrorMsg" style="margin:0;max-width:460px;font-size:0.86rem;color:#a0aabf;line-height:1.45;"></p>
-          <button type="button" onclick="reintentarCanalActual()" style="margin-top:6px;padding:8px 18px;border-radius:10px;border:1px solid rgba(0,210,255,0.45);background:rgba(0,210,255,0.16);color:#00d2ff;font-weight:700;cursor:pointer;">Reintentar señal</button>
+      <section id="curtainSection" class="curtain-section" aria-label="Canales principales en vivo">
+        <div class="curtain-header">
+          <span class="curtain-kicker">TV Abierta Nacional</span>
+          <h2 class="curtain-title">Canales principales en vivo</h2>
         </div>
-      </div>
-      <div id="epgPanel" class="epg-panel">
-        <div class="epg-top">
-          <span id="epgBadge" class="epg-badge">● Cartelera EPG</span>
-          <span id="epgHora" class="epg-hora">Sincronizando guía...</span>
+
+        <div id="curtainPills" class="curtain-pills"></div>
+
+        <div class="curtain-stage">
+          <button type="button" class="curtain-arrow prev" aria-label="Canal anterior" onclick="moverCortina(-1)">‹</button>
+          <div id="curtainTrack" class="curtain-track"></div>
+          <button type="button" class="curtain-arrow next" aria-label="Canal siguiente" onclick="moverCortina(1)">›</button>
         </div>
-        <p id="epgActual" class="epg-programa-actual">Cargando programación del canal...</p>
-        <p id="epgDesc" class="epg-desc"></p>
-        <p id="epgSiguiente" class="epg-siguiente"></p>
-        <div class="epg-progress">
-          <div id="epgProgressBar" class="epg-progress-bar"></div>
+
+        <div id="curtainDots" class="curtain-dots"></div>
+        <p class="curtain-hint">Desliza o toca una tarjeta lateral para cambiar de canal</p>
+      </section>
+
+      <div id="continuarBar" style="display:none;justify-content:center;margin-bottom:14px;">
+        <button id="btnContinuarViendo" type="button" onclick="abrirUltimoCanal()" style="padding:9px 18px;border-radius:999px;border:1px solid rgba(0,245,212,0.45);background:rgba(0,245,212,0.12);color:#00f5d4;font-weight:700;font-size:0.84rem;cursor:pointer;">▶ Continuar viendo: <span id="ultimoCanalNombre"></span></button>
+      </div>
+
+      <div class="tabs">
+        <button id="btnRecomendados" type="button" class="tab-btn activo" onclick="cambiarSeccion('recomendados')">Principal</button>
+        <button id="btnPlex" type="button" class="tab-btn" onclick="cambiarSeccion('plex')">VGA PLUS</button>
+        <button id="btnFavoritos" type="button" class="tab-btn" onclick="cambiarSeccion('favoritos')">★ Favoritos</button>
+      </div>
+
+      <div class="search-container">
+        <input id="buscar" class="buscador" type="search" placeholder="🔍 Buscar canal o categoría..." />
+      </div>
+
+      <p id="estado">Cargando canales...</p>
+
+      <div id="grid" class="grid"></div>
+
+      <div id="paginacion" class="paginacion">
+        <span id="paginaInfo" class="pagina-info"></span>
+        <button id="btnSiguiente" type="button" class="btn-siguiente" onclick="siguienteBloque()">Siguiente →</button>
+      </div>
+
+      <section id="bitacoraSection" class="changelog-section" aria-label="Bitácora de versiones">
+        <div class="changelog-header">
+          <div class="changelog-title-wrap">
+            <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
+            <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.0.0</span>
+          </div>
+          <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
+        </div>
+        <div id="changelogBody" class="changelog-body"></div>
+      </section>
+
+      <div class="footer-nav">
+        <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
+        <span id="footerVersion">VGA TV · Panel Personal · Versión v5.0.0 · Con el poder de la fibra óptica</span>
+      </div>
+    </div>
+
+    <div id="cargaInicial" class="carga-inicial oculto" role="status" aria-live="polite">
+      <div class="carga-caja" style="max-width:420px;width:100%;">
+        <div class="carga-logo" role="img" aria-label="VGA Fibra"></div>
+        <div style="display:inline-block;margin-bottom:12px;padding:6px 14px;border-radius:999px;background:linear-gradient(90deg,rgba(0,245,212,0.16),rgba(0,210,255,0.18));border:1px solid rgba(0,245,212,0.45);color:#00f5d4;font-size:0.82rem;font-weight:800;letter-spacing:0.3px;">
+          🎁 Beneficio gratis hasta enero 2027
+        </div>
+        <div class="carga-spinner" aria-hidden="true"></div>
+        <p class="carga-titulo">Preparando tu panel…</p>
+        <p id="cargaDetalle" class="carga-detalle">Actualizando canales y guía de programación</p>
+        <div style="margin-top:14px;width:100%;height:8px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;">
+          <div id="cargaProgresoBar" style="height:100%;width:10%;background:linear-gradient(90deg,#00f5d4,#00d2ff,#9d4edd);transition:width 0.35s ease;"></div>
+        </div>
+        <p id="cargaPorcentaje" style="margin:6px 0 0;font-size:0.78rem;font-weight:700;color:#00d2ff;">Guía de programación: 10%</p>
+      </div>
+    </div>
+
+    <div id="modal" class="modal">
+      <div class="box">
+        <div class="barra">
+          <span id="titulo">Canal</span>
+          <button type="button" class="cerrar" onclick="cerrar()">✕ Cerrar</button>
+        </div>
+        <div class="wrap" style="position:relative;">
+          <video id="videoEl" controls autoplay playsinline></video>
+          <div id="playerErrorBox" style="display:none;position:absolute;inset:0;background:rgba(6,8,20,0.92);color:#f3f4f6;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;z-index:10;gap:10px;">
+            <div style="font-size:1.1rem;font-weight:700;color:#f87171;">No se pudo reproducir la señal</div>
+            <p id="playerErrorMsg" style="margin:0;max-width:460px;font-size:0.86rem;color:#a0aabf;line-height:1.45;"></p>
+            <button type="button" onclick="reintentarCanalActual()" style="margin-top:6px;padding:8px 18px;border-radius:10px;border:1px solid rgba(0,210,255,0.45);background:rgba(0,210,255,0.16);color:#00d2ff;font-weight:700;cursor:pointer;">Reintentar señal</button>
+          </div>
+        </div>
+        <div id="epgPanel" class="epg-panel">
+          <div class="epg-top">
+            <span id="epgBadge" class="epg-badge">● Cartelera EPG</span>
+            <span id="epgHora" class="epg-hora">Sincronizando guía...</span>
+          </div>
+          <p id="epgActual" class="epg-programa-actual">Cargando programación del canal...</p>
+          <p id="epgDesc" class="epg-desc"></p>
+          <p id="epgSiguiente" class="epg-siguiente"></p>
+          <div class="epg-progress">
+            <div id="epgProgressBar" class="epg-progress-bar"></div>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v48";
+    const VERSION_ACTUAL = "v5.0.0";
 
     const BITACORA_VERSIONES = [
       {
+        version: "v5.0.0",
+        estado: "Autenticación de Login conectada de forma segura mediante Cloudflare Worker (/login) y retiro de credenciales locales",
+        actual: true,
+        cambios: [
+          "Se eliminaron USUARIOS_TEMPORALES y validarCredenciales() del HTML para no exponer credenciales ni paquetes en el cliente.",
+          "Se actualizó manejarLogin() para validar usuario y contraseña vía POST en https://vga-proxy.acostaenn.workers.dev/login.",
+          "Se conservó el control de sesión por Token en localStorage, el filtrado por paquete y los reproductores existentes."
+        ]
+      },
+      {
+        version: "v4.9.0",
+        estado: "Sistema de Acceso (Login), persistencia de sesión por Token, filtrado de canales por paquete y adopción de Versionado Semántico (SemVer)",
+        actual: false,
+        cambios: [
+          "Se adoptó el esquema de Versionado Semántico (Major.Minor.Patch) para el control de cambios del portal.",
+          "Se agregó pantalla de Login a pantalla completa con estética oscura, ondas VGA, nieve y diseño glassmorphism.",
+          "Se implementó validación de usuarios por paquete ('basico' y 'premium') con persistencia de Token en localStorage y botón 'Salir' en la esquina superior derecha.",
+          "Se aplicó filtrado dinámico de catálogo en cargarSeccion(): el paquete 'basico' muestra señales de Televisa y TV Azteca, mientras que 'premium' habilita Tecnotv (Sony, HBO, etc.) y listas IPTV."
+        ]
+      },
+      {
         version: "v48",
         estado: "Las Estrellas directo sin conProxy() para evitar bloqueo de Akamai, más integración de canales en Principal",
-        actual: true,
+        actual: false,
         cambios: [
           "Se retiró conProxy() en las 3 señales HTTPS de Akamai para Las Estrellas, Las Estrellas (Opción 2) y Las Estrellas (Opción 3) para reproducción directa sin bloqueo de CDN.",
           "Se conservó conProxy() intacto en los canales de Tecnotv, HBO y flujos HTTP que requieren el Cloudflare Worker.",
@@ -1158,6 +1406,123 @@
         ]
       }
     ];
+
+    const STORAGE_TOKEN_KEY = "vga_tv_auth_token_v1";
+
+    function obtenerSesionActual() {
+      try {
+        const raw = localStorage.getItem(STORAGE_TOKEN_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (data && data.usuario && data.paquete && data.token) {
+          return data;
+        }
+        return null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function guardarSesionToken(usuario, paquete) {
+      const payload = {
+        usuario,
+        paquete,
+        token: btoa(`${usuario}:${paquete}:${Date.now()}`),
+        fecha: new Date().toISOString()
+      };
+      localStorage.setItem(STORAGE_TOKEN_KEY, JSON.stringify(payload));
+      return payload;
+    }
+
+    function aplicarEstadoSesionUI(sesion) {
+      const loginOverlay = document.getElementById("loginOverlay");
+      const appProtegida = document.getElementById("appProtegida");
+      const usuarioActivoBadge = document.getElementById("usuarioActivoBadge");
+      const curtainSection = document.getElementById("curtainSection");
+      const btnPlexEl = document.getElementById("btnPlex");
+
+      if (!sesion) {
+        if (loginOverlay) loginOverlay.classList.remove("oculto");
+        if (appProtegida) appProtegida.classList.add("bloqueada");
+        return;
+      }
+
+      if (loginOverlay) loginOverlay.classList.add("oculto");
+      if (appProtegida) appProtegida.classList.remove("bloqueada");
+
+      if (usuarioActivoBadge) {
+        const etiquetaPaquete = sesion.paquete === "premium" ? "PREMIUM" : "BÁSICO";
+        usuarioActivoBadge.textContent = `● ${sesion.usuario} (${etiquetaPaquete})`;
+      }
+
+      if (curtainSection) {
+        curtainSection.style.display = sesion.paquete === "basico" ? "" : "none";
+      }
+      if (btnPlexEl) {
+        btnPlexEl.style.display = sesion.paquete === "basico" ? "none" : "";
+      }
+    }
+
+    function reiniciarCachesPorSesion() {
+      cache.recomendados = null;
+      cache.plex = null;
+      cache.favoritos = null;
+      indiceBloque.recomendados = 0;
+      indiceBloque.plex = 0;
+      indiceBloque.favoritos = 0;
+    }
+
+    async function manejarLogin(event) {
+      if (event) event.preventDefault();
+      const inputUser = document.getElementById("loginUsuario");
+      const inputPass = document.getElementById("loginPassword");
+      const errorBox = document.getElementById("loginError");
+      const btnLogin = document.querySelector(".login-btn");
+
+      btnLogin.textContent = "Verificando...";
+      btnLogin.disabled = true;
+      errorBox.textContent = "";
+
+      try {
+        const WORKER_LOGIN_URL = "https://vga-proxy.acostaenn.workers.dev/login";
+        const respuesta = await fetch(WORKER_LOGIN_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ usuario: inputUser.value, password: inputPass.value })
+        });
+        const datos = await respuesta.json();
+
+        if (datos.ok) {
+          const sesion = guardarSesionToken(datos.usuario, datos.paquete);
+          reiniciarCachesPorSesion();
+          aplicarEstadoSesionUI(sesion);
+          iniciarPanel();
+          inputPass.value = "";
+        } else {
+          errorBox.textContent = datos.mensaje || "Usuario o contraseña incorrectos.";
+        }
+      } catch (error) {
+        console.error("Error en el login:", error);
+        errorBox.textContent = "Error de conexión con el servidor. Intenta de nuevo.";
+      } finally {
+        btnLogin.textContent = "Ingresar";
+        btnLogin.disabled = false;
+      }
+    }
+
+    function cerrarSesion() {
+      cerrar();
+      detenerCortinaAuto();
+      localStorage.removeItem(STORAGE_TOKEN_KEY);
+      reiniciarCachesPorSesion();
+      seccionActual = "recomendados";
+      if (buscar) buscar.value = "";
+      const inputPass = document.getElementById("loginPassword");
+      const errorBox = document.getElementById("loginError");
+      if (inputPass) inputPass.value = "";
+      if (errorBox) errorBox.textContent = "";
+      aplicarEstadoSesionUI(null);
+    }
 
     const PROXY_URL = "https://vga-proxy.acostaenn.workers.dev";
     const conProxy = (u) => `${PROXY_URL}/?url=${encodeURIComponent(u)}`;
@@ -1797,12 +2162,12 @@
       return (str || "")
         .toLowerCase()
         .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "")
+        .replace(/[\u0300-\u036f]/g, "")
         .replace(/\(opción\s*\d+\)/gi, "")
         .replace(/\(galavisión\)/gi, "")
         .replace(/\(vix\)/gi, "")
         .replace(/\(directo\)|\(cloudflare\)|\(privada\)/gi, "")
-        .replace(/(hd|fhd|sd|latino|mexico|mx|tv|canal|vix|fast|oficial|proxy|pluto|directo|cloudflare)/gi, " ")
+        .replace(/\b(hd|fhd|sd|latino|mexico|mx|tv|canal|vix|fast|oficial|proxy|pluto|directo|cloudflare)\b/gi, " ")
         .replace(/[^a-z0-9]+/g, " ")
         .trim();
     }
@@ -2169,8 +2534,8 @@
       n = n
         .replace(/\s*[\(\[][^\)\]]*[\)\]]/g, " ")
         .replace(/\|\s*[\w ]+$/g, " ")
-        .replace(/(720p|1080p|480p|576p|2160p|4k|uhd|fhd|hd|sd)/gi, " ")
-        .replace(/xet-tdt/gi, " ")
+        .replace(/\b(720p|1080p|480p|576p|2160p|4k|uhd|fhd|hd|sd)\b/gi, " ")
+        .replace(/\bxet-tdt\b/gi, " ")
         .replace(/\s+(mx|cdmx|m[eé]xico)\s*$/gi, " ")
         .replace(/\s+/g, " ")
         .replace(/[\s\-–|·:]+$/g, "")
@@ -2182,7 +2547,7 @@
 
     function limpiarCatalogo(lista) {
       const limpios = lista.map((c) => ({ ...c, nombre: limpiarNombreCanal(c.nombre) }));
-      const clave = (nombre) => nombre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+      const clave = (nombre) => nombre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
       const vistosSoloPrimero = new Set();
       const sinSobrantes = limpios.filter((c) => {
@@ -2213,7 +2578,7 @@
       return (nombre || "")
         .toLowerCase()
         .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "")
+        .replace(/[\u0300-\u036f]/g, "")
         .replace(/[^a-z0-9]+/g, " ")
         .trim();
     }
@@ -2223,8 +2588,8 @@
     }
 
     const LOGOS_POR_NOMBRE = [
-      { patron: /^nu\s*9\s*ve/i, logo: "data:image/webp;base64,UklGRhYGAABXRUJQVlA4IAoGAACwIwCdASrwAIcAPlEokkYjoqGhJBPIwHAKCWNu3+WDb/tUnX/mmIq6KTkgO1jInrj/n+eL/VewD85+wB+n/Sb8wHm0f0j9nPcB6AH8s/4XWMegx5aHsrf2j/suPLOKek+YGkaxq+iRoiqy0yviZXxMr4hQ4mV8TK+JlezyENJ6azFTfHMx1SqChTvePpugWNFW/q6jiWkcFJU515LrbWvDHqx4YL5gyKtJxTAL/a/+Gmtlzhf0go+5WCm4ZB1Z0z9I/sj3/gQs2aCaXcjGGChwz3wR4iiVu7auSivyEuOXVCtUkjnUHMQc5imn7Rh8Ew8KEtWxj/z+dPe8V2Ts+D0j8tfHJ6akndh3/bt/uvEnXZ9NZipvjmY6r89wT5aZXxMr4mV8JAAA/vB86BVp/wEv4JfznwRf/RHv/wj3/4R7xAxs7EtkTP2BXRhEiCfLi2YZANEoRPlxbMMgGiUIny4tmGQDRKET5dHRRtzm6LWGDdNfBcUrw3mbhRopo3B69C4t/ofXnPe7sTptSxGdHISkLkJSFyFmgHpS8Ty1U3GrjDGet/egzIZckX/PIU2s8WdGmQ0WBinUOBspXx6j3axTD6NgxtPU01hZw9PJBZrajTQ7s54I8LRov7cTYQ2k8owPCNpHBeW09iv0NEYw7g8iGJzyI9Xx+LGNff+gGwQO07XCoymayFRNAoftVbp8ZFR7aEzmWsiw2C8aQa+f2JXZlL9nvqYFeyeCEn8WYt0WnrVaLMcybA9SegMU19WDal7c8Y7xyXSFL63e7Cdnz6ZnklK0mN/NQ7ZlXI5Uze8S6zSzj0ZHrKRguSytuXNmP6T9smd6qlq4P48vt4UqLnAQD18plm4Auku23PXNv3uqyX7smbG2lzX8OfkWekCFKfIFHgZQIrrVnGNwgZ5nTVWwXEL+2vMdkki2OcyxeTChgYYdvk/ruG6W5D462hG7a+f/SVNyqBr8nuvG6UZ+zBRGo8GW+2ufoVR4wwxzd8/M8tWzhOnvGD5hd58A1FMVx2qZJb+8wJwbvBDWC2xTkV2TtkcuSAeab+2rB/mdXs/Sn7iP/x6DywnpupHl8VS3+HGx4sOmjdHekYQnRWBLHuVBwi/4GS1+WUHdF5s6Yw/HDH/Q5zD3hseyCDs7BDJsb1XZKI+j3b9OFqM70yVm2epqqVZClsLVUFvj0z/xcfqfDaaPR/rvk9Kvci64L2ClL4ljtW8vOJq3yFh1htzGWzxfU4mqTx2ShiA0u9n/dEYskFJ6H22eeLHmXg/R7H/J4RfISHS2PNFkMoMpfs7DmwtvGFgKf44XuEfEFHTQvOIz6r6tmIqxIIeHfxOEAQ0np54Opf+atvrDBU8JlA1MhzyMK60PLmHboe4ozGz2nKvKQoQ0E+sRvBdxUsdPBfqFpHA+57/ZAfdW6dOX1LWqVaCBOfkqymAW6SKyFETUlGdXUNFpDaWrOyN1y1TVSuGm4FFkNUjpXOgg2DLwn9hUcfNYXvEr1SY8iTuI3d4ChhDkCkua+xivH0A3dnocVbGzufRFexbCUxFWgihgEoR8c4K84RSVquG3vsrWDCGAgqKrVCzlaPidnXffCP8mB3rjzH6S8saweuMbTjAzf99eVDrWiS8/hZiOhzwfUwTr+k0CjbsgtT9WxadBCE348KevZ9rTtUMrHdDtwwJixmFERHTPQKeaBfRNTnRNcAbdoGXWxha+PD7tM71N8vD1GxnDa6fbHYvfXOJ+vGzy0saChyGBiHWtD6ql/cwIadXzLkChlffIRAvuFjzl79hW3QWOq/Y0JDOdRh+vdzrzBoYB0UzyZeKPJviStRApMVj7BwZ4KaM1ZlOJhxP3zvRekBO8Tg/PTNs8TfLpdTXoq/9YTFVbr9AH84hsloOr16nL4yrdXa+BzUZK9zV1+t3cmTb0z9sfA4w6gB3UJ121Ur7OPqIjFEWiufC3tAspOrRFWaTWk1Wab644XK+EKliwfoEgfJyRxW/bBY6T+oocMveFIY3DwAlwda2I/wAI1TCS6NGiiIGbG4Lxb6vB3QQAAAIWLZ+yl2KAAAAAAAAA" },
-      { patron: /^aym/i, logo: "data:image/webp;base64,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" }
+      { patron: /^nu\s*9\s*ve\b/i, logo: "data:image/webp;base64,UklGRhYGAABXRUJQVlA4IAoGAACwIwCdASrwAIcAPlEokkYjoqGhJBPIwHAKCWNu3+WDb/tUnX/mmIq6KTkgO1jInrj/n+eL/VewD85+wB+n/Sb8wHm0f0j9nPcB6AH8s/4XWMegx5aHsrf2j/suPLOKek+YGkaxq+iRoiqy0yviZXxMr4hQ4mV8TK+JlezyENJ6azFTfHMx1SqChTvePpugWNFW/q6jiWkcFJU515LrbWvDHqx4YL5gyKtJxTAL/a/+Gmtlzhf0go+5WCm4ZB1Z0z9I/sj3/gQs2aCaXcjGGChwz3wR4iiVu7auSivyEuOXVCtUkjnUHMQc5imn7Rh8Ew8KEtWxj/z+dPe8V2Ts+D0j8tfHJ6akndh3/bt/uvEnXZ9NZipvjmY6r89wT5aZXxMr4mV8JAAA/vB86BVp/wEv4JfznwRf/RHv/wj3/4R7xAxs7EtkTP2BXRhEiCfLi2YZANEoRPlxbMMgGiUIny4tmGQDRKET5dHRRtzm6LWGDdNfBcUrw3mbhRopo3B69C4t/ofXnPe7sTptSxGdHISkLkJSFyFmgHpS8Ty1U3GrjDGet/egzIZckX/PIU2s8WdGmQ0WBinUOBspXx6j3axTD6NgxtPU01hZw9PJBZrajTQ7s54I8LRov7cTYQ2k8owPCNpHBeW09iv0NEYw7g8iGJzyI9Xx+LGNff+gGwQO07XCoymayFRNAoftVbp8ZFR7aEzmWsiw2C8aQa+f2JXZlL9nvqYFeyeCEn8WYt0WnrVaLMcybA9SegMU19WDal7c8Y7xyXSFL63e7Cdnz6ZnklK0mN/NQ7ZlXI5Uze8S6zSzj0ZHrKRguSytuXNmP6T9smd6qlq4P48vt4UqLnAQD18plm4Auku23PXNv3uqyX7smbG2lzX8OfkWekCFKfIFHgZQIrrVnGNwgZ5nTVWwXEL+2vMdkki2OcyxeTChgYYdvk/ruG6W5D462hG7a+f/SVNyqBr8nuvG6UZ+zBRGo8GW+2ufoVR4wwxzd8/M8tWzhOnvGD5hd58A1FMVx2qZJb+8wJwbvBDWC2xTkV2TtkcuSAeab+2rB/mdXs/Sn7iP/x6DywnpupHl8VS3+HGx4sOmjdHekYQnRWBLHuVBwi/4GS1+WUHdF5s6Yw/HDH/Q5zD3hseyCDs7BDJsb1XZKI+j3b9OFqM70yVm2epqqVZClsLVUFvj0z/xcfqfDaaPR/rvk9Kvci64L2ClL4ljtW8vOJq3yFh1htzGWzxfU4mqTx2ShiA0u9n/dEYskFJ6H22eeLHmXg/R7H/J4RfISHS2PNFkMoMpfs7DmwtvGFgKf44XuEfEFHTQvOIz6r6tmIqxIIeHfxOEAQ0np54Opf+atvrDBU8JlA1MhzyMK60PLmHboe4ozGz2nKvKQoQ0E+sRvBdxUsdPBfqFpHA+57/ZAfdW6dOX1LWqVaCBOfkqymAW6SKyFETUlGdXUNFpDaWrOyN1y1TVSuGm4FFkNUjpXOgg2DLwn9hUcfNYXvEr1SY8iTuI3d4ChhDkCkua+xivH0A3dnocVbGzufRFexbCUxFWgihgEoR8c4K84RSVquG3vsrWDCGAgqKrVCzlaPidnXffCP8mB3rjzH6S8saweuMbTjAzf99eVDrWiS8/hZiOhzwfUwTr+k0CjbsgtT9WxadBCE348KevZ9rTtUMrHdDtwwJixmFERHTPQKeaBfRNTnRNcAbdoGXWxha+PD7tM71N8vD1GxnDa6fbHYvfXOJ+vGzy0saChyGBiHWtD6ql/cwIadXzLkChlffIRAvuFjzl79hW3QWOq/Y0JDOdRh+vdzrzBoYB0UzyZeKPJviStRApMVj7BwZ4KaM1ZlOJhxP3zvRekBO8Tg/PTNs8TfLpdTXoq/9YTFVbr9AH84hsloOr16nL4yrdXa+BzUZK9zV1+t3cmTb0z9sfA4w6gB3UJ121Ur7OPqIjFEWiufC3tAspOrRFWaTWk1Wab644XK+EKliwfoEgfJyRxW/bBY6T+oocMveFIY3DwAlwda2I/wAI1TCS6NGiiIGbG4Lxb6vB3QQAAAIWLZ+yl2KAAAAAAAAA" },
+      { patron: /^aym\b/i, logo: "data:image/webp;base64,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" }
     ];
 
     function logoPorNombre(nombre) {
@@ -2250,6 +2615,9 @@
 
     async function cargarSeccion(seccion) {
       estado.style.color = "var(--cyan)";
+
+      const sesion = obtenerSesionActual();
+      const paqueteUsuario = sesion ? sesion.paquete : "basico";
 
       if (cache[seccion] !== null) {
         renderizar();
@@ -2380,7 +2748,7 @@
             { rx: /c4 en alerta/i, cat: "Noticias" },
             { rx: /masterchef/i, cat: "Entretenimiento" },
             { rx: /naturaleza salvaje/i, cat: "Documentales" },
-            { rx: /naturaleza/i, cat: "Documentales" },
+            { rx: /\bnaturaleza\b/i, cat: "Documentales" },
             { rx: /pelimex/i, cat: "Películas" }
           ];
           const movidosDesdePlex = [];
@@ -2419,19 +2787,37 @@
             ...CANALES_DIRECTOS_NUEVOS
           ];
 
-          const listaCompleta = [
-            ...bloqueTelevisa,
-            ...bloqueAzteca,
-            ...bloqueImagen,
-            ...bloqueSeleccionMx,
-            ...bloqueResto,
-            ...CANALES_RECIEN_AGREGADOS
-          ];
+          const estrellasBasico = CANALES_RECIEN_AGREGADOS.filter((c) => c.categoria === "Televisa");
+          const tecnotvPremium = CANALES_RECIEN_AGREGADOS.filter((c) => c.categoria !== "Televisa");
+
+          // Filtrado por paquete: basico -> Televisa / Azteca; premium -> Tecnotv (Sony, HBO, etc.) + IPTV
+          let listaCompleta = [];
+          if (paqueteUsuario === "basico") {
+            const azteca7Mx = bloqueSeleccionMx.filter((c) => c.categoria === "TV Azteca");
+            listaCompleta = [
+              ...bloqueTelevisa,
+              ...estrellasBasico,
+              ...bloqueAzteca,
+              ...azteca7Mx
+            ];
+          } else {
+            listaCompleta = [
+              ...tecnotvPremium,
+              ...bloqueImagen,
+              ...bloqueSeleccionMx.filter((c) => c.categoria !== "TV Azteca"),
+              ...bloqueResto
+            ];
+          }
 
           cache.recomendados = completarLogos(limpiarCatalogo(listaCompleta), [...poolPromovidos, ...listaEnt, ...listaMov]);
 
           sincronizarLogosCortina(cache.recomendados);
         } else if (seccion === "plex") {
+          if (paqueteUsuario === "basico") {
+            cache.plex = [];
+            renderizar();
+            return;
+          }
           const res = await fetch(URL_PLEX);
           const texto = await res.text();
           const basePlex = parsearM3U(texto, "VGA PLUS");
@@ -2439,7 +2825,7 @@
             /c4 en alerta/i,
             /masterchef/i,
             /naturaleza salvaje/i,
-            /naturaleza/i,
+            /\bnaturaleza\b/i,
             /pelimex/i
           ];
           const filtradaPlex = basePlex.filter(
@@ -2694,14 +3080,15 @@
       renderizar();
     });
 
-    actualizarBotonContinuar();
-    renderizarBitacora();
-    renderizarCortina();
-    iniciarCortinaAuto();
-
     const TIEMPO_MAX_CARGA_MS = 20000;
     const cargaInicial = document.getElementById("cargaInicial");
     const cargaDetalle = document.getElementById("cargaDetalle");
+
+    function mostrarCargaInicial() {
+      if (!cargaInicial) return;
+      cargaInicial.classList.remove("oculto");
+      cargaInicial.removeAttribute("aria-hidden");
+    }
 
     function ocultarCargaInicial() {
       if (!cargaInicial || cargaInicial.classList.contains("oculto")) return;
@@ -2710,6 +3097,12 @@
     }
 
     async function iniciarPanel() {
+      actualizarBotonContinuar();
+      renderizarBitacora();
+      renderizarCortina();
+      iniciarCortinaAuto();
+
+      mostrarCargaInicial();
       actualizarProgresoCarga(15, "Actualizando lista de canales y guía de programación...");
       const listaInicial = cargarSeccion("recomendados");
       const cartelera = asegurarEpgCargada().catch(() => false);
@@ -2721,7 +3114,12 @@
       ocultarCargaInicial();
     }
 
-    iniciarPanel();
+    // Inicialización según estado de autenticación
+    const sesionGuardada = obtenerSesionActual();
+    aplicarEstadoSesionUI(sesionGuardada);
+    if (sesionGuardada) {
+      iniciarPanel();
+    }
   </script>
 </body>
 </html>
