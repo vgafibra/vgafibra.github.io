@@ -1461,6 +1461,7 @@
       }
     }
 
+
     const EPG_XML_URL = "https://raw.githubusercontent.com/acidjesuz/EPGTalk/master/Latino_guide.xml";
     const EPG_GZ_URL = "https://raw.githubusercontent.com/acidjesuz/EPGTalk/master/Latino_guide.xml.gz";
     const EPG_LITE_GZ_URL = "https://raw.githubusercontent.com/acidjesuz/EPGTalk/master/Latino_lite.xml.gz";
@@ -2149,9 +2150,9 @@
 
       epgStore.loading = (async () => {
         try {
-          const resXml = await conLimite(fetch(EPG_XML_URL), 30000);
+          const resXml = await conLimite(fetch(EPG_XML_URL), 25000);
           if (resXml.ok) {
-            const txt = await conLimite(resXml.text(), 30000);
+            const txt = await conLimite(resXml.text(), 25000);
             await cederPantalla();
             indexarXmltv(txt);
             return true;
@@ -2161,9 +2162,9 @@
         const gzUrls = [EPG_GZ_URL, EPG_LITE_GZ_URL];
         for (const gzUrl of gzUrls) {
           try {
-            const resGz = await conLimite(fetch(gzUrl), 30000);
+            const resGz = await conLimite(fetch(gzUrl), 25000);
             if (resGz.ok) {
-              const buf = await conLimite(resGz.arrayBuffer(), 30000);
+              const buf = await conLimite(resGz.arrayBuffer(), 25000);
               const xmlText = await descomprimirGzip(buf);
               await cederPantalla();
               indexarXmltv(xmlText);
@@ -2173,9 +2174,9 @@
         }
 
         try {
-          const resProxy = await conLimite(fetch(conProxy(EPG_XML_URL)), 30000);
+          const resProxy = await conLimite(fetch(conProxy(EPG_XML_URL)), 25000);
           if (resProxy.ok) {
-            const txt = await conLimite(resProxy.text(), 30000);
+            const txt = await conLimite(resProxy.text(), 25000);
             await cederPantalla();
             indexarXmltv(txt);
             return true;
@@ -2370,7 +2371,6 @@
       }
     }
 
-    // Evita esperas infinitas: si una petición no responde a tiempo, se rechaza y el panel sigue.
     function conLimite(promesa, ms = 15000) {
       let temporizador = null;
       const limite = new Promise((_, rechazar) => {
@@ -2516,23 +2516,26 @@
       grid.innerHTML = "";
       paginacion.classList.remove("visible");
 
+      const urlsVipSet = new Set(CANALES_VIP.map((v) => v.url));
+      const nombresVipSet = new Set(CANALES_VIP.map((v) => (v.nombre || "").toLowerCase().trim()));
+
       try {
         if (seccion === "recomendados") {
           actualizarProgresoCarga(25, "Cargando canales nacionales y catálogo...");
-          const [resMx, resEnt, resMov, resFree, resPlex] = await conLimite(Promise.all([
+          const [resMx, resEnt, resMov, resFree, resPlex] = await Promise.all([
             fetch(URL_MX),
             fetch(URL_ENTERTAINMENT),
             fetch(URL_MOVIES),
             fetch(URL_FREETV),
             fetch(URL_PLEX)
-          ]), 20000);
-          const [txtMx, txtEnt, txtMov, txtFree, txtPlex] = await conLimite(Promise.all([
+          ]);
+          const [txtMx, txtEnt, txtMov, txtFree, txtPlex] = await Promise.all([
             resMx.text(),
             resEnt.text(),
             resMov.text(),
             resFree.text(),
             resPlex.text()
-          ]), 20000);
+          ]);
 
           actualizarProgresoCarga(55, "Sincronizando señales deportivas y cine...");
           const [resAlploxMx, resM3uclMx, resAceray, resEghost, resKone9] = await Promise.allSettled([
@@ -2679,8 +2682,6 @@
             ...CANALES_DIRECTOS_NUEVOS
           ];
 
-          const urlsVipSet = new Set(CANALES_VIP.map((v) => v.url));
-          const nombresVipSet = new Set(CANALES_VIP.map((v) => (v.nombre || "").toLowerCase().trim()));
           cache.recomendados = completarLogos(limpiarCatalogo([
             ...bloqueTelevisa,
             ...bloqueAzteca,
@@ -2704,10 +2705,8 @@
             return;
           }
 
-          const urlsVipSet = new Set(CANALES_VIP.map((v) => v.url));
-          const nombresVipSet = new Set(CANALES_VIP.map((v) => (v.nombre || "").toLowerCase().trim()));
-          const res = await conLimite(fetch(URL_PLEX), 20000);
-          const texto = await conLimite(res.text(), 20000);
+          const res = await fetch(URL_PLEX);
+          const texto = await res.text();
           const basePlex = parsearM3U(texto, "VGA PLUS").filter(
             (c) => !urlsVipSet.has(c.url) && !nombresVipSet.has((c.nombre || "").toLowerCase().trim())
           );
