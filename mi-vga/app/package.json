@@ -1,0 +1,13 @@
+{
+  "name": "vga-tv-app",
+  "version": "5.2.0",
+  "private": true,
+  "description": "App Android de VGA TV (Con el poder de la fibra óptica)",
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

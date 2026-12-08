@@ -1,0 +1,15 @@
+{
+  "appId": "com.vgafibra.vgatv",
+  "appName": "VGA TV",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "url": "https://vgafibra.github.io/vga-tv/app.html",
+    "cleartext": true,
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#060714"
+  }
+}
