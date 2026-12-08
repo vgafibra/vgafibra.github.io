@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v5.3.4</title>
+  <title>VGA TV · Panel Personal · v5.3.5</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1362,7 +1362,7 @@
       <p id="loginError" class="login-error" role="alert"></p>
 
       <button type="submit" class="login-btn">Ingresar</button>
-      <div class="login-ver">Acceso seguro · VGA TV v5.3.4</div>
+      <div class="login-ver">Acceso seguro · VGA TV v5.3.5</div>
     </form>
   </div>
 
@@ -1390,7 +1390,7 @@
         <div class="logo-esquina" role="img" aria-label="Logo VGA Fibra"></div>
         <div class="top-badges">
           <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-            v5.3.4
+            v5.3.5
           </button>
         </div>
       </div>
@@ -1445,7 +1445,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.3.4</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.3.5</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ver historial completo</button>
       </div>
@@ -1455,7 +1455,7 @@
     <!-- Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v5.3.4 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v5.3.5 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1524,7 +1524,7 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v5.3.4";
+    const VERSION_ACTUAL = "v5.3.5";
 
     const LOGOS_POR_NOMBRE = [
       {
@@ -1589,9 +1589,20 @@
 
     const BITACORA_VERSIONES = [
       {
+        version: "v5.3.5",
+        estado: "Pantalla de carga sin trabas.",
+        actual: true,
+        cambios: [
+          "La pantalla de carga se quita solo cuando la pestaña Principal ya está lista.",
+          "Al cambiar a una pestaña que aún no se descarga, aparece la capa de carga.",
+          "La guía (EPG) se descarga al abrir una cartelera, no al iniciar.",
+          "Las listas de respaldo se cargan antes de armar la pestaña Principal, sin repintados después."
+        ]
+      },
+      {
         version: "v5.3.4",
         estado: "Logos más completos y arranque más rápido.",
-        actual: true,
+        actual: false,
         cambios: [
           "Los nombres con números o paréntesis, como Las Estrellas (2), usan el mismo logo que su canal.",
           "Se corrigió el logo de Las Estrellas (Opción 2), que usaba el de Canal 5.",
@@ -2733,6 +2744,7 @@
       const ahora = new Date();
       epgHora.textContent = `Hora actual: ${formatearHoraCorta(ahora)}`;
 
+      if (!epgStore.loaded) epgActual.textContent = "Cargando guía horaria...";
       const ok = await asegurarEpgCargada();
       if (!ok) {
         epgBadge.textContent = "Sin guía EPG";
@@ -2890,10 +2902,8 @@
       return await conLimite(resProxy.text(), 20000);
     }
 
-    // Listas de respaldo: se piden una vez por sesión y no frenan la primera carga.
-    const TIEMPO_ESPERA_RESPALDO_MS = 3000;
+    // Listas de respaldo: se piden una vez por sesión y se reutilizan.
     let respaldoPromesa = null;
-    let esperandoRespaldo = false;
 
     function pedirListasRespaldo() {
       if (!respaldoPromesa) {
@@ -2910,14 +2920,6 @@
         });
       }
       return respaldoPromesa;
-    }
-
-    // Espera como máximo `ms`. Si no llegaron a tiempo, devuelve null y la pestaña se arma sin ellas.
-    function esperarListasRespaldo(ms) {
-      return Promise.race([
-        pedirListasRespaldo(),
-        new Promise((resolve) => setTimeout(() => resolve(null), ms))
-      ]);
     }
 
     const NOMBRES_BASE_LIMPIOS = [
@@ -3030,7 +3032,33 @@
       if (det && textoDetalle) det.textContent = textoDetalle;
     }
 
+    // Textos de la capa de carga por pestaña.
+    const NOMBRE_SECCION_CARGA = { recomendados: "Principal", plex: "VGA PLUS" };
+    let cargasEnCurso = 0;
+
+    // Muestra la capa de carga de arranque mientras se descarga una pestaña.
+    function mostrarCargaInicial(detalle) {
+      if (!cargaInicial) return;
+      cargaInicial.classList.remove("oculto");
+      cargaInicial.removeAttribute("aria-hidden");
+      if (detalle) actualizarProgresoCarga(5, detalle);
+    }
+
+    // Si la pestaña aún no está en caché, la capa de carga se queda hasta que termine de cargarla.
     async function cargarSeccion(seccion) {
+      const conDescarga = seccion !== "vip" && cache[seccion] === null;
+      if (conDescarga) {
+        cargasEnCurso++;
+        mostrarCargaInicial(`Cargando ${NOMBRE_SECCION_CARGA[seccion] || "lista"}...`);
+      }
+      try {
+        await cargarSeccionDetallada(seccion);
+      } finally {
+        if (conDescarga && --cargasEnCurso === 0) ocultarCargaInicial();
+      }
+    }
+
+    async function cargarSeccionDetallada(seccion) {
       estado.style.color = "var(--cyan)";
       aplicarEstadoSesionUI();
 
@@ -3078,11 +3106,8 @@
           ]), 20000);
 
           actualizarProgresoCarga(55, "Sincronizando señales nacionales...");
-          // Las listas de respaldo no frenan la pantalla: se espera poco y, si no llegan, la pestaña se reconstruye después.
-          const resRespaldo = await esperarListasRespaldo(TIEMPO_ESPERA_RESPALDO_MS);
-          const pendienteRespaldo = { status: "pending" };
-          const [resAlploxMx, resM3uclMx, resAceray, resEghost, resKone9] = resRespaldo
-            || [pendienteRespaldo, pendienteRespaldo, pendienteRespaldo, pendienteRespaldo, pendienteRespaldo];
+          // Las listas de respaldo se esperan completas: la pestaña Principal se arma una sola vez.
+          const [resAlploxMx, resM3uclMx, resAceray, resEghost, resKone9] = await pedirListasRespaldo();
 
           const listaMx = parsearM3U(txtMx, "MX");
           const listaEnt = parsearM3U(txtEnt, "Entertainment");
@@ -3240,17 +3265,6 @@
 
           actualizarProgresoCarga(85, "Aplicando logotipos y cortina principal...");
           sincronizarLogosCortina(cache.recomendados);
-
-          // Si las listas de respaldo aún no llegaban, la pestaña se reconstruye cuando lleguen.
-          if (!resRespaldo && !esperandoRespaldo) {
-            esperandoRespaldo = true;
-            pedirListasRespaldo().then(() => {
-              esperandoRespaldo = false;
-              if (!obtenerSesionActual() || seccionActual !== "recomendados") return;
-              cache.recomendados = null;
-              cargarSeccion("recomendados");
-            });
-          }
         } else if (seccion === "plex") {
           const paqueteActivo = obtenerPaqueteActivo();
           if (paqueteActivo === "internet") {
@@ -3575,7 +3589,6 @@
     renderizarBitacora();
     renderizarCortina();
 
-    const TIEMPO_MAX_CARGA_MS = 20000;
     const cargaInicial = document.getElementById("cargaInicial");
     const cargaDetalle = document.getElementById("cargaDetalle");
 
@@ -3628,25 +3641,17 @@
     }
 
     async function iniciarPanel() {
-      if (cargaInicial) {
-        cargaInicial.classList.remove("oculto");
-        cargaInicial.removeAttribute("aria-hidden");
-      }
-      if (!(await comprobarSesionServidor())) {
+      mostrarCargaInicial("Preparando tu panel...");
+      try {
+        if (!(await comprobarSesionServidor())) return;
+        refrescarUrlsConToken();
+        iniciarCortinaAuto();
+        // La capa de carga se quita solo cuando la pestaña Principal ya está lista y pintada.
+        // La guía (EPG) no se descarga aquí: se pide cuando el usuario abre una cartelera.
+        await cargarSeccion("recomendados");
+      } finally {
         ocultarCargaInicial();
-        return;
       }
-      refrescarUrlsConToken();
-      iniciarCortinaAuto();
-      if (cargaDetalle) cargaDetalle.textContent = "Actualizando lista de canales";
-      const listaInicial = cargarSeccion("recomendados").catch(() => {});
-
-      // La guía (EPG) carga en segundo plano y no bloquea la pantalla de carga.
-      asegurarEpgCargada().catch(() => false);
-
-      const limite = new Promise((resolve) => setTimeout(resolve, TIEMPO_MAX_CARGA_MS));
-      await Promise.race([listaInicial, limite]);
-      ocultarCargaInicial();
     }
 
     // Inicialización según estado de autenticación
