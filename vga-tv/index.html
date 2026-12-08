@@ -1529,23 +1529,31 @@
     const LOGOS_POR_NOMBRE = [
       {
         patron: /\bsony\s*accion\b|\bsony\b/i,
-        url: "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-states/sony-us.png"
+        url: "./sony.png"
       },
       {
         patron: /\bhbo\b/i,
-        url: "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/latin-america/hbo-latam.png"
+        url: "./hbo.png"
       },
       {
         patron: /\bclaro\s*cinema\b/i,
-        url: "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/latin-america/claro-cinema-latam.png"
+        url: "./claro.png"
       },
       {
         patron: /\bgolden\s*plus\b|\bgolden\b/i,
-        url: "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/mexico/golden-mx.png"
+        url: "./golden.png"
       },
       {
-        patron: /\blas\s*estrellas\b|\bestrellas\b|\bcanal\s*2\b/i,
+        patron: /\blas\s*estrellas\b|\bestrellas\b/i,
         url: "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/mexico/las-estrellas-mx.png"
+      },
+      {
+        patron: /teleritmo/i,
+        url: "./teleritmo.png"
+      },
+      {
+        patron: /bandamax/i,
+        url: "./bandamax.png"
       }
     ];
 
@@ -1563,7 +1571,9 @@
         cambios: [
           "Se agregó un diccionario de logos por nombre que ignora mayúsculas y acentos. Solo se usa cuando el canal no trae logo propio.",
           "Se agregaron los logos de Las Estrellas e Investigation Discovery.",
-          "Se corrigieron las reglas de logo de Sony, HBO, Claro Cinema, Golden Plus y Las Estrellas, que no coincidían por un error de escritura en sus expresiones."
+          "Se corrigieron las reglas de logo de Sony, HBO, Claro Cinema, Golden Plus y Las Estrellas, que no coincidían por un error de escritura en sus expresiones.",
+          "Se agregaron logos de Teleritmo y Bandamax.",
+          "Se restauró el bloqueo de ESPN y HBO 2 en todos los paquetes."
         ]
       },
       {
@@ -2134,7 +2144,7 @@
     const BLOQUEADOS_PATRONES = [
       /vix\s*zona\s*tudn/i,
       /tvc\s*deportes/i,
-      /espn/i,
+      /espn/i,
       /fox\s*sports\s*3/i,
       /sky\s*sport/i,
       /cine\.?\s*ar/i,
@@ -2144,7 +2154,7 @@
       /ztv\s*anime/i,
       /animestation/i,
       /star\s*tve/i,
-      /hbo\s*2/i
+      /hbo\s*2/i
     ];
 
     function esCanalBloqueado(canal) {
