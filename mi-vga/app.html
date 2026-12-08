@@ -2051,6 +2051,7 @@
 
         var url = API_URL + "?action=consulta&id=" + encodeURIComponent(redCode) +
                   "&usuario=" + encodeURIComponent((session && session.usuario) || "") +
+                  "&token=" + encodeURIComponent((session && session.token) || "") +
                   "&_=" + Date.now();
 
         return fetchJSON(url)
@@ -2113,7 +2114,8 @@
             currentSession = {
               usuario: usuario,
               paquete: pkg,
-              redCode: redCode
+              redCode: redCode,
+              token: String(data.token || "")
             };
 
             var remember = inpRemember ? inpRemember.checked : true;
@@ -2495,7 +2497,8 @@
         currentSession = {
           usuario: saved.usuario,
           paquete: normalizePackage(saved.paquete),
-          redCode: saved.redCode || extractNetCode(saved.usuario)
+          redCode: saved.redCode || extractNetCode(saved.usuario),
+          token: saved.token || ""
         };
         if (inpUser) inpUser.value = currentSession.usuario;
         var cached = safeParse(storageGet(STORAGE_CACHE));
