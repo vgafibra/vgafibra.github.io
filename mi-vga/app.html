@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Mi VGA v2.1.0 | App de Clientes · VGA Fibra</title>
-  <meta name="description" content="App privada de clientes VGA Fibra v2.1.0. Consulta tu conexión en vivo, fechas de pago, CLABEs SPEI, beneficios y soporte directo.">
+  <title>Mi VGA v2.2.0 | App de Clientes · VGA Fibra</title>
+  <meta name="description" content="App privada de clientes VGA Fibra v2.2.0. Consulta tu conexión en vivo, fechas de pago, CLABEs SPEI, beneficios y soporte directo.">
   <meta name="theme-color" content="#060912">
   <meta name="color-scheme" content="dark">
   <meta name="format-detection" content="telephone=no">
@@ -22,8 +22,8 @@
 
   <style>
     /* ==========================================================================
-       MI VGA — APP PWA DEFINITIVA v2.1.0 (Android + iPhone)
-       Diseño futurista v2.0 + Motor robusto, Login Worker y Paquetes
+       MI VGA — APP PWA DEFINITIVA v2.2.0 (Android + iPhone)
+       Diseño futurista v2.0 + Motor robusto, Login Worker, Paquetes y Modales UX
        ========================================================================== */
     :root {
       --bg: #060912;
@@ -320,6 +320,9 @@
     .btn-cyan { background: linear-gradient(135deg, #00e5ff 0%, #38bdf8 100%); color: #031018; box-shadow: 0 8px 20px rgba(0, 229, 255, 0.2); }
     .btn-purple { background: linear-gradient(135deg, #a855f7 0%, #9b5cff 100%); color: #ffffff; box-shadow: 0 8px 20px rgba(155, 92, 255, 0.24); }
     .btn-red { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: #ffffff; box-shadow: 0 8px 20px rgba(239, 68, 68, 0.26); }
+    .btn-yt-white { background: linear-gradient(135deg, #ffffff 0%, #fee2e2 100%); color: #b91c1c; border-color: rgba(255, 255, 255, 0.9); box-shadow: 0 8px 22px rgba(239, 68, 68, 0.28); }
+    .btn-music-dark { background: linear-gradient(135deg, #18181b 0%, #7f1d1d 100%); color: #ffffff; border-color: rgba(248, 113, 113, 0.55); box-shadow: 0 8px 22px rgba(220, 38, 38, 0.3); }
+    .btn-vga-tv { background: linear-gradient(135deg, #00e5ff 0%, #9b5cff 100%); color: #050814; box-shadow: 0 8px 24px rgba(0, 229, 255, 0.28); }
     .btn-amber { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); color: #1f1300; box-shadow: 0 8px 20px rgba(251, 191, 36, 0.22); }
     .btn-ghost { background: rgba(148, 163, 184, 0.1); border-color: var(--line); color: var(--text); }
     .btn-sm { min-height: 38px; padding: 8px 13px; font-size: 13.2px; border-radius: var(--radius-sm); }
@@ -385,7 +388,7 @@
     .help-link { text-align: center; font-size: 12.8px; color: var(--muted); margin-top: 4px; }
     .help-link a { color: var(--cyan); font-weight: 700; text-decoration: none; }
 
-    /* Pantalla / Modal de invitación a Beneficios */
+    /* Modales Glassmorphism Oscuros (Bienvenida + Beneficios v2.2.0) */
     .welcome-modal {
       position: fixed;
       inset: 0;
@@ -407,19 +410,22 @@
     .welcome-card {
       position: relative;
       width: 100%;
-      max-width: 420px;
-      background: linear-gradient(155deg, rgba(16, 24, 48, 0.96) 0%, rgba(11, 15, 32, 0.98) 100%);
-      border: 1.5px solid rgba(0, 229, 255, 0.48);
+      max-width: 430px;
+      background: linear-gradient(155deg, rgba(16, 24, 48, 0.94) 0%, rgba(9, 13, 27, 0.96) 100%);
+      border: 1.5px solid rgba(0, 229, 255, 0.45);
       border-radius: var(--radius-xl);
       padding: 22px 18px 18px;
       text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 36px rgba(155, 92, 255, 0.25);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 36px rgba(155, 92, 255, 0.24);
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 12px;
       animation: modalPop 0.3s var(--ease-out);
     }
+    .welcome-card.mode-upgrade { border-color: rgba(251, 191, 36, 0.55); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 34px rgba(251, 191, 36, 0.18); }
+    .welcome-card.mode-microgo { border-color: rgba(0, 229, 255, 0.52); }
+    .welcome-card.mode-launch { border-color: rgba(155, 92, 255, 0.55); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 36px rgba(155, 92, 255, 0.28); }
     @keyframes modalPop {
       from { opacity: 0; transform: translateY(14px) scale(0.96); }
       to   { opacity: 1; transform: translateY(0) scale(1); }
@@ -447,6 +453,18 @@
       object-fit: cover;
       border: 1.5px solid rgba(0, 229, 255, 0.45);
       box-shadow: 0 8px 24px rgba(0, 229, 255, 0.28);
+    }
+    .modal-hero-ic {
+      width: 66px;
+      height: 66px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      background: rgba(0, 229, 255, 0.14);
+      border: 1.5px solid rgba(0, 229, 255, 0.4);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
     }
     .welcome-badge {
       display: inline-flex;
@@ -476,6 +494,18 @@
       color: var(--text2);
       line-height: 1.5;
     }
+    .modal-steps-box {
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: rgba(7, 11, 20, 0.85);
+      border: 1px solid var(--line);
+      font-size: 12.8px;
+      color: var(--text2);
+      line-height: 1.5;
+    }
+    .modal-steps-box b { color: var(--cyan); }
     .welcome-actions {
       width: 100%;
       display: flex;
@@ -589,7 +619,7 @@
     .d-amber b { color: var(--amber); }
     .d-red b { color: var(--red); }
 
-    /* Beneficios VGA */
+    /* Beneficios VGA v2.2.0 — Tarjetas Llamativas */
     .benefit-hero {
       position: relative; overflow: hidden;
       background: linear-gradient(135deg, rgba(155, 92, 255, 0.2) 0%, rgba(0, 229, 255, 0.13) 55%, rgba(16, 185, 129, 0.13) 100%);
@@ -609,36 +639,80 @@
     .benefit-hero h2 { font-size: 20px; font-weight: 900; line-height: 1.22; margin-bottom: 6px; }
     .benefit-hero p { font-size: 13.5px; color: var(--text2); line-height: 1.48; }
 
-    .app-dl-card { display: flex; flex-direction: column; gap: 10px; }
-    .app-dl-head { display: flex; align-items: center; gap: 12px; }
-    .app-dl-ic {
-      width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
-      background: rgba(0, 229, 255, 0.14); border: 1px solid rgba(0, 229, 255, 0.34);
-      color: var(--cyan);
+    .promo-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 18px 16px;
+      border-radius: var(--radius-xl);
+      cursor: pointer;
+      transition: transform 0.24s var(--ease-out), box-shadow 0.24s ease, border-color 0.22s ease;
     }
-    .app-dl-ic.music {
-      background: rgba(155, 92, 255, 0.18); border-color: rgba(155, 92, 255, 0.45);
-      color: var(--purple2);
-    }
-    .app-dl-ic.yt {
-      background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-    }
-    .app-dl-ic.tv {
-      background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.45);
-      color: var(--green-soft);
-    }
-    .app-dl-ic svg { width: 22px; height: 22px; }
-    .app-dl-meta h3 { font-size: 16.5px; font-weight: 900; line-height: 1.2; margin-top: 3px; }
-    .app-dl-desc { font-size: 13px; color: var(--text2); line-height: 1.48; }
+    .promo-card:hover { transform: translateY(-2px); }
+    .promo-card:active { transform: scale(0.99); }
 
-    .android-note {
-      padding: 12px 14px; border-radius: var(--radius-md);
-      background: var(--well); border: 1px solid var(--line);
-      font-size: 12.6px; color: var(--text2); line-height: 1.5;
+    /* Rojo / Blanco para YouTube Premium */
+    .promo-yt {
+      background: linear-gradient(145deg, rgba(220, 38, 38, 0.26) 0%, rgba(255, 255, 255, 0.12) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.42);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 0 28px rgba(239, 68, 68, 0.22);
     }
-    .android-note b { color: var(--text); }
+    .promo-yt .promo-icon {
+      width: 56px; height: 56px; border-radius: 16px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: #ffffff; color: #dc2626;
+      box-shadow: 0 8px 22px rgba(255, 255, 255, 0.25);
+    }
+    .promo-yt .promo-tag {
+      display: inline-block; width: fit-content; font-size: 10.5px; font-weight: 900;
+      letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 10px; border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.92); color: #b91c1c;
+    }
+
+    /* Rojo / Negro para YouTube Music Premium */
+    .promo-music {
+      background: linear-gradient(145deg, rgba(153, 27, 27, 0.34) 0%, rgba(12, 12, 16, 0.92) 100%);
+      border: 1.5px solid rgba(248, 113, 113, 0.45);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), 0 0 28px rgba(185, 28, 28, 0.25);
+    }
+    .promo-music .promo-icon {
+      width: 56px; height: 56px; border-radius: 16px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: #09090b; color: #ef4444;
+      border: 1.5px solid rgba(239, 68, 68, 0.65);
+      box-shadow: 0 8px 22px rgba(220, 38, 38, 0.28);
+    }
+    .promo-music .promo-tag {
+      display: inline-block; width: fit-content; font-size: 10.5px; font-weight: 900;
+      letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 10px; border-radius: var(--radius-pill);
+      background: #09090b; color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.5);
+    }
+
+    /* Cyan / Morado de marca para VGA TV */
+    .promo-tv {
+      background: linear-gradient(145deg, rgba(0, 229, 255, 0.18) 0%, rgba(155, 92, 255, 0.24) 100%);
+      border: 1.5px solid rgba(0, 229, 255, 0.48);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.48), 0 0 30px rgba(0, 229, 255, 0.2);
+    }
+    .promo-tv .promo-icon {
+      width: 56px; height: 56px; border-radius: 16px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(155, 92, 255, 0.28));
+      color: var(--cyan);
+      border: 1.5px solid rgba(0, 229, 255, 0.5);
+      box-shadow: 0 8px 22px rgba(0, 229, 255, 0.22);
+    }
+    .promo-tv .promo-tag {
+      display: inline-block; width: fit-content; font-size: 10.5px; font-weight: 900;
+      letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 10px; border-radius: var(--radius-pill);
+      background: rgba(0, 229, 255, 0.16); color: var(--cyan); border: 1px solid rgba(0, 229, 255, 0.42);
+    }
+
+    .promo-head { display: flex; align-items: center; gap: 14px; }
+    .promo-icon svg { width: 28px; height: 28px; }
+    .promo-meta h3 { font-size: 18px; font-weight: 900; line-height: 1.2; margin-top: 4px; }
+    .promo-desc { font-size: 13.4px; color: var(--text2); line-height: 1.48; }
 
     /* Soporte & Simulador LED */
     .led-wrap {
@@ -781,7 +855,7 @@
         <img src="./icon-192.png" alt="Logo VGA Fibra" width="38" height="38">
         <div>
           <strong>Mi VGA</strong>
-          <small>VGA Fibra · v2.1.0</small>
+          <small>VGA Fibra · v2.2.0</small>
         </div>
       </a>
 
@@ -843,7 +917,7 @@
         <img src="./icon-192.png" alt="VGA Fibra - Tu conexión nos mueve" width="82" height="82">
       </div>
       <div class="login-hero">
-        <h1>Acceso privado · v2.1.0</h1>
+        <h1>Acceso privado · v2.2.0</h1>
         <p>Inicia sesión con tu cuenta VGA para ver tu conexión en vivo, pagos y beneficios.</p>
       </div>
 
@@ -886,7 +960,7 @@
       <section class="tab-panel" id="tab-red" role="tabpanel" aria-labelledby="tab-red-btn" style="display:flex;flex-direction:column;gap:14px;">
         <div class="id-hero">
           <div>
-            <small>Sesión privada · v2.1.0</small>
+            <small>Sesión privada · v2.2.0</small>
             <h2 id="c-greeting">Red VGA02</h2>
             <span class="status-pill ok" id="c-service-pill">● Servicio activo</span>
           </div>
@@ -995,104 +1069,67 @@
         </div>
       </section>
 
-      <!-- TAB 3: BENEFICIOS -->
+      <!-- TAB 3: BENEFICIOS v2.2.0 -->
       <section class="tab-panel hidden" id="tab-beneficios" role="tabpanel" aria-labelledby="tab-beneficios-btn" style="display:flex;flex-direction:column;gap:14px;">
         <div class="benefit-hero">
-          <span class="benefit-pill">★ Beneficios exclusivos de ser VGA</span>
-          <h2>Disfruta YouTube Premium, YouTube Music Premium y VGA TV</h2>
-          <p id="benefits-package-note">Descarga e instala estas apps en tu celular Android en el orden indicado o abre VGA TV para ver canales en vivo por ser cliente VGA.</p>
+          <span class="benefit-pill">★ Beneficios VGA · v2.2.0</span>
+          <h2>Entretenimiento y beneficios exclusivos</h2>
+          <p id="benefits-package-note">Toca una tarjeta para ver detalles, disponibilidad o acceso a tu beneficio.</p>
         </div>
 
-        <article class="card app-dl-card">
-          <div class="app-dl-head">
-            <div class="app-dl-ic" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                <path d="M9 12l2 2 4-4"/>
+        <!-- Tarjeta YouTube Premium (Rojo / Blanco) -->
+        <article class="promo-card promo-yt" id="card-yt-premium" role="button" tabindex="0" aria-label="YouTube Premium">
+          <div class="promo-head">
+            <div class="promo-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/>
               </svg>
             </div>
-            <div class="app-dl-meta">
-              <span class="bank-tag t-cyan">Paso 1 · Instalar primero</span>
-              <h3>MicroGo</h3>
-            </div>
-          </div>
-          <p class="app-dl-desc">Complemento necesario para que YouTube Premium y YouTube Music Premium funcionen correctamente y puedas iniciar sesión con tu cuenta.</p>
-          <a class="btn btn-cyan btn-sm" href="https://drive.google.com/file/d/1RZGf2JN6FpnTxlG3IBrRkkejc_MJbkP2/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Descargar MicroGo
-          </a>
-        </article>
-
-        <article class="card app-dl-card">
-          <div class="app-dl-head">
-            <div class="app-dl-ic music" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M9 18V5l12-2v13"/>
-                <circle cx="6" cy="18" r="3"/>
-                <circle cx="18" cy="16" r="3"/>
-              </svg>
-            </div>
-            <div class="app-dl-meta">
-              <span class="bank-tag t-purple">Paso 2 · Instalar después</span>
-              <h3>YouTube Music Premium</h3>
-            </div>
-          </div>
-          <p class="app-dl-desc">Escucha millones de canciones, playlists y álbumes sin comerciales, sin interrupciones y en segundo plano.</p>
-          <a class="btn btn-purple btn-sm" id="dl-yt-music" href="https://drive.google.com/file/d/1O9gDlKGeMooULb3Q2El-B-ftquF-jtrW/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Descargar YouTube Music Premium
-          </a>
-          <a class="btn btn-amber btn-sm hidden" id="lock-yt-music" href="#" target="_blank" rel="noopener noreferrer">
-            🔒 Mejora al Doble Play por $50 más al mes
-          </a>
-        </article>
-
-        <article class="card app-dl-card">
-          <div class="app-dl-head">
-            <div class="app-dl-ic yt" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="5" width="20" height="14" rx="4"/>
-                <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/>
-              </svg>
-            </div>
-            <div class="app-dl-meta">
-              <span class="bank-tag t-red">Paso 3 · Videos sin anuncios</span>
+            <div class="promo-meta">
+              <span class="promo-tag">Video sin anuncios</span>
               <h3>YouTube Premium</h3>
             </div>
           </div>
-          <p class="app-dl-desc">Mira tus videos favoritos sin comerciales, con reproducción en segundo plano y pantalla apagada.</p>
-          <a class="btn btn-red btn-sm" id="dl-yt-premium" href="https://drive.google.com/file/d/11PC-hKkvdaT1yDmopXRPDK_kNwdvMoJT/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Descargar YouTube Premium
-          </a>
-          <a class="btn btn-amber btn-sm hidden" id="lock-yt-premium" href="#" target="_blank" rel="noopener noreferrer">
-            🔒 Mejora al Doble Play por $50 más al mes
-          </a>
+          <p class="promo-desc">Disfruta tus videos favoritos sin comerciales y con reproducción en segundo plano.</p>
+          <button type="button" class="btn btn-yt-white btn-sm" id="btn-card-yt-premium">Ver YouTube Premium</button>
         </article>
 
-        <article class="card app-dl-card">
-          <div class="app-dl-head">
-            <div class="app-dl-ic tv" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="4" width="20" height="14" rx="2"/>
-                <line x1="8" y1="21" x2="16" y2="21"/>
-                <line x1="12" y1="18" x2="12" y2="21"/>
+        <!-- Tarjeta YouTube Music Premium (Rojo / Negro) -->
+        <article class="promo-card promo-music" id="card-yt-music" role="button" tabindex="0" aria-label="YouTube Music Premium">
+          <div class="promo-head">
+            <div class="promo-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9.5"/>
+                <circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/>
               </svg>
             </div>
-            <div class="app-dl-meta">
-              <span class="bank-tag t-green">Canales en vivo</span>
+            <div class="promo-meta">
+              <span class="promo-tag">Música ilimitada</span>
+              <h3>YouTube Music Premium</h3>
+            </div>
+          </div>
+          <p class="promo-desc">Escucha canciones, playlists y álbumes sin interrupciones ni comerciales.</p>
+          <button type="button" class="btn btn-music-dark btn-sm" id="btn-card-yt-music">Ver YouTube Music</button>
+        </article>
+
+        <!-- Tarjeta VGA TV (Cyan / Morado de marca) -->
+        <article class="promo-card promo-tv" id="card-vga-tv" role="button" tabindex="0" aria-label="VGA TV">
+          <div class="promo-head">
+            <div class="promo-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="13" rx="2.5"/>
+                <line x1="8" y1="21" x2="16" y2="21"/>
+                <line x1="12" y1="17" x2="12" y2="21"/>
+              </svg>
+            </div>
+            <div class="promo-meta">
+              <span class="promo-tag">VGA · Fibra Óptica</span>
               <h3>VGA TV</h3>
             </div>
           </div>
-          <p class="app-dl-desc">Accede a la sección de canales en vivo de VGA TV como beneficio adicional por ser cliente VGA Fibra.</p>
-          <a class="btn btn-wa btn-sm" href="https://vgafibra.github.io/vga-tv/" target="_blank" rel="noopener noreferrer">
-            📺 Abrir VGA TV
-          </a>
+          <p class="promo-desc">Televisión y canales en vivo de VGA Fibra con imagen cyan y morado de la casa.</p>
+          <button type="button" class="btn btn-vga-tv btn-sm" id="btn-card-vga-tv">Explorar VGA TV</button>
         </article>
-
-        <div class="android-note">
-          <b>Guía rápida (Android):</b> Instala primero <b>MicroGo</b> y después <b>YouTube Music Premium</b> y/o <b>YouTube Premium</b> (disponibles en <b>Doble Play</b> y <b>Doble Plus</b>). Si tu teléfono muestra un aviso de permiso para instalar aplicaciones externas, actívalo y continúa.
-        </div>
       </section>
 
       <!-- TAB 4: SOPORTE -->
@@ -1140,7 +1177,7 @@
     </div>
   </main>
 
-  <!-- PANTALLA DE INVITACIÓN A BENEFICIOS AL INICIAR SESIÓN -->
+  <!-- MODAL DE INVITACIÓN A BENEFICIOS AL INICIAR SESIÓN -->
   <div class="welcome-modal hidden" id="welcome-benefits-modal" role="dialog" aria-modal="true" aria-labelledby="welcome-benefits-title">
     <div class="welcome-card">
       <button type="button" class="welcome-close" id="welcome-benefits-close" aria-label="Cerrar aviso">✕</button>
@@ -1152,6 +1189,19 @@
         <button type="button" class="btn btn-cyan" id="welcome-benefits-go">🎁 Ir a Beneficios ahora</button>
         <button type="button" class="btn btn-ghost btn-sm" id="welcome-benefits-later">Ver después</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL DINÁMICO DE BENEFICIOS v2.2.0 (Modal A: Lanzamiento / Modal B: Upgrade / Modal C: MicroGo) -->
+  <div class="welcome-modal hidden" id="benefits-action-modal" role="dialog" aria-modal="true" aria-labelledby="benefit-modal-title">
+    <div class="welcome-card" id="benefit-modal-card">
+      <button type="button" class="welcome-close" id="benefit-modal-close" aria-label="Cerrar ventana">✕</button>
+      <div class="modal-hero-ic" id="benefit-modal-icon" aria-hidden="true">✨</div>
+      <span class="welcome-badge" id="benefit-modal-badge">Beneficio VGA</span>
+      <h2 id="benefit-modal-title">Título</h2>
+      <p id="benefit-modal-desc">Descripción</p>
+      <div class="modal-steps-box hidden" id="benefit-modal-steps"></div>
+      <div class="welcome-actions" id="benefit-modal-actions"></div>
     </div>
   </div>
 
@@ -1182,12 +1232,17 @@
     (function () {
       "use strict";
 
-      /* -------------------- CONFIGURACIÓN v2.1.0 -------------------- */
+      /* -------------------- CONFIGURACIÓN v2.2.0 -------------------- */
       var LOGIN_WORKER_URL = "https://vga-proxy.acostaenn.workers.dev/login";
       var API_URL = "https://script.google.com/macros/s/AKfycbzhQa3-rTnsdn-SKKOkVDJlLDkPiAcUz7REKhlYhTX9HypuSKy6f-RMnfGqLBHba4sY_w/exec";
       var WA_NUMBER = "527218891530";
-      var STORAGE_SESSION = "vgafibra_mivga_session_v210";
-      var STORAGE_CACHE = "vgafibra_mivga_cache_v210";
+      var VGA_TV_URL = "https://vgafibra.github.io/vga-tv/";
+      var URL_MICROGO = "https://drive.google.com/file/d/1RZGf2JN6FpnTxlG3IBrRkkejc_MJbkP2/view?usp=drivesdk";
+      var URL_YT_MUSIC = "https://drive.google.com/file/d/1O9gDlKGeMooULb3Q2El-B-ftquF-jtrW/view?usp=drivesdk";
+      var URL_YT_PREMIUM = "https://drive.google.com/file/d/11PC-hKkvdaT1yDmopXRPDK_kNwdvMoJT/view?usp=drivesdk";
+
+      var STORAGE_SESSION = "vgafibra_mivga_session_v220";
+      var STORAGE_CACHE = "vgafibra_mivga_cache_v220";
       var STORAGE_INSTALL_DISMISS = "vgafibra_mivga_install_dismissed_until_v1";
       var FETCH_TIMEOUT_MS = 12000;
       var FETCH_RETRIES = 1;
@@ -1195,7 +1250,7 @@
       var STALE_REFRESH_MS = 5 * 60 * 1000;
 
       /* -------------------- ESTADO -------------------- */
-      var currentSession = null; /* { usuario: "vga02@vga", paquete: "internet" | "doble_play" | "doble_plus", redCode: "VGA02", pin: "" } */
+      var currentSession = null;
       var refreshing = false;
       var lastRefreshAt = 0;
       var deferredPrompt = null;
@@ -1219,7 +1274,6 @@
         try { localStorage.removeItem(key); } catch (e) {}
       }
 
-      /* Extrae número de red como VGA02 a partir de vga02@vga o vga02 */
       function extractNetCode(usuario) {
         var raw = String(usuario || "").trim();
         var prefix = raw.split("@")[0].trim().toUpperCase();
@@ -1232,10 +1286,8 @@
       }
 
       function normalizePackage(pkg) {
-        var p = String(pkg || "internet").toLowerCase().trim();
-        if (p === "doble_plus" || p === "doble plus" || p === "doble_play" || p === "doble play" || p === "internet") {
-          return p.replace(/\s+/g, "_");
-        }
+        var p = String(pkg || "internet").toLowerCase().trim().replace(/\s+/g, "_");
+        if (p === "doble_plus" || p === "doble_play" || p === "internet") return p;
         return "internet";
       }
 
@@ -1425,7 +1477,7 @@
         showToast("¡App Mi VGA instalada!");
       });
 
-      /* -------------------- MODAL INVITACIÓN A BENEFICIOS -------------------- */
+      /* -------------------- MODAL INVITACIÓN A BENEFICIOS AL INICIAR SESIÓN -------------------- */
       var welcomeModal = $("welcome-benefits-modal");
       var btnWelcomeGo = $("welcome-benefits-go");
       var btnWelcomeLater = $("welcome-benefits-later");
@@ -1447,6 +1499,142 @@
       on(btnWelcomeClose, "click", closeWelcomeBenefits);
       on(welcomeModal, "click", function (e) {
         if (e.target === welcomeModal) closeWelcomeBenefits();
+      });
+
+      /* -------------------- LÓGICA DE MODALES v2.2.0 (Modal A, Modal B, Modal C) -------------------- */
+      var actionModal = $("benefits-action-modal");
+      var actionCard = $("benefit-modal-card");
+      var actionIcon = $("benefit-modal-icon");
+      var actionBadge = $("benefit-modal-badge");
+      var actionTitle = $("benefit-modal-title");
+      var actionDesc = $("benefit-modal-desc");
+      var actionSteps = $("benefit-modal-steps");
+      var actionActions = $("benefit-modal-actions");
+      var btnActionClose = $("benefit-modal-close");
+
+      function closeActionModal() {
+        if (actionModal) actionModal.classList.add("hidden");
+      }
+      on(btnActionClose, "click", closeActionModal);
+      on(actionModal, "click", function (e) {
+        if (e.target === actionModal) closeActionModal();
+      });
+
+      function createActionLink(label, href, cls, extraClick) {
+        var a = document.createElement("a");
+        a.className = "btn " + cls + " btn-sm";
+        a.href = href;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = label;
+        if (extraClick) on(a, "click", extraClick);
+        return a;
+      }
+
+      /* Modal A (Lanzamiento): VGA TV */
+      function openModalLaunch() {
+        if (!actionModal) return;
+        actionCard.className = "welcome-card mode-launch";
+        actionIcon.textContent = "📺";
+        actionBadge.textContent = "Fase de lanzamiento";
+        actionTitle.textContent = "VGA TV en fase de lanzamiento";
+        actionDesc.textContent = "Los servicios de entretenimiento y canales están en fase de lanzamiento y se activarán pronto. Mientras tanto, puedes abrir el portal de VGA TV.";
+        actionSteps.classList.add("hidden");
+        actionSteps.innerHTML = "";
+        actionActions.innerHTML = "";
+        actionActions.appendChild(createActionLink("📺 Abrir VGA TV", VGA_TV_URL, "btn-vga-tv"));
+        var btnLater = document.createElement("button");
+        btnLater.type = "button";
+        btnLater.className = "btn btn-ghost btn-sm";
+        btnLater.textContent = "Cerrar";
+        on(btnLater, "click", closeActionModal);
+        actionActions.appendChild(btnLater);
+        actionModal.classList.remove("hidden");
+      }
+
+      /* Modal B (Upgrade): Paquete "internet" en YouTube / YouTube Music */
+      function openModalUpgrade(serviceName) {
+        if (!actionModal) return;
+        var netCode = (currentSession && currentSession.redCode) || "tu red";
+        var msg = "Hola VGA Fibra, soy de la red " + netCode + " y quiero mejorar al Plan Doble Play por $50 más al mes para desbloquear " + serviceName + ".";
+        var waHref = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg);
+
+        actionCard.className = "welcome-card mode-upgrade";
+        actionIcon.textContent = "🔒";
+        actionBadge.textContent = "Mejora tu paquete";
+        actionTitle.textContent = "Mejora al Doble Play por $50 más al mes para desbloquear este beneficio";
+        actionDesc.textContent = "Tu paquete actual es INTERNET. Sube al Plan Doble Play por solo $50 más al mes para habilitar " + serviceName + ".";
+        actionSteps.classList.add("hidden");
+        actionSteps.innerHTML = "";
+        actionActions.innerHTML = "";
+        actionActions.appendChild(createActionLink("💬 Mejorar por WhatsApp", waHref, "btn-wa"));
+        var btnClose = document.createElement("button");
+        btnClose.type = "button";
+        btnClose.className = "btn btn-ghost btn-sm";
+        btnClose.textContent = "Entendido";
+        on(btnClose, "click", closeActionModal);
+        actionActions.appendChild(btnClose);
+        actionModal.classList.remove("hidden");
+      }
+
+      /* Modal C (MicroGo): Paquetes "doble_play" o "doble_plus" en YouTube / YouTube Music */
+      function openModalMicroGo() {
+        if (!actionModal) return;
+        actionCard.className = "welcome-card mode-microgo";
+        actionIcon.textContent = "🧩";
+        actionBadge.textContent = "Complemento MicroGo";
+        actionTitle.textContent = "Complemento MicroGo requerido";
+        actionDesc.textContent = "Para usar YouTube, primero debes descargar e instalar el complemento MicroGo.";
+        actionSteps.classList.remove("hidden");
+        actionSteps.innerHTML = "<b>Paso 1:</b> Descarga el complemento MicroGo.<br><b>Paso 2:</b> Descarga la app de YouTube o Music.";
+        actionActions.innerHTML = "";
+        actionActions.appendChild(createActionLink("⬇️ Descargar MicroGo (Obligatorio)", URL_MICROGO, "btn-cyan"));
+        actionActions.appendChild(createActionLink("▶️ Descargar YouTube Premium", URL_YT_PREMIUM, "btn-red"));
+        actionActions.appendChild(createActionLink("🎵 Descargar YouTube Music", URL_YT_MUSIC, "btn-purple"));
+        var btnClose = document.createElement("button");
+        btnClose.type = "button";
+        btnClose.className = "btn btn-ghost btn-sm";
+        btnClose.textContent = "Cerrar";
+        on(btnClose, "click", closeActionModal);
+        actionActions.appendChild(btnClose);
+        actionModal.classList.remove("hidden");
+      }
+
+      function handleMediaCardClick(serviceName) {
+        var pkg = normalizePackage(currentSession && currentSession.paquete);
+        if (pkg === "internet") {
+          openModalUpgrade(serviceName);
+        } else {
+          openModalMicroGo();
+        }
+      }
+
+      function bindCardTrigger(cardEl, btnEl, fn) {
+        if (cardEl) {
+          on(cardEl, "click", fn);
+          on(cardEl, "keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              fn();
+            }
+          });
+        }
+        if (btnEl) {
+          on(btnEl, "click", function (e) {
+            e.stopPropagation();
+            fn();
+          });
+        }
+      }
+
+      bindCardTrigger($("card-yt-premium"), $("btn-card-yt-premium"), function () {
+        handleMediaCardClick("YouTube Premium");
+      });
+      bindCardTrigger($("card-yt-music"), $("btn-card-yt-music"), function () {
+        handleMediaCardClick("YouTube Music Premium");
+      });
+      bindCardTrigger($("card-vga-tv"), $("btn-card-vga-tv"), function () {
+        openModalLaunch();
       });
 
       /* -------------------- SEMÁFORO DE RED -------------------- */
@@ -1479,36 +1667,14 @@
       }
       loadNetStatus();
 
-      /* -------------------- BLOQUEO POR PAQUETE EN BENEFICIOS -------------------- */
       function applyPackageBenefitsUI(session) {
         var pkg = normalizePackage(session && session.paquete);
-        var unlocked = hasPremiumMedia(pkg);
-        var netCode = (session && session.redCode) || "tu red";
-        var upgradeMsg = "Hola VGA Fibra, soy de la red " + netCode + " (" + (session && session.usuario ? session.usuario : "") + ") y quiero mejorar al Plan Doble Play por $50 más al mes.";
-        var upgradeUrl = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(upgradeMsg);
-
-        var dlMusic = $("dl-yt-music");
-        var lockMusic = $("lock-yt-music");
-        var dlPremium = $("dl-yt-premium");
-        var lockPremium = $("lock-yt-premium");
         var noteEl = $("benefits-package-note");
-
-        if (dlMusic) dlMusic.classList.toggle("hidden", !unlocked);
-        if (lockMusic) {
-          lockMusic.classList.toggle("hidden", unlocked);
-          lockMusic.href = upgradeUrl;
-        }
-        if (dlPremium) dlPremium.classList.toggle("hidden", !unlocked);
-        if (lockPremium) {
-          lockPremium.classList.toggle("hidden", unlocked);
-          lockPremium.href = upgradeUrl;
-        }
-        if (noteEl) {
-          if (unlocked) {
-            noteEl.textContent = "Tu paquete " + formatPackageLabel(pkg) + " incluye acceso a YouTube Music Premium, YouTube Premium y VGA TV.";
-          } else {
-            noteEl.textContent = "Con tu paquete INTERNET tienes acceso a VGA TV y MicroGo; mejora a Doble Play por $50 más al mes para desbloquear YouTube Music Premium y YouTube Premium.";
-          }
+        if (!noteEl) return;
+        if (hasPremiumMedia(pkg)) {
+          noteEl.textContent = "Paquete " + formatPackageLabel(pkg) + ": toca YouTube o Music para abrir la guía de MicroGo y descargas, o VGA TV para ver su estado.";
+        } else {
+          noteEl.textContent = "Paquete INTERNET: toca YouTube o Music para conocer cómo mejorar a Doble Play por $50 más al mes, o VGA TV.";
         }
       }
 
@@ -1815,6 +1981,8 @@
       function logoutAndReload() {
         storageRemove(STORAGE_SESSION);
         storageRemove(STORAGE_CACHE);
+        storageRemove("vgafibra_mivga_session_v210");
+        storageRemove("vgafibra_mivga_cache_v210");
         storageRemove("vgafibra_mivga_auth_v1");
         storageRemove("vgafibra_mivga_cache_v1");
         window.location.reload();
@@ -2008,7 +2176,7 @@
         if (!currentSession) { showToast("Inicia sesión para reportar", "err"); return; }
         var cfg = ledConfigs[selectedMode];
         var diagText = (cfg && cfg.wa) || "";
-        var msg = "Hola VGA Fibra, reporto una falla desde la app Mi VGA v2.1.0 para la red " +
+        var msg = "Hola VGA Fibra, reporto una falla desde la app Mi VGA v2.2.0 para la red " +
                   (currentSession.redCode || currentSession.usuario) + ". Luces del convertidor: " + diagText + ".";
         var url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg);
         try { window.open(url, "_blank", "noopener,noreferrer"); }
