@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Mi VGA v2.2.0 | App de Clientes · VGA Fibra</title>
-  <meta name="description" content="App privada de clientes VGA Fibra v2.2.0. Consulta tu conexión en vivo, fechas de pago, CLABEs SPEI, beneficios y soporte directo.">
+  <title>Mi VGA v2.3.0 | App de Clientes · VGA Fibra</title>
+  <meta name="description" content="App privada de clientes VGA Fibra v2.3.0. Consulta tu conexión en vivo, fechas de pago, CLABEs SPEI, beneficios y soporte directo.">
   <meta name="theme-color" content="#060912">
   <meta name="color-scheme" content="dark">
   <meta name="format-detection" content="telephone=no">
@@ -22,8 +22,8 @@
 
   <style>
     /* ==========================================================================
-       MI VGA — APP PWA DEFINITIVA v2.2.0 (Android + iPhone)
-       Diseño futurista v2.0 + Motor robusto, Login Worker, Paquetes y Modales UX
+       MI VGA — APP PWA DEFINITIVA v2.3.0 (Android + iPhone)
+       Diseño futurista v2.0 + Motor robusto, Login Worker, MikroTik y Modales UX
        ========================================================================== */
     :root {
       --bg: #060912;
@@ -388,7 +388,7 @@
     .help-link { text-align: center; font-size: 12.8px; color: var(--muted); margin-top: 4px; }
     .help-link a { color: var(--cyan); font-weight: 700; text-decoration: none; }
 
-    /* Modales Glassmorphism Oscuros (Bienvenida + Beneficios v2.2.0) */
+    /* Modales Glassmorphism Oscuros (Bienvenida App v2.3.0 + Beneficios) */
     .welcome-modal {
       position: fixed;
       inset: 0;
@@ -422,6 +422,46 @@
       align-items: center;
       gap: 12px;
       animation: modalPop 0.3s var(--ease-out);
+    }
+    .welcome-card.app-welcome-card {
+      background: linear-gradient(145deg, rgba(12, 24, 46, 0.96) 0%, rgba(26, 16, 54, 0.96) 55%, rgba(8, 28, 36, 0.96) 100%);
+      background-size: 200% 200%;
+      border: 1.5px solid rgba(0, 229, 255, 0.55);
+      box-shadow: 0 26px 68px rgba(0, 0, 0, 0.8), 0 0 42px rgba(0, 229, 255, 0.25), 0 0 48px rgba(155, 92, 255, 0.22);
+      animation: modalPop 0.3s var(--ease-out), welcomeAuraShift 7s ease-in-out infinite alternate;
+    }
+    @keyframes welcomeAuraShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .welcome-logo-halo {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .welcome-logo-halo::before {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 26px;
+      background: conic-gradient(from 0deg, var(--cyan), var(--purple), var(--green), var(--cyan));
+      filter: blur(11px);
+      opacity: 0.78;
+      animation: haloSpin 6s linear infinite;
+      z-index: 0;
+    }
+    @keyframes haloSpin {
+      to { transform: rotate(360deg); }
+    }
+    .welcome-logo-halo .welcome-logo {
+      position: relative;
+      z-index: 1;
+      width: 82px;
+      height: 82px;
     }
     .welcome-card.mode-upgrade { border-color: rgba(251, 191, 36, 0.55); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 34px rgba(251, 191, 36, 0.18); }
     .welcome-card.mode-microgo { border-color: rgba(0, 229, 255, 0.52); }
@@ -564,15 +604,54 @@
     .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     @media (max-width: 440px) { .stats-grid { grid-template-columns: 1fr; } }
 
-    .live-row { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 800; margin-bottom: 6px; }
-    .live-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); flex-shrink: 0; }
-    .live-dot.off { background: #64748b; box-shadow: none; }
-    .live-dot:not(.off), .net-banner:not(.is-warn):not(.is-danger) .net-dot {
-      animation: dotPulse 2.4s ease-in-out infinite;
+    /* Tarjeta Rediseñada Conexión (MikroTik) v2.3.0 */
+    .mikrotik-card.is-online {
+      border-color: rgba(16, 185, 129, 0.68);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42), 0 0 24px rgba(16, 185, 129, 0.24);
     }
-    @keyframes dotPulse {
-      0%, 100% { box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2), 0 0 10px rgba(16, 185, 129, 0.85); }
-      50%      { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.08), 0 0 16px rgba(16, 185, 129, 1); }
+    .mikrotik-card.is-offline {
+      border-color: rgba(248, 113, 113, 0.42);
+      background: linear-gradient(160deg, rgba(28, 14, 22, 0.86) 0%, rgba(13, 19, 36, 0.86) 100%);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42), 0 0 18px rgba(248, 113, 113, 0.12);
+    }
+    .mt-status-box {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 12px; border-radius: var(--radius-md);
+      background: var(--well); border: 1px solid var(--line);
+      margin-bottom: 10px;
+    }
+    .mikrotik-card.is-online .mt-status-box {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.1);
+    }
+    .mikrotik-card.is-offline .mt-status-box {
+      border-color: rgba(248, 113, 113, 0.36);
+      background: rgba(248, 113, 113, 0.08);
+    }
+    .mt-icon-badge {
+      width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(16, 185, 129, 0.18); border: 1.5px solid rgba(16, 185, 129, 0.65);
+      color: var(--green-soft); box-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
+    }
+    .mikrotik-card.is-offline .mt-icon-badge {
+      background: rgba(248, 113, 113, 0.14); border-color: rgba(248, 113, 113, 0.5);
+      color: var(--red); box-shadow: none;
+    }
+    .mt-icon-badge svg { width: 25px; height: 25px; }
+    .mt-state-label { font-size: 16px; font-weight: 900; line-height: 1.2; color: var(--green-soft); }
+    .mikrotik-card.is-offline .mt-state-label { color: var(--red); }
+    .mt-state-sub { display: block; font-size: 11.2px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+    .mt-metrics-table {
+      width: 100%; border-collapse: collapse; font-size: 12.2px;
+    }
+    .mt-metrics-table tr { border-top: 1px solid var(--line); }
+    .mt-metrics-table th {
+      text-align: left; padding: 6px 4px 6px 0; color: var(--muted); font-weight: 700;
+    }
+    .mt-metrics-table td {
+      text-align: right; padding: 6px 0 6px 4px; color: var(--text); font-weight: 800; font-family: var(--mono);
     }
 
     .kv { font-size: 13px; color: var(--text2); line-height: 1.55; }
@@ -652,7 +731,6 @@
     .promo-card:hover { transform: translateY(-2px); }
     .promo-card:active { transform: scale(0.99); }
 
-    /* Rojo / Blanco para YouTube Premium */
     .promo-yt {
       background: linear-gradient(145deg, rgba(220, 38, 38, 0.26) 0%, rgba(255, 255, 255, 0.12) 100%);
       border: 1.5px solid rgba(255, 255, 255, 0.42);
@@ -670,7 +748,6 @@
       background: rgba(255, 255, 255, 0.92); color: #b91c1c;
     }
 
-    /* Rojo / Negro para YouTube Music Premium */
     .promo-music {
       background: linear-gradient(145deg, rgba(153, 27, 27, 0.34) 0%, rgba(12, 12, 16, 0.92) 100%);
       border: 1.5px solid rgba(248, 113, 113, 0.45);
@@ -689,7 +766,6 @@
       background: #09090b; color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.5);
     }
 
-    /* Cyan / Morado de marca para VGA TV */
     .promo-tv {
       background: linear-gradient(145deg, rgba(0, 229, 255, 0.18) 0%, rgba(155, 92, 255, 0.24) 100%);
       border: 1.5px solid rgba(0, 229, 255, 0.48);
@@ -835,7 +911,7 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
       #bg-canvas { display: none; }
-      body::after { animation: none; }
+      body::after, .welcome-card.app-welcome-card, .welcome-logo-halo::before { animation: none; }
     }
   </style>
 </head>
@@ -855,7 +931,7 @@
         <img src="./icon-192.png" alt="Logo VGA Fibra" width="38" height="38">
         <div>
           <strong>Mi VGA</strong>
-          <small>VGA Fibra · v2.2.0</small>
+          <small>VGA Fibra · v2.3.0</small>
         </div>
       </a>
 
@@ -917,7 +993,7 @@
         <img src="./icon-192.png" alt="VGA Fibra - Tu conexión nos mueve" width="82" height="82">
       </div>
       <div class="login-hero">
-        <h1>Acceso privado · v2.2.0</h1>
+        <h1>Acceso privado · v2.3.0</h1>
         <p>Inicia sesión con tu cuenta VGA para ver tu conexión en vivo, pagos y beneficios.</p>
       </div>
 
@@ -960,7 +1036,7 @@
       <section class="tab-panel" id="tab-red" role="tabpanel" aria-labelledby="tab-red-btn" style="display:flex;flex-direction:column;gap:14px;">
         <div class="id-hero">
           <div>
-            <small>Sesión privada · v2.2.0</small>
+            <small>Sesión privada · v2.3.0</small>
             <h2 id="c-greeting">Red VGA02</h2>
             <span class="status-pill ok" id="c-service-pill">● Servicio activo</span>
           </div>
@@ -973,16 +1049,44 @@
         <div class="alert-box" id="c-alert" role="note"></div>
 
         <div class="stats-grid">
-          <div class="card">
+          <!-- Tarjeta Rediseñada Conexión (MikroTik) v2.3.0 -->
+          <div class="card mikrotik-card is-online" id="mt-card">
             <div class="card-title">Conexión (MikroTik)</div>
-            <div class="live-row">
-              <span class="live-dot" id="c-live-dot" aria-hidden="true"></span>
-              <span id="c-live-label">Módem en línea</span>
+            <div class="mt-status-box">
+              <div class="mt-icon-badge" id="mt-icon-badge" aria-hidden="true">
+                <!-- Ícono conectado (router + señal Wi-Fi verde) -->
+                <svg id="mt-svg-online" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 6.8a10 10 0 0 1 14 0"/>
+                  <path d="M8.5 10.3a5 5 0 0 1 7 0"/>
+                  <rect x="2" y="14" width="20" height="6" rx="2"/>
+                  <circle cx="6.5" cy="17" r="1" fill="currentColor" stroke="none"/>
+                  <circle cx="10" cy="17" r="1" fill="currentColor" stroke="none"/>
+                </svg>
+                <!-- Ícono desconectado (router + X roja) -->
+                <svg id="mt-svg-offline" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="8" y1="5" x2="16" y2="11"/>
+                  <line x1="16" y1="5" x2="8" y2="11"/>
+                  <rect x="2" y="14" width="20" height="6" rx="2"/>
+                  <circle cx="6.5" cy="17" r="1" fill="currentColor" stroke="none"/>
+                </svg>
+              </div>
+              <div>
+                <div class="mt-state-label" id="c-live-label">Conectado</div>
+                <span class="mt-state-sub" id="mt-pppoe-sub">Sesión PPPoE activa</span>
+              </div>
             </div>
-            <div class="kv">
-              Tiempo conectado: <b id="c-uptime">—</b><br>
-              Sincronizado: <b id="c-sync">—</b>
-            </div>
+            <table class="mt-metrics-table" aria-label="Métricas de conexión MikroTik">
+              <tbody>
+                <tr>
+                  <th>Tiempo conectado</th>
+                  <td id="c-uptime">—</td>
+                </tr>
+                <tr>
+                  <th>Sincronizado</th>
+                  <td id="c-sync">—</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
           <div class="card">
@@ -1004,7 +1108,7 @@
             <button type="button" class="btn btn-ghost btn-sm" data-go-tab="pagar">Ver CLABEs</button>
             <button type="button" class="btn btn-ghost btn-sm" data-go-tab="soporte">Reportar falla</button>
           </div>
-          <a class="btn btn-cyan btn-sm" href="https://vgafibra.github.io/vga-tv/" target="_blank" rel="noopener noreferrer">📺 Ver VGA TV en vivo</a>
+          <button type="button" class="btn btn-cyan btn-sm" id="btn-qa-vga-tv">📺 Ver VGA TV en vivo</button>
           <button type="button" class="btn btn-purple btn-sm" data-go-tab="beneficios">🎁 Beneficios VGA: YouTube y Music Premium</button>
         </div>
 
@@ -1069,10 +1173,10 @@
         </div>
       </section>
 
-      <!-- TAB 3: BENEFICIOS v2.2.0 -->
+      <!-- TAB 3: BENEFICIOS v2.3.0 -->
       <section class="tab-panel hidden" id="tab-beneficios" role="tabpanel" aria-labelledby="tab-beneficios-btn" style="display:flex;flex-direction:column;gap:14px;">
         <div class="benefit-hero">
-          <span class="benefit-pill">★ Beneficios VGA · v2.2.0</span>
+          <span class="benefit-pill">★ Beneficios VGA · v2.3.0</span>
           <h2>Entretenimiento y beneficios exclusivos</h2>
           <p id="benefits-package-note">Toca una tarjeta para ver detalles, disponibilidad o acceso a tu beneficio.</p>
         </div>
@@ -1177,14 +1281,16 @@
     </div>
   </main>
 
-  <!-- MODAL DE INVITACIÓN A BENEFICIOS AL INICIAR SESIÓN -->
+  <!-- VENTANA DE BIENVENIDA REDISEÑADA v2.3.0 -->
   <div class="welcome-modal hidden" id="welcome-benefits-modal" role="dialog" aria-modal="true" aria-labelledby="welcome-benefits-title">
-    <div class="welcome-card">
+    <div class="welcome-card app-welcome-card">
       <button type="button" class="welcome-close" id="welcome-benefits-close" aria-label="Cerrar aviso">✕</button>
-      <img src="./icon-192.png" alt="Logo VGA Fibra" class="welcome-logo" width="76" height="76">
-      <span class="welcome-badge">🎁 Regalo por ser cliente VGA</span>
-      <h2 id="welcome-benefits-title">¡Conoce tus beneficios exclusivos!</h2>
-      <p>Por ser parte de <b>VGA Fibra</b>, entra a la sección <b>Beneficios</b> y consulta tus opciones de <b>YouTube Premium</b>, <b>YouTube Music Premium</b> y <b>VGA TV</b>.</p>
+      <div class="welcome-logo-halo">
+        <img src="./icon-192.png" alt="Logo VGA Fibra" class="welcome-logo" width="82" height="82">
+      </div>
+      <span class="welcome-badge">✦ Mi VGA · v2.3.0</span>
+      <h2 id="welcome-benefits-title">¡Bienvenido a la nueva era de VGA Fibra! 🚀</h2>
+      <p>Descubre todo lo que hemos preparado para ti en la sección de <b>Beneficios</b>.</p>
       <div class="welcome-actions">
         <button type="button" class="btn btn-cyan" id="welcome-benefits-go">🎁 Ir a Beneficios ahora</button>
         <button type="button" class="btn btn-ghost btn-sm" id="welcome-benefits-later">Ver después</button>
@@ -1192,7 +1298,7 @@
     </div>
   </div>
 
-  <!-- MODAL DINÁMICO DE BENEFICIOS v2.2.0 (Modal A: Lanzamiento / Modal B: Upgrade / Modal C: MicroGo) -->
+  <!-- MODAL DINÁMICO DE BENEFICIOS (Modal A: Lanzamiento / Modal B: Upgrade / Modal C: MicroGo) -->
   <div class="welcome-modal hidden" id="benefits-action-modal" role="dialog" aria-modal="true" aria-labelledby="benefit-modal-title">
     <div class="welcome-card" id="benefit-modal-card">
       <button type="button" class="welcome-close" id="benefit-modal-close" aria-label="Cerrar ventana">✕</button>
@@ -1232,17 +1338,16 @@
     (function () {
       "use strict";
 
-      /* -------------------- CONFIGURACIÓN v2.2.0 -------------------- */
+      /* -------------------- CONFIGURACIÓN v2.3.0 -------------------- */
       var LOGIN_WORKER_URL = "https://vga-proxy.acostaenn.workers.dev/login";
       var API_URL = "https://script.google.com/macros/s/AKfycbzhQa3-rTnsdn-SKKOkVDJlLDkPiAcUz7REKhlYhTX9HypuSKy6f-RMnfGqLBHba4sY_w/exec";
       var WA_NUMBER = "527218891530";
-      var VGA_TV_URL = "https://vgafibra.github.io/vga-tv/";
       var URL_MICROGO = "https://drive.google.com/file/d/1RZGf2JN6FpnTxlG3IBrRkkejc_MJbkP2/view?usp=drivesdk";
       var URL_YT_MUSIC = "https://drive.google.com/file/d/1O9gDlKGeMooULb3Q2El-B-ftquF-jtrW/view?usp=drivesdk";
       var URL_YT_PREMIUM = "https://drive.google.com/file/d/11PC-hKkvdaT1yDmopXRPDK_kNwdvMoJT/view?usp=drivesdk";
 
-      var STORAGE_SESSION = "vgafibra_mivga_session_v220";
-      var STORAGE_CACHE = "vgafibra_mivga_cache_v220";
+      var STORAGE_SESSION = "vgafibra_mivga_session_v230";
+      var STORAGE_CACHE = "vgafibra_mivga_cache_v230";
       var STORAGE_INSTALL_DISMISS = "vgafibra_mivga_install_dismissed_until_v1";
       var FETCH_TIMEOUT_MS = 12000;
       var FETCH_RETRIES = 1;
@@ -1477,7 +1582,7 @@
         showToast("¡App Mi VGA instalada!");
       });
 
-      /* -------------------- MODAL INVITACIÓN A BENEFICIOS AL INICIAR SESIÓN -------------------- */
+      /* -------------------- MODAL DE BIENVENIDA v2.3.0 -------------------- */
       var welcomeModal = $("welcome-benefits-modal");
       var btnWelcomeGo = $("welcome-benefits-go");
       var btnWelcomeLater = $("welcome-benefits-later");
@@ -1501,7 +1606,7 @@
         if (e.target === welcomeModal) closeWelcomeBenefits();
       });
 
-      /* -------------------- LÓGICA DE MODALES v2.2.0 (Modal A, Modal B, Modal C) -------------------- */
+      /* -------------------- LÓGICA DE MODALES (Modal A: Lanzamiento / Modal B: Upgrade / Modal C: MicroGo) -------------------- */
       var actionModal = $("benefits-action-modal");
       var actionCard = $("benefit-modal-card");
       var actionIcon = $("benefit-modal-icon");
@@ -1531,28 +1636,27 @@
         return a;
       }
 
-      /* Modal A (Lanzamiento): VGA TV */
-      function openModalLaunch() {
+      /* Modal A (Lanzamiento): explica que el servicio estará listo pronto */
+      function openModalLaunch(customTitle, customDesc) {
         if (!actionModal) return;
         actionCard.className = "welcome-card mode-launch";
         actionIcon.textContent = "📺";
-        actionBadge.textContent = "Fase de lanzamiento";
-        actionTitle.textContent = "VGA TV en fase de lanzamiento";
-        actionDesc.textContent = "Los servicios de entretenimiento y canales están en fase de lanzamiento y se activarán pronto. Mientras tanto, puedes abrir el portal de VGA TV.";
+        actionBadge.textContent = "Próximamente · Lanzamiento";
+        actionTitle.textContent = customTitle || "VGA TV estará listo pronto";
+        actionDesc.textContent = customDesc || "Este servicio está en fase de lanzamiento y se activará muy pronto para los clientes de VGA Fibra.";
         actionSteps.classList.add("hidden");
         actionSteps.innerHTML = "";
         actionActions.innerHTML = "";
-        actionActions.appendChild(createActionLink("📺 Abrir VGA TV", VGA_TV_URL, "btn-vga-tv"));
-        var btnLater = document.createElement("button");
-        btnLater.type = "button";
-        btnLater.className = "btn btn-ghost btn-sm";
-        btnLater.textContent = "Cerrar";
-        on(btnLater, "click", closeActionModal);
-        actionActions.appendChild(btnLater);
+        var btnClose = document.createElement("button");
+        btnClose.type = "button";
+        btnClose.className = "btn btn-vga-tv btn-sm";
+        btnClose.textContent = "Entendido";
+        on(btnClose, "click", closeActionModal);
+        actionActions.appendChild(btnClose);
         actionModal.classList.remove("hidden");
       }
 
-      /* Modal B (Upgrade): Paquete "internet" en YouTube / YouTube Music */
+      /* Modal B (Upgrade): Paquete "internet" */
       function openModalUpgrade(serviceName) {
         if (!actionModal) return;
         var netCode = (currentSession && currentSession.redCode) || "tu red";
@@ -1577,7 +1681,7 @@
         actionModal.classList.remove("hidden");
       }
 
-      /* Modal C (MicroGo): Paquetes "doble_play" o "doble_plus" en YouTube / YouTube Music */
+      /* Modal C (MicroGo): Paquetes "doble_play" o "doble_plus" */
       function openModalMicroGo() {
         if (!actionModal) return;
         actionCard.className = "welcome-card mode-microgo";
@@ -1634,7 +1738,11 @@
         handleMediaCardClick("YouTube Music Premium");
       });
       bindCardTrigger($("card-vga-tv"), $("btn-card-vga-tv"), function () {
-        openModalLaunch();
+        openModalLaunch("VGA TV estará listo pronto", "Estamos afinando la transmisión de VGA TV para que quede disponible muy pronto en tu portal Mi VGA.");
+      });
+
+      on($("btn-qa-vga-tv"), "click", function () {
+        openModalLaunch("VGA TV en vivo · Próximamente", "El acceso a VGA TV estará listo pronto; te avisaremos en cuanto quede activo.");
       });
 
       /* -------------------- SEMÁFORO DE RED -------------------- */
@@ -1672,13 +1780,13 @@
         var noteEl = $("benefits-package-note");
         if (!noteEl) return;
         if (hasPremiumMedia(pkg)) {
-          noteEl.textContent = "Paquete " + formatPackageLabel(pkg) + ": toca YouTube o Music para abrir la guía de MicroGo y descargas, o VGA TV para ver su estado.";
+          noteEl.textContent = "Paquete " + formatPackageLabel(pkg) + ": toca YouTube o Music para abrir el complemento MicroGo y descargas, o VGA TV para ver su lanzamiento.";
         } else {
-          noteEl.textContent = "Paquete INTERNET: toca YouTube o Music para conocer cómo mejorar a Doble Play por $50 más al mes, o VGA TV.";
+          noteEl.textContent = "Paquete INTERNET: toca YouTube o Music para mejorar al Doble Play por $50 más al mes, o VGA TV para ver su lanzamiento.";
         }
       }
 
-      /* -------------------- LOGIN / PANEL -------------------- */
+      /* -------------------- LOGIN / PANEL + MIKROTIK -------------------- */
       var viewLogin = $("view-login");
       var viewApp = $("view-app");
       var bottomNav = $("bottom-nav");
@@ -1748,10 +1856,45 @@
         }
       }
 
+      function parseOnlineState(c) {
+        if (!c) return false;
+        if (typeof c.en_linea === "boolean") return c.en_linea;
+        if (typeof c.en_linea === "string") {
+          var s = c.en_linea.trim().toLowerCase();
+          if (s === "true" || s === "1" || s === "online" || s === "conectado" || s === "si" || s === "sí") return true;
+          if (s === "false" || s === "0" || s === "offline" || s === "desconectado" || s === "no") return false;
+        }
+        if (typeof c.en_linea === "number") return c.en_linea !== 0;
+        var connText = String(c.conexion || c.estado_ppp || c.pppoe || "").toLowerCase();
+        if (/conectad|online|activa|running/.test(connText)) return true;
+        return Boolean(c.uptime && String(c.uptime).trim() !== "" && !/desconect|off|0s/i.test(String(c.uptime)));
+      }
+
+      function renderMikrotikCard(c) {
+        var online = parseOnlineState(c);
+        var mtCard = $("mt-card");
+        var svgOn = $("mt-svg-online");
+        var svgOff = $("mt-svg-offline");
+        var liveLabel = $("c-live-label");
+        var pppoeSub = $("mt-pppoe-sub");
+
+        if (mtCard) {
+          mtCard.classList.toggle("is-online", online);
+          mtCard.classList.toggle("is-offline", !online);
+        }
+        if (svgOn) svgOn.classList.toggle("hidden", !online);
+        if (svgOff) svgOff.classList.toggle("hidden", online);
+        if (liveLabel) liveLabel.textContent = online ? "Conectado" : "Desconectado";
+        if (pppoeSub) pppoeSub.textContent = online ? "Enlace PPPoE activo" : "Sin enlace PPPoE";
+
+        $("c-uptime").textContent = (online && c.uptime) ? c.uptime : "Desconectado";
+        $("c-sync").textContent = c.ultima_sync || c.sync || "Pendiente";
+      }
+
       function renderClient(res, opts) {
         opts = opts || {};
         var session = currentSession || {};
-        var c = (res && res.cliente) ? res.cliente : { id: session.redCode || session.usuario || "VGA" };
+        var c = (res && res.cliente) ? res.cliente : (res && res.datos) ? res.datos : { id: session.redCode || session.usuario || "VGA" };
         if (res && res.red) renderNet(res.red);
 
         var displayNet = c.id || session.redCode || session.usuario || "—";
@@ -1805,11 +1948,7 @@
           setAlert(null, []);
         }
 
-        var online = Boolean(c.en_linea);
-        $("c-live-dot").classList.toggle("off", !online);
-        $("c-live-label").textContent = online ? "Módem en línea" : "Sin conexión PPPoE";
-        $("c-uptime").textContent = (online && c.uptime) ? c.uptime : "Desconectado";
-        $("c-sync").textContent = c.ultima_sync || "Pendiente";
+        renderMikrotikCard(c);
 
         $("c-plan").textContent = c.plan_nombre || ("Paquete " + formatPackageLabel(session.paquete));
         $("c-price").textContent = c.mensualidad ? ("$" + c.mensualidad + " / mes") : "Consultar por WhatsApp";
@@ -1868,7 +2007,8 @@
         btnSubmit.textContent = state ? "Verificando..." : "Ingresar";
       }
 
-      function fetchGasClientData(session, mode) {
+      /* Consulta el estado PPPoE y datos del cliente en la API / Google Apps Script (MikroTik) */
+      function fetchMikrotikClientStatus(session, mode) {
         mode = mode || "refresh";
         var redCode = (session && session.redCode) || extractNetCode(session && session.usuario);
         if (!redCode) return Promise.resolve();
@@ -1881,24 +2021,25 @@
           refreshing = true;
         }
 
-        var pinParam = (session && session.pin) ? ("&pin=" + encodeURIComponent(session.pin)) : "";
-        var url = API_URL + "?action=consulta&id=" + encodeURIComponent(redCode) + pinParam;
+        var url = API_URL + "?action=consulta&id=" + encodeURIComponent(redCode) +
+                  "&usuario=" + encodeURIComponent((session && session.usuario) || "") +
+                  "&_=" + Date.now();
 
         return fetchJSON(url)
           .then(function (res) {
-            if (!res || !res.ok || !res.cliente) {
-              if (mode === "refresh") showToast("No se pudo actualizar el estado", "err");
+            if (!res || !res.ok || (!res.cliente && !res.datos)) {
+              if (mode === "refresh") showToast("No se pudo consultar MikroTik", "err");
               return;
             }
             if (storageGet(STORAGE_SESSION)) {
               storageSet(STORAGE_CACHE, JSON.stringify(res));
             }
             renderClient(res, { resetTab: false, showWelcome: false });
-            if (mode === "refresh") showToast("Estado actualizado");
+            if (mode === "refresh") showToast("Estado MikroTik actualizado");
           })
           .catch(function (err) {
             var cached = safeParse(storageGet(STORAGE_CACHE));
-            if (cached && cached.ok && cached.cliente) {
+            if (cached && cached.ok && (cached.cliente || cached.datos)) {
               renderClient(cached, { resetTab: false, showWelcome: false });
             }
             if (mode === "refresh") showToast(classifyFetchError(err), "err");
@@ -1938,17 +2079,12 @@
             currentSession = {
               usuario: usuario,
               paquete: pkg,
-              redCode: redCode,
-              pin: /^[0-9]{4}$/.test(String(password || "").trim()) ? String(password).trim() : ""
+              redCode: redCode
             };
 
             var remember = inpRemember ? inpRemember.checked : true;
             if (remember) {
-              storageSet(STORAGE_SESSION, JSON.stringify({
-                usuario: currentSession.usuario,
-                paquete: currentSession.paquete,
-                redCode: currentSession.redCode
-              }));
+              storageSet(STORAGE_SESSION, JSON.stringify(currentSession));
             } else {
               storageRemove(STORAGE_SESSION);
               storageRemove(STORAGE_CACHE);
@@ -1960,7 +2096,7 @@
               showWelcome: !isAuto
             });
 
-            fetchGasClientData(currentSession, isAuto ? "auto" : "refresh");
+            return fetchMikrotikClientStatus(currentSession, isAuto ? "auto" : "refresh");
           })
           .catch(function (err) {
             var cached = safeParse(storageGet(STORAGE_CACHE));
@@ -1969,7 +2105,7 @@
                 resetTab: false,
                 showWelcome: false
               });
-              return;
+              return fetchMikrotikClientStatus(currentSession, "auto");
             }
             if (!isAuto) setError(classifyFetchError(err));
           })
@@ -1981,6 +2117,8 @@
       function logoutAndReload() {
         storageRemove(STORAGE_SESSION);
         storageRemove(STORAGE_CACHE);
+        storageRemove("vgafibra_mivga_session_v220");
+        storageRemove("vgafibra_mivga_cache_v220");
         storageRemove("vgafibra_mivga_session_v210");
         storageRemove("vgafibra_mivga_cache_v210");
         storageRemove("vgafibra_mivga_auth_v1");
@@ -2016,11 +2154,11 @@
 
       function doRefresh() {
         if (!currentSession) return;
-        fetchGasClientData(currentSession, "refresh");
+        fetchMikrotikClientStatus(currentSession, "refresh");
       }
       function doSilentRefresh() {
         if (!currentSession) return;
-        fetchGasClientData(currentSession, "auto");
+        fetchMikrotikClientStatus(currentSession, "auto");
       }
       on(btnRefreshTop, "click", doRefresh);
       on(btnRefreshCard, "click", doRefresh);
@@ -2176,7 +2314,7 @@
         if (!currentSession) { showToast("Inicia sesión para reportar", "err"); return; }
         var cfg = ledConfigs[selectedMode];
         var diagText = (cfg && cfg.wa) || "";
-        var msg = "Hola VGA Fibra, reporto una falla desde la app Mi VGA v2.2.0 para la red " +
+        var msg = "Hola VGA Fibra, reporto una falla desde la app Mi VGA v2.3.0 para la red " +
                   (currentSession.redCode || currentSession.usuario) + ". Luces del convertidor: " + diagText + ".";
         var url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(msg);
         try { window.open(url, "_blank", "noopener,noreferrer"); }
@@ -2316,15 +2454,14 @@
         });
       })();
 
-      /* -------------------- AUTO-LOGIN DESDE LOCALSTORAGE -------------------- */
+      /* -------------------- AUTO-LOGIN + CONSULTA MIKROTIK AL CARGAR -------------------- */
       (function autoLogin() {
         var saved = safeParse(storageGet(STORAGE_SESSION));
         if (!saved || !saved.usuario) return;
         currentSession = {
           usuario: saved.usuario,
           paquete: normalizePackage(saved.paquete),
-          redCode: saved.redCode || extractNetCode(saved.usuario),
-          pin: ""
+          redCode: saved.redCode || extractNetCode(saved.usuario)
         };
         if (inpUser) inpUser.value = currentSession.usuario;
         var cached = safeParse(storageGet(STORAGE_CACHE));
@@ -2335,7 +2472,7 @@
           }
         }, { resetTab: true, showWelcome: false });
 
-        fetchGasClientData(currentSession, "auto");
+        fetchMikrotikClientStatus(currentSession, "auto");
       })();
 
       /* -------------------- REFRESH SILENCIOSO AL VOLVER / PERIÓDICO -------------------- */
