@@ -4,7 +4,7 @@
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
-    "url": "https://vgafibra.github.io/vga-tv/app.html",
+    "url": "https://vgafibra.github.io/vga-tv/",
     "cleartext": true,
     "androidScheme": "https"
   },
