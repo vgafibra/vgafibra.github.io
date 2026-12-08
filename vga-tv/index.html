@@ -1402,7 +1402,7 @@
     </header>
 
     <!-- Cortina de canales destacados -->
-    <section class="curtain-section" aria-label="Canales principales en vivo">
+    <section id="curtainSection" class="curtain-section" aria-label="Canales principales en vivo">
       <div class="curtain-header">
         <span class="curtain-kicker">TV Abierta Nacional</span>
         <h2 class="curtain-title">Canales principales en vivo</h2>
@@ -1528,23 +1528,23 @@
 
     const LOGOS_POR_NOMBRE = [
       {
-        patron: /\bsony\s*accion\b|\bsony\b/i,
+        patron: /sony\s*accion|sony/i,
         url: "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-states/sony-us.png"
       },
       {
-        patron: /\bhbo\b/i,
+        patron: /hbo/i,
         url: "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/latin-america/hbo-latam.png"
       },
       {
-        patron: /\bclaro\s*cinema\b/i,
+        patron: /claro\s*cinema/i,
         url: "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/latin-america/claro-cinema-latam.png"
       },
       {
-        patron: /\bgolden\s*plus\b|\bgolden\b/i,
+        patron: /golden\s*plus|golden/i,
         url: "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/mexico/golden-mx.png"
       },
       {
-        patron: /\blas\s*estrellas\b|\bestrellas\b|\bcanal\s*2\b/i,
+        patron: /las\s*estrellas|estrellas|canal\s*2/i,
         url: "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/mexico/las-estrellas-mx.png"
       }
     ];
@@ -1552,12 +1552,12 @@
     const BITACORA_VERSIONES = [
       {
         version: "v5.3.1",
-        estado: "Limpieza visual del encabezado y etiquetas de plan.",
+        estado: "Limpieza profunda de canales y separación por paquetes.",
         actual: true,
         cambios: [
-          "Se retiró la etiqueta navideña superior para dar un aspecto más limpio y corporativo.",
-          "Se simplificó la píldora de versión a v5.3.1 y se ajustó el espaciado en móviles.",
-          "Se actualizaron las etiquetas de paquete a Plan 20 Mbps, Doble Play 30 Mbps y Doble Play 50 Mbps."
+          "Se eliminaron definitivamente canales caídos u obsoletos (ViX Zona TUDN, TVC Deportes, ESPN 1-5, FOX Sports 3, SKY Sport, Cine.Ar, Zonda TV, +CINE, Retromágico, ZTV Anime, Animestation, Star TVE y HBO 2).",
+          "Se reservó HBO exclusivamente para el paquete Doble Play 50 Mbps (doble_plus).",
+          "Se restauró la Zona VIP con PIN de 4 dígitos y se limpió el encabezado corporativo."
         ]
       },
       {
@@ -1565,8 +1565,7 @@
         estado: "Nuevos canales Premium y Control Parental (Zona VIP)",
         actual: false,
         cambios: [
-          "Se agregaron HBO, HBO 2 y Star TVE a la selección de canales Premium.",
-          "Se incorporó la sección Zona VIP protegida por PIN de 4 dígitos para el paquete Doble Play 400.",
+          "Se incorporó la sección Zona VIP protegida por PIN de 4 dígitos para el paquete Doble Play 50 Mbps.",
           "El acceso a Zona VIP se bloquea nuevamente al cerrar sesión."
         ]
       },
@@ -1585,7 +1584,7 @@
         estado: "Nuevo sistema de separación por paquetes.",
         actual: false,
         cambios: [
-          "Nuevo sistema de separación por paquetes (Internet, Doble Play 350 y Doble Play 400). Los usuarios de Doble Play ahora tienen acceso a más canales.",
+          "Nuevo sistema de separación por paquetes (Plan 20 Mbps, Doble Play 30 Mbps y Doble Play 50 Mbps).",
           "Pantalla de acceso renovada con acceso rápido a tu plan activo.",
           "Reproductor más fluido con mejor respuesta en dispositivos móviles y TV."
         ]
@@ -1602,14 +1601,16 @@
       }
     ];
 
-
     const PROXY_URL = "https://vga-proxy.acostaenn.workers.dev";
     const conProxy = (u) => `${PROXY_URL}/?url=${encodeURIComponent(u)}`;
 
-    const CANALES_RECIEN_AGREGADOS = [
-      { nombre: "HBO", logo: "", categoria: "Películas", url: conProxy("https://tecnotv.club/sty6/phpcode/listamaster.php?u=aHR0cHM6Ly9zdHJlYW1pbmcub25uZXRobi5jb20vSEJPL3BsYXlsaXN0Lm0zdTg&token=tecnotv271126&f=.m3u8") },
-      { nombre: "HBO 2", logo: "", categoria: "Películas", url: conProxy("https://tecnotv.club/sty6/phpcode/listamaster.php?u=aHR0cHM6Ly9zdHJlYW1pbmcub25uZXRobi5jb20vSEJPMi9wbGF5bGlzdC5tM0U4&token=tecnotv271126&f=.m3u8") },
-      { nombre: "Star TVE", logo: "", categoria: "Entretenimiento", url: conProxy("https://tecnotv.club/sty6/phpcode/listamaster.php?u=aHR0cHM6Ly9ydHZlbGl2ZXN0cmVhbS1ydHZlcGxheXBsdXMucnR2ZS5lcy9ydHZlc2VjL2ludC9zdGFyX21haW5fZHZyXzEwODAubQ==") }
+    const CANALES_PREMIUM_DOBLE_PLUS = [
+      {
+        nombre: "HBO",
+        logo: "",
+        categoria: "Películas",
+        url: conProxy("https://tecnotv.club/sty6/phpcode/listamaster.php?u=aHR0cHM6Ly9zdHJlYW1pbmcub25uZXRobi5jb20vSEJPL3BsYXlsaXN0Lm0zdTg&token=tecnotv271126&f=.m3u8")
+      }
     ];
 
     const PIN_ZONA_VIP_CORRECTO = "1234";
@@ -1919,111 +1920,6 @@
     const URL_EGHOST1_GIST = "https://gist.githubusercontent.com/Eghost1/cdae6249795e033e7d14c49d41590b26/raw";
     const URL_KONE9_ANIME = "https://raw.githubusercontent.com/kone9/Listas-IPTV/main/IPTV%20Canales%20separados%20ANIME.txt";
 
-    const CANALES_DIRECTOS_NUEVOS = [
-      {
-        nombre: "ViX Zona TUDN",
-        logo: "",
-        categoria: "Deportes",
-        url: "https://streaming-live-fcdn.api.prd.univisionnow.com/zona/zona.isml/hls/zona.m3u8"
-      },
-      {
-        nombre: "Telemundo Deportes Ahora",
-        logo: "",
-        categoria: "Deportes",
-        url: "https://d1rqgw5gocwo9i.cloudfront.net/10009/99951459/hls/master.m3u8?ads.xumo_channelId=99951459"
-      },
-      {
-        nombre: "TVC Deportes",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://190.11.225.124:5000/deportes_tvc_hd/playlist.m3u8")
-      },
-      {
-        nombre: "ESPN HD",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://168.232.168.242:4000/play/a05e/index.m3u8")
-      },
-      {
-        nombre: "ESPN 2 HD",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://168.232.168.242:4000/play/a05q/index.m3u8")
-      },
-      {
-        nombre: "ESPN 3 HD",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://168.232.168.242:4000/play/a05g/index.m3u8")
-      },
-      {
-        nombre: "ESPN 4 HD",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://168.232.168.242:4000/play/a05j/index.m3u8")
-      },
-      {
-        nombre: "ESPN 5 HD",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://168.232.168.242:4000/play/a05o/index.m3u8")
-      },
-      {
-        nombre: "FOX Sports 3 HD",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://168.232.168.242:4000/play/a01v/index.m3u8")
-      },
-      {
-        nombre: "SKY Sport",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://168.232.168.242:4000/play/a04g/index.m3u8")
-      },
-      {
-        nombre: "Claro Sports (La Liga)",
-        logo: "",
-        categoria: "Deportes",
-        url: conProxy("http://kstv.us:8080/N427DpynGE/7049166651/47091")
-      },
-      {
-        nombre: "Cine.Ar",
-        logo: "",
-        categoria: "Películas",
-        url: "https://5fb24b460df87.streamlock.net/live-cont.ar/cinear/playlist.m3u8"
-      },
-      {
-        nombre: "Zonda TV",
-        logo: "",
-        categoria: "Series",
-        url: "https://cnnsanjuan.com:9999/zonda/zonda/playlist.m3u8"
-      },
-      {
-        nombre: "+CINE",
-        logo: "",
-        categoria: "Películas",
-        url: "https://tv.streaming-chile.com:19360/8142/8142.m3u8"
-      },
-      {
-        nombre: "Retromágico (Anime)",
-        logo: "",
-        categoria: "Anime",
-        url: "https://ssh101-fl.bozztv.com/ssh101/retromagicochnl/playlist.m3u8"
-      },
-      {
-        nombre: "ZTV Anime",
-        logo: "",
-        categoria: "Anime",
-        url: "https://mitv.zplay.cl/Ztv/video.m3u8?token=D4lm1R0m-tFJES"
-      },
-      {
-        nombre: "Animestation",
-        logo: "",
-        categoria: "Anime",
-        url: "https://ssh101-fl.bozztv.com/ssh101/livestreamingtv/playlist.m3u8"
-      }
-    ];
-
     const TELEVISA_MX = [
       { match: "las estrellas", nombreOficial: "Las Estrellas" },
       { match: "bitme", nombreOficial: "bitMe" },
@@ -2087,6 +1983,37 @@
       { match: "teleritmo mx", nombreOficial: "Teleritmo MX", etiqueta: "Música" },
       { match: "teleritmo", nombreOficial: "Teleritmo MX", etiqueta: "Música" }
     ];
+
+    const BLOQUEADOS_PATRONES = [
+      /vix\s*zona\s*tudn/i,
+      /tvc\s*deportes/i,
+      /espn/i,
+      /fox\s*sports\s*3/i,
+      /sky\s*sport/i,
+      /cine\.?\s*ar/i,
+      /zonda\s*tv/i,
+      /\+cine/i,
+      /retromagico|retromágico/i,
+      /ztv\s*anime/i,
+      /animestation/i,
+      /star\s*tve/i,
+      /hbo\s*2/i
+    ];
+
+    function esCanalBloqueado(canal) {
+      const texto = `${canal && canal.nombre ? canal.nombre : ""} ${canal && canal.url ? canal.url : ""}`;
+      return BLOQUEADOS_PATRONES.some((rx) => rx.test(texto));
+    }
+
+    function filtrarCanalesPorPaquete(lista, paquete) {
+      const plan = (paquete || "internet").toLowerCase();
+      return lista.filter((c) => {
+        if (esCanalBloqueado(c)) return false;
+        const esHboNormal = /^hbo(\s*\(\d+\))?$/i.test((c.nombre || "").trim());
+        if (esHboNormal && plan !== "doble_plus") return false;
+        return true;
+      });
+    }
 
     const cache = {
       recomendados: null,
@@ -2414,12 +2341,12 @@
       return (str || "")
         .toLowerCase()
         .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[̀-ͯ]/g, "")
         .replace(/\(opción\s*\d+\)/gi, "")
         .replace(/\(galavisión\)/gi, "")
         .replace(/\(vix\)/gi, "")
         .replace(/\(directo\)|\(cloudflare\)|\(privada\)/gi, "")
-        .replace(/\b(hd|fhd|sd|latino|mexico|mx|tv|canal|vix|fast|oficial|proxy|pluto|directo|cloudflare)\b/gi, " ")
+        .replace(/(hd|fhd|sd|latino|mexico|mx|tv|canal|vix|fast|oficial|proxy|pluto|directo|cloudflare)/gi, " ")
         .replace(/[^a-z0-9]+/g, " ")
         .trim();
     }
@@ -2670,7 +2597,8 @@
     }
 
     function parsearM3U(texto, etiqueta, usarProxyEnHttp = true) {
-      const lineas = texto.split("\n");
+      const lineas = texto.split("
+");
       let nombreActual = "";
       let logoActual = "";
       const lista = [];
@@ -2686,12 +2614,15 @@
         } else if (linea.startsWith("https://") || linea.startsWith("http://")) {
           const esHttp = linea.startsWith("http://");
           const urlFinal = (esHttp && usarProxyEnHttp) ? conProxy(linea) : linea;
-          lista.push({
+          const candidato = {
             nombre: nombreActual,
             logo: logoActual,
             categoria: esHttp ? `${etiqueta} · Proxy` : etiqueta,
             url: urlFinal
-          });
+          };
+          if (!esCanalBloqueado(candidato)) {
+            lista.push(candidato);
+          }
           nombreActual = "";
           logoActual = "";
         }
@@ -2705,7 +2636,7 @@
       for (const regla of permitidos) {
         if (agregadosGlobal.has(regla.nombreOficial)) continue;
         const c = lista.find(item => item.nombre.toLowerCase().includes(regla.match));
-        if (c) {
+        if (c && !esCanalBloqueado(c)) {
           agregadosGlobal.add(regla.nombreOficial);
           resultado.push({
             nombre: regla.nombreOficial,
@@ -2771,8 +2702,8 @@
       n = n
         .replace(/\s*[\(\[][^\)\]]*[\)\]]/g, " ")
         .replace(/\|\s*[\w ]+$/g, " ")
-        .replace(/\b(720p|1080p|480p|576p|2160p|4k|uhd|fhd|hd|sd)\b/gi, " ")
-        .replace(/\bxet-tdt\b/gi, " ")
+        .replace(/(720p|1080p|480p|576p|2160p|4k|uhd|fhd|hd|sd)/gi, " ")
+        .replace(/xet-tdt/gi, " ")
         .replace(/\s+(mx|cdmx|m[eé]xico)\s*$/gi, " ")
         .replace(/\s+/g, " ")
         .replace(/[\s\-–|·:]+$/g, "")
@@ -2783,8 +2714,11 @@
     const DUPLICADOS_SOLO_PRIMERO = ["las estrellas"];
 
     function limpiarCatalogo(lista) {
-      const limpios = lista.map((c) => ({ ...c, nombre: limpiarNombreCanal(c.nombre) }));
-      const clave = (nombre) => nombre.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const limpios = lista
+        .filter((c) => !esCanalBloqueado(c))
+        .map((c) => ({ ...c, nombre: limpiarNombreCanal(c.nombre) }))
+        .filter((c) => !esCanalBloqueado(c));
+      const clave = (nombre) => nombre.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
       const vistosSoloPrimero = new Set();
       const sinSobrantes = limpios.filter((c) => {
@@ -2815,7 +2749,7 @@
       return (nombre || "")
         .toLowerCase()
         .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[̀-ͯ]/g, "")
         .replace(/[^a-z0-9]+/g, " ")
         .trim();
     }
@@ -2885,6 +2819,7 @@
 
       try {
         if (seccion === "recomendados") {
+          const paqueteActivo = obtenerPaqueteActivo();
           actualizarProgresoCarga(25, "Cargando canales nacionales y catálogo...");
           const [resMx, resEnt, resMov, resFree, resPlex] = await conLimite(Promise.all([
             fetch(URL_MX),
@@ -2901,7 +2836,7 @@
             resPlex.text()
           ]), 20000);
 
-          actualizarProgresoCarga(55, "Sincronizando señales deportivas y cine...");
+          actualizarProgresoCarga(55, "Sincronizando señales nacionales...");
           const [resAlploxMx, resM3uclMx, resAceray, resEghost, resKone9] = await Promise.allSettled([
             descargarLista(URL_ALPLOX_MX),
             descargarLista(URL_M3UCL_MX),
@@ -3042,22 +2977,25 @@
             ...filtrarLista(listaFree, RESTO_FREETV, "México", agregados, logosRespaldo),
             ...filtrarLista(listaPlex, RESTO_PLEX, "Varios", agregados, logosRespaldo),
             ...filtrarLista(listaEnt, PERMITIDOS_ENTERTAINMENT, "Entretenimiento", agregados, logosRespaldo),
-            ...filtrarLista(listaMov, PERMITIDOS_MOVIES, "Películas", agregados, logosRespaldo),
-            ...CANALES_DIRECTOS_NUEVOS
+            ...filtrarLista(listaMov, PERMITIDOS_MOVIES, "Películas", agregados, logosRespaldo)
           ];
+
+          const bloquePremium = paqueteActivo === "doble_plus" ? CANALES_PREMIUM_DOBLE_PLUS : [];
 
           const urlsVipSet = new Set(CANALES_VIP.map((v) => v.url));
           const nombresVipSet = new Set(CANALES_VIP.map((v) => (v.nombre || "").toLowerCase().trim()));
-          cache.recomendados = completarLogos(limpiarCatalogo([
+          const catalogoBase = completarLogos(limpiarCatalogo([
             ...bloqueTelevisa,
             ...bloqueAzteca,
             ...bloqueImagen,
             ...bloqueSeleccionMx,
             ...bloqueResto,
-            ...CANALES_RECIEN_AGREGADOS
+            ...bloquePremium
           ]), [...poolPromovidos, ...listaEnt, ...listaMov]).filter(
             (c) => !urlsVipSet.has(c.url) && !nombresVipSet.has((c.nombre || "").toLowerCase().trim())
           );
+
+          cache.recomendados = filtrarCanalesPorPaquete(catalogoBase, paqueteActivo);
 
           actualizarProgresoCarga(85, "Aplicando logotipos y cortina principal...");
           sincronizarLogosCortina(cache.recomendados);
@@ -3079,16 +3017,16 @@
             (c) => !urlsVipSet.has(c.url) && !nombresVipSet.has((c.nombre || "").toLowerCase().trim())
           );
 
-          const canalesHboPremium = CANALES_RECIEN_AGREGADOS.filter((c) => /^hbo(\s*2)?$/i.test((c.nombre || "").trim()));
           const sinHboPrevio = basePlex.filter((c) => !/^hbo(\s*2)?$/i.test((c.nombre || "").toLowerCase().trim()));
-
           const listaPlexFinal = paqueteActivo === "doble_plus"
-            ? [...canalesHboPremium, ...sinHboPrevio]
+            ? [...CANALES_PREMIUM_DOBLE_PLUS, ...sinHboPrevio]
             : sinHboPrevio;
 
-          cache.plex = completarLogos(limpiarCatalogo(listaPlexFinal), cache.recomendados || []).filter(
+          const catalogoPlex = completarLogos(limpiarCatalogo(listaPlexFinal), cache.recomendados || []).filter(
             (c) => !urlsVipSet.has(c.url) && !nombresVipSet.has((c.nombre || "").toLowerCase().trim())
           );
+
+          cache.plex = filtrarCanalesPorPaquete(catalogoPlex, paqueteActivo);
         }
 
         actualizarProgresoCarga(100, "Listo para disfrutar.");
