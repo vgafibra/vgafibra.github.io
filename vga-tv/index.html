@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v5.2.0</title>
+  <title>VGA TV · Panel Personal · v5.2.1</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1221,7 +1221,7 @@
       <p id="loginError" class="login-error" role="alert"></p>
 
       <button type="submit" class="login-btn">Ingresar</button>
-      <div class="login-ver">Acceso seguro · VGA TV v5.2.0</div>
+      <div class="login-ver">Acceso seguro · VGA TV v5.2.1</div>
     </form>
   </div>
 
@@ -1252,7 +1252,7 @@
             🎄 Edición Navideña · ¡Felices Fiestas!
           </div>
           <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-            🚀 Versión en curso: v5.2.0
+            🚀 Versión en curso: v5.2.1
           </button>
         </div>
       </header>
@@ -1302,28 +1302,28 @@
         <div class="changelog-header">
           <div class="changelog-title-wrap">
             <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-            <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.2.0</span>
+            <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.2.1</span>
           </div>
-          <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ocultar historial</button>
+          <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ver historial completo</button>
         </div>
-        <div id="changelogBody" class="changelog-body"></div>
+        <div id="changelogBody" class="changelog-body colapsado"></div>
       </section>
 
       <div class="footer-nav">
         <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-        <span id="footerVersion">VGA TV · Panel Personal · Versión v5.2.0 · Con el poder de la fibra óptica</span>
+        <span id="footerVersion">VGA TV · Panel Personal · Versión v5.2.1 · Con el poder de la fibra óptica</span>
       </div>
     </div>
 
     <div id="cargaInicial" class="carga-inicial oculto" role="status" aria-live="polite">
       <div class="carga-caja" style="max-width:420px;width:100%;">
         <div class="carga-logo" role="img" aria-label="VGA Fibra"></div>
-        <div style="display:inline-block;margin-bottom:12px;padding:6px 14px;border-radius:999px;background:linear-gradient(90deg,rgba(0,245,212,0.16),rgba(0,210,255,0.18));border:1px solid rgba(0,245,212,0.45);color:#00f5d4;font-size:0.82rem;font-weight:800;letter-spacing:0.3px;">
-          🎁 Beneficio gratis hasta enero 2027
+        <div style="display:inline-block;margin-bottom:12px;padding:6px 14px;border-radius:999px;background:linear-gradient(90deg,rgba(0,245,212,0.16),rgba(0,210,255,0.18));border:1px solid rgba(0,245,212,0.45);color:#00f5d4;font-size:0.85rem;font-weight:800;letter-spacing:0.5px;">
+          🧬 Evolución Doble Play de VGA
         </div>
         <div class="carga-spinner" aria-hidden="true"></div>
-        <p class="carga-titulo">Preparando tu panel…</p>
-        <p id="cargaDetalle" class="carga-detalle">Actualizando canales y guía de programación</p>
+        <p class="carga-titulo" style="font-size:1.2rem; font-weight:800; background:linear-gradient(90deg, var(--cyan), var(--purple)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:4px;">Tu conexión nos mueve</p>
+        <p id="cargaDetalle" class="carga-detalle">Sincronizando canales y programación...</p>
         <div style="margin-top:14px;width:100%;height:8px;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;">
           <div id="cargaProgresoBar" style="height:100%;width:10%;background:linear-gradient(90deg,#00f5d4,#00d2ff,#9d4edd);transition:width 0.35s ease;"></div>
         </div>
@@ -1362,76 +1362,86 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v5.2.0";
+    const VERSION_ACTUAL = "v5.2.1";
 
     const BITACORA_VERSIONES = [
       {
-        version: "v5.2.0",
-        estado: "Alineación de paquetes del Worker ('internet', 'doble_play' y 'doble_plus') en sesión y catálogos Principal / VGA PLUS",
+        version: "v5.2.1",
+        estado: "Mejoras visuales y bitácora más clara",
         actual: true,
         cambios: [
-          "Se actualizaron las etiquetas en aplicarEstadoSesionUI() a 'PLAN 300 (SOLO INTERNET)', 'DOBLE PLAY 350' y 'DOBLE PLAY 400 PREMIUM', manteniendo visibles la cortina y VGA PLUS en los tres paquetes.",
-          "Se ajustó cargarSeccion() en Principal: 'internet' muestra los 49 canales de TV abierta, 'doble_play' suma canales FAST sin Sony/HBO y 'doble_plus' entrega el catálogo completo.",
-          "Se configuró VGA PLUS en cargarSeccion(): 'internet' solicita actualizar a Doble Play, 'doble_play' filtra Películas, Series, Infantil y Noticias sin deportes ni premium, y 'doble_plus' muestra los 286 canales sin filtros."
+          "Se agregó el logo oficial de Las Estrellas en el catálogo.",
+          "El historial de cambios ahora inicia cerrado; para verlo completo, usa el botón Ver historial completo.",
+          "El historial de cambios se escribió con un lenguaje más sencillo."
+        ]
+      },
+      {
+        version: "v5.2.0",
+        estado: "Actualización de planes y catálogo",
+        actual: false,
+        cambios: [
+          "Nuevo sistema de separación por paquetes (Internet, Doble Play 350 y Doble Play 400).",
+          "Los usuarios de Doble Play ahora tienen acceso a más canales de películas y series.",
+          "Mejoras en la seguridad del inicio de sesión."
         ]
       },
       {
         version: "v5.1.1",
-        estado: "Nueva estructura comercial Doble Play en 3 planes: prueba (Plan 300), 30mbps (Plan 350) y 70mbps (Plan 450 Premium)",
+        estado: "Nueva estructura de planes Doble Play: PLAN 300 (prueba), PLAN 350 y PLAN 450 PREMIUM",
         actual: false,
         cambios: [
-          "Se actualizaron las etiquetas de sesión en aplicarEstadoSesionUI() a 'PLAN 300 (PRUEBA)', 'PLAN 350' y 'PLAN 450 PREMIUM', manteniendo visibles la cortina y la pestaña VGA PLUS en los 3 planes.",
-          "Se segmentó cargarSeccion() en Principal y VGA PLUS: 'prueba' accede solo a TV abierta, '30mbps' suma películas/series FAST sin deportes ni canales premium, y '70mbps' desbloquea el catálogo completo con Tecnotv, HBO y Sony."
+          "Los planes se muestran como PLAN 300 (prueba), PLAN 350 y PLAN 450 PREMIUM; los tres conservan el carrusel de canales principales y la pestaña VGA PLUS.",
+          "El plan de prueba incluye solo la TV abierta. El plan 350 suma películas y series gratuitas, sin deportes ni canales premium. El plan 450 PREMIUM desbloquea el catálogo completo, incluidos HBO y Sony."
         ]
       },
       {
         version: "v5.1.0",
-        estado: "Lanzamiento Doble Play: organización por categorías (group-title) y filtrado de VGA PLUS por planes 20 Mbps y 40 Mbps",
+        estado: "Lanzamiento de Doble Play con canales organizados por categoría",
         actual: false,
         cambios: [
-          "Se actualizó parsearM3U() para extraer group-title como categoría de cada canal y usar la etiqueta por defecto si no está definido.",
-          "Se configuró cargarSeccion() en VGA PLUS para restringir el plan '20mbps' a Películas, Cine, Series e Infantil, liberando el catálogo completo para '40mbps' y ordenando las tarjetas por categoría.",
-          "Se actualizó aplicarEstadoSesionUI() para mostrar las etiquetas '20 MBPS' y '40 MBPS' manteniendo visible la pestaña VGA PLUS para ambos planes."
+          "Los canales ahora se agrupan por categoría, como películas, series, deportes o noticias.",
+          "En VGA PLUS, el plan de 20 Mbps ve películas, cine, series e infantil; el plan de 40 Mbps ve el catálogo completo, ordenado por categoría.",
+          "Los planes se muestran como 20 MBPS y 40 MBPS, y ambos conservan la pestaña VGA PLUS."
         ]
       },
       {
         version: "v5.0.0",
-        estado: "Autenticación de Login conectada de forma segura mediante Cloudflare Worker (/login) y retiro de credenciales locales",
+        estado: "Acceso seguro con usuario y contraseña",
         actual: false,
         cambios: [
-          "Se eliminaron USUARIOS_TEMPORALES y validarCredenciales() del HTML para no exponer credenciales ni paquetes en el cliente.",
-          "Se actualizó manejarLogin() para validar usuario y contraseña vía POST en https://vga-proxy.acostaenn.workers.dev/login.",
-          "Se conservó el control de sesión por Token en localStorage, el filtrado por paquete y los reproductores existentes."
+          "Se retiraron los usuarios de prueba que estaban guardados dentro del panel, para que las claves y los planes no queden a la vista.",
+          "El inicio de sesión ahora se valida en un servidor seguro.",
+          "La sesión se mantiene en tu dispositivo, cada plan ve su catálogo y el reproductor sigue funcionando igual."
         ]
       },
       {
         version: "v4.9.0",
-        estado: "Sistema de Acceso (Login), persistencia de sesión por Token, filtrado de canales por paquete y adopción de Versionado Semántico (SemVer)",
+        estado: "Pantalla de acceso, sesión guardada y catálogo por plan",
         actual: false,
         cambios: [
-          "Se adoptó el esquema de Versionado Semántico (Major.Minor.Patch) para el control de cambios del portal.",
-          "Se agregó pantalla de Login a pantalla completa con estética oscura, ondas VGA, nieve y diseño glassmorphism.",
-          "Se implementó validación de usuarios por paquete ('basico' y 'premium') con persistencia de Token en localStorage y botón 'Salir' en la esquina superior derecha.",
-          "Se aplicó filtrado dinámico de catálogo en cargarSeccion(): el paquete 'basico' muestra señales de Televisa y TV Azteca, mientras que 'premium' habilita Tecnotv (Sony, HBO, etc.) y listas IPTV."
+          "Nueva forma de numerar las versiones (por ejemplo, v5.2.1) para identificar mejor cada cambio.",
+          "Nueva pantalla de acceso a pantalla completa, con diseño oscuro, efectos de nieve y ondas animadas.",
+          "Cada usuario entra con su plan (Básico o Premium) y puede cerrar sesión con el botón Salir.",
+          "El plan Básico muestra la TV abierta de Televisa y TV Azteca; el Premium agrega canales como Sony y HBO, además de listas adicionales."
         ]
       },
       {
         version: "v48",
-        estado: "Las Estrellas directo sin conProxy() para evitar bloqueo de Akamai, más integración de canales en Principal",
+        estado: "Las Estrellas en directo y cambios en la pestaña Principal",
         actual: false,
         cambios: [
-          "Se retiró conProxy() en las 3 señales HTTPS de Akamai para Las Estrellas, Las Estrellas (Opción 2) y Las Estrellas (Opción 3) para reproducción directa sin bloqueo de CDN.",
-          "Se conservó conProxy() intacto en los canales de Tecnotv, HBO y flujos HTTP que requieren el Cloudflare Worker.",
-          "Se eliminó la pestaña 'Recién Agregados' y se renombró 'Recomendados' a 'Principal' manteniéndola activa por defecto."
+          "Las tres señales de Las Estrellas (principal, Opción 2 y Opción 3) se reproducen directamente, sin intermediarios.",
+          "Los canales que necesitan un puente de conexión, como HBO, siguen funcionando igual.",
+          "La pestaña Recién Agregados se retiró y Recomendados ahora se llama Principal."
         ]
       },
       {
         version: "v47",
-        estado: "Nuevos canales de Tecnotv, HBO, Sony y opciones de Las Estrellas",
+        estado: "Nuevos canales premium: Sony, HBO, Claro Cinema y Golden Plus",
         actual: false,
         cambios: [
-          "Se incorporaron Sony Acción, Sony Cine, Sony Éxitos, Sony One Comedy, HBO, Canal 5, Claro Cinema y Golden Plus envueltos en conProxy().",
-          "Se conservó la lógica del Cloudflare Worker y las funciones existentes del portal."
+          "Se agregaron Sony Acción, Sony Cine, Sony Éxitos, Sony One Comedy, HBO, Canal 5, Claro Cinema y Golden Plus.",
+          "Lo que ya funcionaba en el panel se mantiene igual."
         ]
       }
     ];
@@ -1515,12 +1525,12 @@
 
       try {
         const WORKER_LOGIN_URL = "https://vga-proxy.acostaenn.workers.dev/login";
-        const respuesta = await fetch(WORKER_LOGIN_URL, {
+        const respuesta = await conLimite(fetch(WORKER_LOGIN_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ usuario: inputUser.value, password: inputPass.value })
-        });
-        const datos = await respuesta.json();
+        }), 15000);
+        const datos = await conLimite(respuesta.json(), 15000);
 
         if (datos.ok) {
           const sesion = guardarSesionToken(datos.usuario, datos.paquete);
@@ -2308,10 +2318,10 @@
       epgStore.loading = (async () => {
         actualizarProgresoCarga(25, "Descargando guía de programación...");
         try {
-          const resXml = await fetch(EPG_XML_URL);
+          const resXml = await conLimite(fetch(EPG_XML_URL), 30000);
           if (resXml.ok) {
             actualizarProgresoCarga(65, "Procesando horarios de programación...");
-            const txt = await resXml.text();
+            const txt = await conLimite(resXml.text(), 30000);
             await cederPantalla();
             indexarXmltv(txt);
             actualizarProgresoCarga(100, "Guía de programación lista");
@@ -2324,9 +2334,9 @@
           const gzUrl = gzUrls[i];
           try {
             actualizarProgresoCarga(45 + i * 20, "Descargando guía comprimida...");
-            const resGz = await fetch(gzUrl);
+            const resGz = await conLimite(fetch(gzUrl), 30000);
             if (resGz.ok) {
-              const buf = await resGz.arrayBuffer();
+              const buf = await conLimite(resGz.arrayBuffer(), 30000);
               actualizarProgresoCarga(75, "Descomprimiendo guía de programación...");
               const xmlText = await descomprimirGzip(buf);
               await cederPantalla();
@@ -2339,9 +2349,9 @@
 
         try {
           actualizarProgresoCarga(80, "Sincronizando guía por respaldo...");
-          const resProxy = await fetch(conProxy(EPG_XML_URL));
+          const resProxy = await conLimite(fetch(conProxy(EPG_XML_URL)), 30000);
           if (resProxy.ok) {
-            const txt = await resProxy.text();
+            const txt = await conLimite(resProxy.text(), 30000);
             await cederPantalla();
             indexarXmltv(txt);
             actualizarProgresoCarga(100, "Guía de programación lista");
@@ -2544,14 +2554,23 @@
       }
     }
 
+    // Evita esperas infinitas: si una petición no responde a tiempo, se rechaza y el panel sigue.
+    function conLimite(promesa, ms = 15000) {
+      let temporizador = null;
+      const limite = new Promise((_, rechazar) => {
+        temporizador = setTimeout(() => rechazar(new Error("Tiempo de espera agotado")), ms);
+      });
+      return Promise.race([promesa, limite]).finally(() => clearTimeout(temporizador));
+    }
+
     async function descargarLista(url) {
       try {
-        const res = await fetch(url);
-        if (res.ok) return await res.text();
+        const res = await conLimite(fetch(url), 15000);
+        if (res.ok) return await conLimite(res.text(), 20000);
       } catch (_) {}
-      const resProxy = await fetch(conProxy(url));
+      const resProxy = await conLimite(fetch(conProxy(url)), 15000);
       if (!resProxy.ok) throw new Error(`HTTP ${resProxy.status}`);
-      return await resProxy.text();
+      return await conLimite(resProxy.text(), 20000);
     }
 
     const NOMBRES_BASE_LIMPIOS = [
@@ -2625,7 +2644,8 @@
 
     const LOGOS_POR_NOMBRE = [
       { patron: /^nu\s*9\s*ve\b/i, logo: "data:image/webp;base64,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" },
-      { patron: /^aym\b/i, logo: "data:image/webp;base64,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" }
+      { patron: /^aym\b/i, logo: "data:image/webp;base64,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" },
+      { patron: /^las estrellas\b/i, logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Las_Estrellas_logo_%282016%29.svg/640px-Las_Estrellas_logo_%282016%29.svg.png" }
     ];
 
     function logoPorNombre(nombre) {
@@ -2672,20 +2692,20 @@
 
       try {
         if (seccion === "recomendados") {
-          const [resMx, resEnt, resMov, resFree, resPlex] = await Promise.all([
+          const [resMx, resEnt, resMov, resFree, resPlex] = await conLimite(Promise.all([
             fetch(URL_MX),
             fetch(URL_ENTERTAINMENT),
             fetch(URL_MOVIES),
             fetch(URL_FREETV),
             fetch(URL_PLEX)
-          ]);
-          const [txtMx, txtEnt, txtMov, txtFree, txtPlex] = await Promise.all([
+          ]), 20000);
+          const [txtMx, txtEnt, txtMov, txtFree, txtPlex] = await conLimite(Promise.all([
             resMx.text(),
             resEnt.text(),
             resMov.text(),
             resFree.text(),
             resPlex.text()
-          ]);
+          ]), 20000);
 
           const [resAlploxMx, resM3uclMx, resAceray, resEghost, resKone9] = await Promise.allSettled([
             descargarLista(URL_ALPLOX_MX),
@@ -2882,8 +2902,8 @@
             return;
           }
 
-          const res = await fetch(URL_PLEX);
-          const texto = await res.text();
+          const res = await conLimite(fetch(URL_PLEX), 20000);
+          const texto = await conLimite(res.text(), 20000);
           const basePlex = parsearM3U(texto, "VGA PLUS");
           const patronesMoverARecom = [
             /c4 en alerta/i,
