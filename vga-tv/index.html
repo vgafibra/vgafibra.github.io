@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v5.3.5</title>
+  <title>VGA TV · Panel Personal · v5.3.6</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1362,7 +1362,7 @@
       <p id="loginError" class="login-error" role="alert"></p>
 
       <button type="submit" class="login-btn">Ingresar</button>
-      <div class="login-ver">Acceso seguro · VGA TV v5.3.5</div>
+      <div class="login-ver">Acceso seguro · VGA TV v5.3.6</div>
     </form>
   </div>
 
@@ -1390,7 +1390,7 @@
         <div class="logo-esquina" role="img" aria-label="Logo VGA Fibra"></div>
         <div class="top-badges">
           <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-            v5.3.5
+            v5.3.6
           </button>
         </div>
       </div>
@@ -1445,7 +1445,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.3.5</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.3.6</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ver historial completo</button>
       </div>
@@ -1455,7 +1455,7 @@
     <!-- Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v5.3.5 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v5.3.6 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1524,7 +1524,7 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v5.3.5";
+    const VERSION_ACTUAL = "v5.3.6";
 
     const LOGOS_POR_NOMBRE = [
       {
@@ -1589,9 +1589,19 @@
 
     const BITACORA_VERSIONES = [
       {
+        version: "v5.3.6",
+        estado: "Guía lista antes de entrar al portal.",
+        actual: true,
+        cambios: [
+          "La capa de carga espera la guía (EPG) junto con la pestaña Principal.",
+          "La guía se descarga en paralelo con la Principal, para que la espera sea menor.",
+          "Ya no se descarga la guía al abrir un canal, porque trababa la reproducción."
+        ]
+      },
+      {
         version: "v5.3.5",
         estado: "Pantalla de carga sin trabas.",
-        actual: true,
+        actual: false,
         cambios: [
           "La pantalla de carga se quita solo cuando la pestaña Principal ya está lista.",
           "Al cambiar a una pestaña que aún no se descarga, aparece la capa de carga.",
@@ -3642,15 +3652,19 @@
 
     async function iniciarPanel() {
       mostrarCargaInicial("Preparando tu panel...");
+      cargasEnCurso++;
       try {
         if (!(await comprobarSesionServidor())) return;
         refrescarUrlsConToken();
         iniciarCortinaAuto();
-        // La capa de carga se quita solo cuando la pestaña Principal ya está lista y pintada.
-        // La guía (EPG) no se descarga aquí: se pide cuando el usuario abre una cartelera.
+        // La guía (EPG) baja en paralelo con la pestaña Principal. La capa de carga se quita
+        // cuando ambas están listas, así el portal arranca con la guía ya procesada y no se traba al reproducir.
+        const guia = asegurarEpgCargada().catch(() => false);
         await cargarSeccion("recomendados");
+        if (!epgStore.loaded) actualizarProgresoCarga(90, "Actualizando cartelera de programas...");
+        await guia;
       } finally {
-        ocultarCargaInicial();
+        if (--cargasEnCurso === 0) ocultarCargaInicial();
       }
     }
 
