@@ -1631,8 +1631,19 @@
       }
     }
 
-    // URL final para el reproductor: siempre pasa por el Worker.
+    // Hosts https que no aceptan peticiones desde el Worker: el navegador los pide directo.
+    // Solo https: un stream http desde esta página https lo bloquea el navegador (contenido mixto).
+    const HOSTS_DIRECTOS = ["channel01-onlymex.akamaized.net"];
+
+    // URL final para el reproductor: pasa por el Worker, salvo los hosts directos.
     function urlParaReproducir(url) {
+      const original = urlOriginal(url);
+      let directa = false;
+      try {
+        const u = new URL(original);
+        directa = u.protocol === "https:" && HOSTS_DIRECTOS.includes(u.hostname);
+      } catch (_) {}
+      if (directa) return original;
       return url.startsWith(PROXY_URL) ? refrescarTokenUrl(url) : conProxy(url);
     }
 
