@@ -1617,6 +1617,10 @@
       return `${PROXY_URL}/?url=${encodeURIComponent(u)}${extra}`;
     }
 
+    const LOGO_ID = "./id.png";
+    const LOGO_AZTECA7 = "./azteca7.png";
+    const LOGO_CANAL5 = "./canal5.png";
+
     const CANALES_RECIEN_AGREGADOS = [
       {
         nombre: "Sony Acción",
@@ -1769,7 +1773,7 @@
         if (datos.ok && datos.token) {
           const sesion = guardarSesionToken(datos.usuario, datos.paquete, datos.token);
           reiniciarCachesPorSesion();
-          aplicarEstadoSesionUI(sesion);
+          aplicarEstadoLogin(sesion);
           iniciarPanel();
           inputPass.value = "";
         } else {
@@ -1901,10 +1905,6 @@
     const EPG_XML_URL = "https://raw.githubusercontent.com/acidjesuz/EPGTalk/master/Latino_guide.xml";
     const EPG_GZ_URL = "https://raw.githubusercontent.com/acidjesuz/EPGTalk/master/Latino_guide.xml.gz";
     const EPG_LITE_GZ_URL = "https://raw.githubusercontent.com/acidjesuz/EPGTalk/master/Latino_lite.xml.gz";
-
-    const LOGO_ID = "./id.png";
-    const LOGO_AZTECA7 = "./azteca7.png";
-    const LOGO_CANAL5 = "./canal5.png";
 
     const CORTINA_CANALES = [
       {
