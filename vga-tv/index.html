@@ -1374,7 +1374,7 @@
     const CANALES_VIP = [
       { nombre: "Playboy TV", logo: "", categoria: "VIP", url: conProxy("https://streaming.onnethn.com/PLAYBOY/playlist.m3u8") },
       { nombre: "Gay", logo: "", categoria: "VIP", url: conProxy("https://live.adultiptv.net/gay.m3u8") },
-      { nombre: "Trans Bella", logo: "", categoria: "VIP", url: conProxy("https://live.adultiptv.net/anal.m3u8") }
+      { nombre: "Anal", logo: "", categoria: "VIP", url: conProxy("https://live.adultiptv.net/anal.m3u8") }
     ];
 
     function obtenerPaqueteActivo() {
@@ -2695,11 +2695,31 @@
           actualizarProgresoCarga(85, "Aplicando logotipos y cortina principal...");
           sincronizarLogosCortina(cache.recomendados);
         } else if (seccion === "plex") {
-          const res = await conLimite(fetch(URL_PLEX), 20000);
-          const texto = await conLimite(res.text(), 20000);
+          const paqueteActivo = obtenerPaqueteActivo();
+          if (paqueteActivo === "internet") {
+            cache.plex = [];
+            grid.innerHTML = "";
+            paginacion.classList.remove("visible");
+            estado.textContent = "Actualiza tu paquete a Doble Play para ver este contenido";
+            return;
+          }
+
           const urlsVipSet = new Set(CANALES_VIP.map((v) => v.url));
           const nombresVipSet = new Set(CANALES_VIP.map((v) => (v.nombre || "").toLowerCase().trim()));
-          cache.plex = completarLogos(limpiarCatalogo(parsearM3U(texto, "VGA PLUS")), cache.recomendados || []).filter(
+          const res = await conLimite(fetch(URL_PLEX), 20000);
+          const texto = await conLimite(res.text(), 20000);
+          const basePlex = parsearM3U(texto, "VGA PLUS").filter(
+            (c) => !urlsVipSet.has(c.url) && !nombresVipSet.has((c.nombre || "").toLowerCase().trim())
+          );
+
+          const canalesHboPremium = CANALES_RECIEN_AGREGADOS.filter((c) => /^hbo(\s*2)?$/i.test((c.nombre || "").trim()));
+          const sinHboPrevio = basePlex.filter((c) => !/^hbo(\s*2)?$/i.test((c.nombre || "").toLowerCase().trim()));
+
+          const listaPlexFinal = paqueteActivo === "doble_plus"
+            ? [...canalesHboPremium, ...sinHboPrevio]
+            : sinHboPrevio;
+
+          cache.plex = completarLogos(limpiarCatalogo(listaPlexFinal), cache.recomendados || []).filter(
             (c) => !urlsVipSet.has(c.url) && !nombresVipSet.has((c.nombre || "").toLowerCase().trim())
           );
         }
