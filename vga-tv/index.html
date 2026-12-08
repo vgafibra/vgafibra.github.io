@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v5.3.1</title>
+  <title>VGA TV · Panel Personal · v5.3.2</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1362,7 +1362,7 @@
       <p id="loginError" class="login-error" role="alert"></p>
 
       <button type="submit" class="login-btn">Ingresar</button>
-      <div class="login-ver">Acceso seguro · VGA TV v5.3.1</div>
+      <div class="login-ver">Acceso seguro · VGA TV v5.3.2</div>
     </form>
   </div>
 
@@ -1390,7 +1390,7 @@
         <div class="logo-esquina" role="img" aria-label="Logo VGA Fibra"></div>
         <div class="top-badges">
           <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-            v5.3.1
+            v5.3.2
           </button>
         </div>
       </div>
@@ -1445,7 +1445,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.3.1</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.3.2</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ver historial completo</button>
       </div>
@@ -1455,7 +1455,7 @@
     <!-- Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v5.3.1 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v5.3.2 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1524,36 +1524,52 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v5.3.1";
+    const VERSION_ACTUAL = "v5.3.2";
 
     const LOGOS_POR_NOMBRE = [
       {
-        patron: /sony\s*accion|sony/i,
+        patron: /\bsony\s*accion\b|\bsony\b/i,
         url: "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/united-states/sony-us.png"
       },
       {
-        patron: /hbo/i,
+        patron: /\bhbo\b/i,
         url: "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/latin-america/hbo-latam.png"
       },
       {
-        patron: /claro\s*cinema/i,
+        patron: /\bclaro\s*cinema\b/i,
         url: "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/latin-america/claro-cinema-latam.png"
       },
       {
-        patron: /golden\s*plus|golden/i,
+        patron: /\bgolden\s*plus\b|\bgolden\b/i,
         url: "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/mexico/golden-mx.png"
       },
       {
-        patron: /las\s*estrellas|estrellas|canal\s*2/i,
+        patron: /\blas\s*estrellas\b|\bestrellas\b|\bcanal\s*2\b/i,
         url: "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/mexico/las-estrellas-mx.png"
       }
     ];
 
+    // Logos verificados por nombre normalizado (minúsculas y sin acentos). Solo se usan si el canal no trae logo propio.
+    const NUEVOS_LOGOS = {
+      "las estrellas": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Las_Estrellas_logo_%282016%29.svg/512px-Las_Estrellas_logo_%282016%29.svg.png",
+      "investigation discovery": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/InvestigationDiscoveryLogo2020.svg/512px-InvestigationDiscoveryLogo2020.svg.png"
+    };
+
     const BITACORA_VERSIONES = [
+      {
+        version: "v5.3.2",
+        estado: "Logos para los canales sin imagen.",
+        actual: true,
+        cambios: [
+          "Se agregó un diccionario de logos por nombre que ignora mayúsculas y acentos. Solo se usa cuando el canal no trae logo propio.",
+          "Se agregaron los logos de Las Estrellas e Investigation Discovery.",
+          "Se corrigieron las reglas de logo de Sony, HBO, Claro Cinema, Golden Plus y Las Estrellas, que no coincidían por un error de escritura en sus expresiones."
+        ]
+      },
       {
         version: "v5.3.1",
         estado: "Limpieza profunda de canales y separación por paquetes.",
-        actual: true,
+        actual: false,
         cambios: [
           "Se eliminaron definitivamente canales caídos u obsoletos (ViX Zona TUDN, TVC Deportes, ESPN 1-5, FOX Sports 3, SKY Sport, Cine.Ar, Zonda TV, +CINE, Retromágico, ZTV Anime, Animestation, Star TVE y HBO 2).",
           "Se reservó HBO exclusivamente para el paquete Doble Play 50 Mbps (doble_plus).",
@@ -2885,6 +2901,12 @@
     }
 
     function logoPorNombre(nombre) {
+      const clave = claveNombre(nombre);
+      // Coincidencia por palabras completas: "las estrellas hd" usa el logo de "las estrellas".
+      const claveNueva = Object.keys(NUEVOS_LOGOS)
+        .sort((a, b) => b.length - a.length)
+        .find((k) => ` ${clave} `.includes(` ${k} `));
+      if (claveNueva) return NUEVOS_LOGOS[claveNueva];
       const regla = LOGOS_POR_NOMBRE.find((r) => r.patron.test(nombre || ""));
       return regla ? regla.url : "";
     }
