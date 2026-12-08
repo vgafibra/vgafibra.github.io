@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v5.3.6</title>
+  <title>VGA TV · Panel Personal · v5.6.1</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1362,7 +1362,7 @@
       <p id="loginError" class="login-error" role="alert"></p>
 
       <button type="submit" class="login-btn">Ingresar</button>
-      <div class="login-ver">Acceso seguro · VGA TV v5.3.6</div>
+      <div class="login-ver">Acceso seguro · VGA TV v5.6.1</div>
     </form>
   </div>
 
@@ -1390,13 +1390,15 @@
         <div class="logo-esquina" role="img" aria-label="Logo VGA Fibra"></div>
         <div class="top-badges">
           <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-            v5.3.6
+            v5.6.1
           </button>
         </div>
       </div>
 
       <div class="user-session-bar">
         <span id="usuarioActivoBadge" class="user-pill">● Sesión</span>
+        <span id="contadorPlan" class="user-pill" style="display:none;"></span>
+        <span id="badgeResiliencia" class="user-pill">🛡️ Resiliencia Activa</span>
         <button type="button" class="btn-salir" onclick="cerrarSesion()" title="Cerrar sesión">Salir</button>
       </div>
     </header>
@@ -1445,7 +1447,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.3.6</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.6.1</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ver historial completo</button>
       </div>
@@ -1455,7 +1457,7 @@
     <!-- Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v5.3.6 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v5.6.1 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1508,6 +1510,21 @@
     </div>
   </div>
 
+  <!-- Oferta para contenido bloqueado (vitrina). Sin reproductor ni trailer. -->
+  <div id="modalBloqueado" class="pin-modal" role="dialog" aria-modal="true" aria-labelledby="bloqueadoTitulo">
+    <div class="pin-card">
+      <img id="bloqueadoLogo" alt="" style="display:none;max-width:120px;max-height:80px;margin:0 auto 10px;" />
+      <h3 id="bloqueadoTitulo">Este contenido está en Doble Play 50</h3>
+      <p id="bloqueadoNombre" style="font-weight:600;"></p>
+      <p id="bloqueadoDetalle" style="font-size:0.9em;opacity:0.85;"></p>
+      <p>Tú tienes Doble Play 30 - $330. Cámbiate al Total por $430 y desbloquea HBO, Sony y Zona VIP + Resiliencia Total.</p>
+      <div class="pin-actions">
+        <button type="button" class="pin-btn-cancel" onclick="cerrarModalBloqueado()">Cerrar</button>
+        <a id="bloqueadoWhatsapp" class="pin-btn-ok" href="#" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;">Quiero el Total por $100 más</a>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal de Control Parental / PIN Zona VIP -->
   <div id="modalPinVip" class="pin-modal" role="dialog" aria-modal="true" aria-labelledby="pinVipTitle">
     <div class="pin-card">
@@ -1524,7 +1541,7 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v5.3.6";
+    const VERSION_ACTUAL = "v5.6.1";
 
     const LOGOS_POR_NOMBRE = [
       {
@@ -1577,21 +1594,76 @@
       },
       {
         patron: /cine\s*familiar/i,
-        url: "./cine-premium.png"
+        url: "./cine-familiar.png"
       }
     ];
 
     // Logos verificados por nombre normalizado (minúsculas y sin acentos). Solo se usan si el canal no trae logo propio.
     const LOGOS_OFICIALES = {
-      "estrellas": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Las_Estrellas_logo_%282016%29.svg/512px-Las_Estrellas_logo_%282016%29.svg.png",
+      "estrellas": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Las_estrellas_logo.svg/512px-Las_estrellas_logo.svg.png",
       "investigation discovery": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/InvestigationDiscoveryLogo2020.svg/512px-InvestigationDiscoveryLogo2020.svg.png"
     };
 
     const BITACORA_VERSIONES = [
       {
+        version: "v5.6.1",
+        estado: "Zona VIP adulto oculto para Doble Play 30, contador real y botón de Ventas siempre visible.",
+        actual: true,
+        cambios: [
+          "Doble Play 30: Zona VIP pide PIN y muestra solo la tarjeta 'Zona VIP - Contenido Adulto - Requiere Plan 50 y PIN'. No se ven títulos ni logos adultos.",
+          "Doble Play 50: Zona VIP con PIN y sus canales.",
+          "El contador de Principal cuenta los canales que Doble Play 30 sí puede reproducir. Ya no es un texto fijo.",
+          "El botón 'Quiero el Total por $100 más' siempre aparece; abre WhatsApp cuando se configure el número de Ventas.",
+          "Compatible con Worker v2.4.1: el catálogo no envía contenido adulto a Doble Play 30."
+        ]
+      },
+      {
+        version: "v5.6.0",
+        estado: "Nada se oculta: todos los paquetes ven todas las pestañas. Lo que no incluye su plan se muestra bloqueado.",
+        actual: false,
+        cambios: [
+          "VGA PLUS y Zona VIP se muestran a Doble Play 30 como vitrina bloqueada, sin reproducción.",
+          "Al elegir un contenido bloqueado se muestra la oferta de Doble Play 50 ($430), sin trailer ni video.",
+          "Todos ven el badge fijo Resiliencia Activa. Doble Play 30 ve el contador '50 canales incluidos en tu plan'.",
+          "Doble Play 50 mantiene todo activo. Zona VIP sigue protegida con PIN para Doble Play 50."
+        ]
+      },
+      {
+        version: "v5.5.0",
+        estado: "Reemplazada por v5.6.0. La ocultación de VGA PLUS se canceló por decisión de negocio.",
+        actual: false,
+        cambios: [
+          "Doble Play 30 ya no muestra la pestaña VGA PLUS, en el panel ni en el Worker.",
+          "Claro y Golden quedan ocultos para Doble Play 30 en la pestaña Principal.",
+          "Las cuentas del paquete básico de 20 Mbps pasan a Doble Play 30 (Worker)."
+        ]
+      },
+      {
+        version: "v5.4.0",
+        estado: "Solo dos paquetes: Doble Play 30 y Doble Play 50.",
+        actual: false,
+        cambios: [
+          "Desaparece el paquete Plan 20 Mbps (internet).",
+          "La etiqueta de sesión muestra Doble Play 30 o Doble Play 50.",
+          "En VGA PLUS, Doble Play 30 no muestra HBO, Sony, Claro, Golden ni canales Premium.",
+          "Zona VIP sigue disponible solo para Doble Play 50."
+        ]
+      },
+      {
+        version: "v5.3.7",
+        estado: "Logotipos completados para canales nacionales y temáticos.",
+        actual: false,
+        cambios: [
+          "Se asignó el logo de Las Estrellas también a sus variantes con números entre paréntesis.",
+          "Se agregaron o ajustaron logos para Nu9ve, Azteca Uno, Imagen, Mexiquense, Teleritmo, AyM Deportes, Cine Premium y Cine Familiar.",
+          "Cine Familiar ahora utiliza su propio archivo de logo.",
+          "La guía (EPG) vuelve a cargarse solo al abrir una cartelera, no al iniciar."
+        ]
+      },
+      {
         version: "v5.3.6",
         estado: "Guía lista antes de entrar al portal.",
-        actual: true,
+        actual: false,
         cambios: [
           "La capa de carga espera la guía (EPG) junto con la pestaña Principal.",
           "La guía se descarga en paralelo con la Principal, para que la espera sea menor.",
@@ -1751,10 +1823,13 @@
 
     // Espejo de los niveles del Worker para no mostrar canales que el paquete no incluye.
     // La autorización real está en el Worker; esto solo evita mostrar canales bloqueados.
-    const NIVEL_PAQUETE_CLIENTE = { internet: 0, doble_play: 1, doble_plus: 2 };
+    const NIVEL_PAQUETE_CLIENTE = { doble_play: 1, doble_plus: 2 };
     const HOSTS_NIVEL_2_CLIENTE = ["tecnotv.club", "streaming.onnethn.com", "live.adultiptv.net"];
-    const PATRON_PREMIUM_CLIENTE = /\bhbo\b|\bstar\s*tve\b|tecnotv/i;
+    const PATRON_PREMIUM_CLIENTE = /\bhbo\b|\bstar\s*tve\b|tecnotv|\bclaro\b|\bgolden\b/i;
     let URLS_VGA_PLUS = new Set(); // URLs originales de la lista VGA PLUS; se llena al parsearla
+    let URLS_PLEX_PRINCIPAL = new Set(); // canales de la lista VGA PLUS que también salen en Principal (nivel abierta)
+    // Mismos nombres que AZTECA_PLEX, RESTO_PLEX y PROMOVIDOS_VERIFICACION (Worker v2.3 usa el mismo criterio).
+    const PATRON_PRINCIPAL_PLEX_CLIENTE = /azteca deportes network|azteca internacional|azteca -1|azteca uno -1|milenio|cops en espa[nñ]ol|coops en espa[nñ]ol|adn40|multimedios cdmx|teleritmo/i;
 
     function nivelDeCanalCliente(canal) {
       const original = urlOriginal(canal.url);
@@ -1763,13 +1838,15 @@
         host = new URL(original).hostname;
       } catch (_) {}
       if (PATRON_PREMIUM_CLIENTE.test(canal.nombre || "") || HOSTS_NIVEL_2_CLIENTE.includes(host)) return 2;
-      if (URLS_VGA_PLUS.has(original)) return 1;
+      if (URLS_PLEX_PRINCIPAL.has(original)) return 0;
+      if (URLS_VGA_PLUS.has(original)) return 2;
       return 0;
     }
 
-    function esVisibleParaPaquete(canal) {
+    // Vitrina: el contenido de un paquete superior se muestra bloqueado, no se oculta.
+    function esBloqueadoParaPaquete(canal) {
       const nivel = NIVEL_PAQUETE_CLIENTE[obtenerPaqueteActivo()] ?? 0;
-      return nivelDeCanalCliente(canal) <= nivel;
+      return nivelDeCanalCliente(canal) > nivel;
     }
 
     const LOGO_ID = "./id.png";
@@ -1847,6 +1924,7 @@
 
     const PIN_ZONA_VIP_CORRECTO = "1234";
     let zonaVipDesbloqueada = false;
+    let paqueteZonaVipAnterior = null;
 
     const CANALES_VIP = [
       { nombre: "Playboy TV", logo: "", categoria: "VIP", url: conProxy("https://streaming.onnethn.com/PLAYBOY/playlist.m3u8") },
@@ -1963,11 +2041,11 @@
     function obtenerPaqueteActivo() {
       try {
         const raw = localStorage.getItem("vga_tv_auth_token_v1");
-        if (!raw) return "internet";
+        if (!raw) return "";
         const parsed = JSON.parse(raw);
-        return (parsed && parsed.paquete ? parsed.paquete : "internet").toLowerCase();
+        return (parsed && parsed.paquete ? parsed.paquete : "").toLowerCase();
       } catch (_) {
-        return "internet";
+        return "";
       }
     }
 
@@ -1977,26 +2055,35 @@
       const usuarioActivoBadge = document.getElementById("usuarioActivoBadge");
 
       if (usuarioActivoBadge) {
-        let etiquetaPaquete = "Plan 20 Mbps";
-        if (paquete === "internet") etiquetaPaquete = "Plan 20 Mbps";
-        else if (paquete === "doble_play") etiquetaPaquete = "Doble Play 30 Mbps";
-        else if (paquete === "doble_plus") etiquetaPaquete = "Doble Play 50 Mbps";
-        usuarioActivoBadge.textContent = sesionActiva && sesionActiva.usuario
-          ? `● ${sesionActiva.usuario} · ${etiquetaPaquete}`
-          : `● ${etiquetaPaquete}`;
+        let etiquetaPaquete = "";
+        if (paquete === "doble_play") etiquetaPaquete = "Doble Play 30";
+        else if (paquete === "doble_plus") etiquetaPaquete = "Doble Play 50";
+        const partesBadge = [sesionActiva && sesionActiva.usuario ? sesionActiva.usuario : "", etiquetaPaquete].filter(Boolean);
+        usuarioActivoBadge.textContent = partesBadge.length ? `● ${partesBadge.join(" · ")}` : "● Sesión";
       }
 
       const btnVip = document.getElementById("btnZonaVip");
-      if (btnVip) {
-        btnVip.style.display = paquete === "doble_plus" ? "" : "none";
-        if (paquete !== "doble_plus") {
-          zonaVipDesbloqueada = false;
-          btnVip.classList.remove("activo");
-          if (seccionActual === "vip") {
-            seccionActual = "recomendados";
-          }
-        }
+      if (btnVip) btnVip.style.display = "";
+      if (paqueteZonaVipAnterior !== paquete) {
+        // El PIN dura la sesión: solo se borra al cambiar de paquete o al salir (reiniciarEstadoPinVip).
+        zonaVipDesbloqueada = false;
+        paqueteZonaVipAnterior = paquete;
       }
+
+      actualizarContadorPlan();
+    }
+
+    // Contador de Principal: cuenta los canales que el paquete activo sí puede reproducir.
+    function actualizarContadorPlan() {
+      const contadorPlan = document.getElementById("contadorPlan");
+      if (!contadorPlan) return;
+      if (obtenerPaqueteActivo() !== "doble_play" || !Array.isArray(cache.recomendados)) {
+        contadorPlan.style.display = "none";
+        return;
+      }
+      const disponibles = cache.recomendados.filter((c) => !esBloqueadoParaPaquete(c)).length;
+      contadorPlan.textContent = `${disponibles} canales incluidos en tu plan`;
+      contadorPlan.style.display = "";
     }
 
     function reiniciarEstadoPinVip() {
@@ -2014,8 +2101,17 @@
 
     window.addEventListener("vga:logout", reiniciarEstadoPinVip);
 
+    // Doble Play 30 también pide PIN para entrar a Zona VIP (contenido adulto). Sin canales adultos para Doble Play 30.
+    const ZONA_VIP_PLAN30_CON_PIN = true;
+    function requierePinZonaVip() {
+      return obtenerPaqueteActivo() === "doble_plus" || ZONA_VIP_PLAN30_CON_PIN;
+    }
+
     function abrirZonaVip() {
-      if (obtenerPaqueteActivo() !== "doble_plus") return;
+      if (!requierePinZonaVip()) {
+        cambiarSeccion("vip");
+        return;
+      }
       if (zonaVipDesbloqueada) {
         cambiarSeccion("vip");
         return;
@@ -2228,9 +2324,9 @@
       return BLOQUEADOS_PATRONES.some((rx) => rx.test(texto));
     }
 
-    function filtrarCanalesPorPaquete(lista, paquete) {
-      const nivel = NIVEL_PAQUETE_CLIENTE[(paquete || "internet").toLowerCase()] ?? 0;
-      return lista.filter((c) => !esCanalBloqueado(c) && nivelDeCanalCliente(c) <= nivel);
+    // Ya no oculta por paquete: lo que no corresponde se muestra bloqueado (ver renderizar y abrir).
+    function filtrarCanalesPorPaquete(lista) {
+      return lista.filter((c) => !esCanalBloqueado(c));
     }
 
     const cache = {
@@ -2844,8 +2940,12 @@
             categoria: esHttp ? `${etiqueta} · Proxy` : etiqueta,
             url: urlFinal
           };
-          if (etiqueta === "VGA PLUS") URLS_VGA_PLUS.add(urlOriginal(urlFinal));
-          if (!esCanalBloqueado(candidato) && esVisibleParaPaquete(candidato)) {
+          if (etiqueta === "VGA PLUS") {
+            const original = urlOriginal(urlFinal);
+            URLS_VGA_PLUS.add(original);
+            if (PATRON_PRINCIPAL_PLEX_CLIENTE.test(nombreActual)) URLS_PLEX_PRINCIPAL.add(original);
+          }
+          if (!esCanalBloqueado(candidato)) {
             lista.push(candidato);
           }
           nombreActual = "";
@@ -3073,16 +3173,12 @@
       aplicarEstadoSesionUI();
 
       if (seccion === "vip") {
-        if (obtenerPaqueteActivo() !== "doble_plus") {
-          seccionActual = "recomendados";
-          cargarSeccion("recomendados");
-          return;
-        }
-        if (!zonaVipDesbloqueada) {
+        if (requierePinZonaVip() && !zonaVipDesbloqueada) {
           abrirZonaVip();
           return;
         }
-        cache.vip = completarLogos([...CANALES_VIP], cache.recomendados || []);
+        // Doble Play 30: ni títulos ni logos de canales adultos. Solo la tarjeta genérica (ver renderizar).
+        cache.vip = obtenerPaqueteActivo() === "doble_plus" ? completarLogos([...CANALES_VIP], cache.recomendados || []) : [];
         renderizar();
         return;
       }
@@ -3123,7 +3219,8 @@
           const listaEnt = parsearM3U(txtEnt, "Entertainment");
           const listaMov = parsearM3U(txtMov, "Movies");
           const listaFree = parsearM3U(txtFree, "Free-TV");
-          const listaPlex = parsearM3U(txtPlex, "VGA PLUS");
+          // Etiqueta propia: Principal muestra solo algunos canales de esta lista (nivel abierta).
+          const listaPlex = parsearM3U(txtPlex, "Plex");
 
           const listaAlploxMx = resAlploxMx.status === "fulfilled" ? parsearM3U(resAlploxMx.value, "México", true) : [];
           const listaM3uclMx = resM3uclMx.status === "fulfilled" ? parsearM3U(resM3uclMx.value, "México", true) : [];
@@ -3254,9 +3351,7 @@
             ...filtrarLista(listaMov, PERMITIDOS_MOVIES, "Películas", agregados, logosRespaldo)
           ];
 
-          const bloqueRecienAgregados = paqueteActivo === "doble_plus"
-            ? CANALES_RECIEN_AGREGADOS
-            : CANALES_RECIEN_AGREGADOS.filter((c) => !/^hbo(\s*2)?$/i.test((c.nombre || "").trim()));
+          const bloqueRecienAgregados = CANALES_RECIEN_AGREGADOS;
 
           const urlsVipSet = new Set(CANALES_VIP.map((v) => v.url));
           const nombresVipSet = new Set(CANALES_VIP.map((v) => (v.nombre || "").toLowerCase().trim()));
@@ -3272,19 +3367,12 @@
           );
 
           cache.recomendados = filtrarCanalesPorPaquete(catalogoBase, paqueteActivo);
+          actualizarContadorPlan();
 
           actualizarProgresoCarga(85, "Aplicando logotipos y cortina principal...");
           sincronizarLogosCortina(cache.recomendados);
         } else if (seccion === "plex") {
           const paqueteActivo = obtenerPaqueteActivo();
-          if (paqueteActivo === "internet") {
-            cache.plex = [];
-            grid.innerHTML = "";
-            paginacion.classList.remove("visible");
-            estado.textContent = "Actualiza tu paquete a Doble Play para ver este contenido";
-            return;
-          }
-
           const urlsVipSet = new Set(CANALES_VIP.map((v) => v.url));
           const nombresVipSet = new Set(CANALES_VIP.map((v) => (v.nombre || "").toLowerCase().trim()));
           const res = await conLimite(fetch(URL_PLEX), 20000);
@@ -3295,9 +3383,7 @@
 
           const sinHboPrevio = basePlex.filter((c) => !/^hbo(\s*2)?$/i.test((c.nombre || "").toLowerCase().trim()));
           const canalesHboPremium = CANALES_RECIEN_AGREGADOS.filter((c) => /^hbo$/i.test((c.nombre || "").trim()));
-          const listaPlexFinal = paqueteActivo === "doble_plus"
-            ? [...canalesHboPremium, ...sinHboPrevio]
-            : sinHboPrevio;
+          const listaPlexFinal = [...canalesHboPremium, ...sinHboPrevio];
 
           const catalogoPlex = completarLogos(limpiarCatalogo(listaPlexFinal), cache.recomendados || []).filter(
             (c) => !urlsVipSet.has(c.url) && !nombresVipSet.has((c.nombre || "").toLowerCase().trim())
@@ -3340,6 +3426,17 @@
     }
 
     function renderizar() {
+      if (seccionActual === "vip" && obtenerPaqueteActivo() !== "doble_plus") {
+        grid.innerHTML = "";
+        const tarjeta = document.createElement("div");
+        tarjeta.className = "vip-generica";
+        tarjeta.style.cssText = "grid-column:1 / -1;width:100%;box-sizing:border-box;padding:28px;border-radius:14px;border:1px solid rgba(255,255,255,0.18);text-align:center;max-width:560px;margin:24px auto;font-size:1.05rem;line-height:1.5;";
+        tarjeta.textContent = "Zona VIP - Contenido Adulto - Requiere Plan 50 y PIN";
+        grid.appendChild(tarjeta);
+        paginacion.classList.remove("visible");
+        estado.textContent = "Zona VIP";
+        return;
+      }
       const filtro = buscar.value.trim().toLowerCase();
       const origen = cache[seccionActual] || [];
 
@@ -3386,9 +3483,12 @@
           logoWrap.innerHTML = `<span class="logo-fallback">${obtenerIniciales(c.nombre)}</span>`;
         }
 
+        const bloqueado = esBloqueadoParaPaquete(c);
+        if (bloqueado) btn.style.opacity = "0.6";
+
         const tag = document.createElement("span");
         tag.className = "tag";
-        tag.textContent = c.categoria;
+        tag.textContent = bloqueado ? `🔒 ${c.categoria}` : c.categoria;
 
         const nombre = document.createElement("span");
         nombre.className = "nombre";
@@ -3441,7 +3541,7 @@
 
     // Mensajes para los códigos que devuelve el Worker: así se ve la causa exacta de un canal que no abre.
     const MENSAJES_CODIGO_WORKER = {
-      PAQUETE_INSUFICIENTE: "Este canal no está incluido en tu paquete",
+      PAQUETE_INSUFICIENTE: "Este contenido está en Doble Play 50",
       FUENTE_NO_PERMITIDA: "La fuente de este canal no está autorizada en el servidor",
       REDIRECCION_NO_PERMITIDA: "La fuente de este canal redirige a un destino no autorizado",
       FUENTE_NO_DISPONIBLE: "La fuente de este canal no responde",
@@ -3469,7 +3569,7 @@
         const texto = MENSAJES_CODIGO_WORKER[codigoWorker];
         return codigoWorker === "PAQUETE_INSUFICIENTE" ? `${texto}.` : `${texto} (código ${codigoWorker}).`;
       }
-      if (codigoHttp === 403) return "Este canal no está disponible para tu paquete o su fuente no está autorizada.";
+      if (codigoHttp === 403) return "Este contenido está en Doble Play 50.";
       if (codigoWorker) return `No se pudo abrir este canal (código ${codigoWorker}).`;
       if (!data || !data.fatal) return null;
       if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
@@ -3481,7 +3581,49 @@
       return "Ocurrió un error al reproducir este canal en el navegador.";
     }
 
+    // Doble Play 50 se ofrece desde la vitrina. Número de Ventas en formato internacional, sin +.
+    const WHATSAPP_VENTAS = "";
+    // Sinopsis, duración y género por canal, con el nombre exacto como llave. Se llena cuando VGA los entregue.
+    // Ejemplo: "Las Estrellas": { genero: "...", duracion: "...", sinopsis: "..." }
+    const METADATOS_VITRINA = {};
+
+    function abrirModalBloqueado(canal) {
+      const modalB = document.getElementById("modalBloqueado");
+      if (!modalB) return;
+      const logo = document.getElementById("bloqueadoLogo");
+      const nombre = document.getElementById("bloqueadoNombre");
+      const detalle = document.getElementById("bloqueadoDetalle");
+      const enlace = document.getElementById("bloqueadoWhatsapp");
+      const meta = METADATOS_VITRINA[canal.nombre] || {};
+      if (logo) {
+        logo.src = canal.logo || "";
+        logo.style.display = canal.logo ? "block" : "none";
+      }
+      if (nombre) nombre.textContent = canal.nombre;
+      if (detalle) {
+        detalle.textContent = [meta.genero || canal.categoria, meta.duracion, meta.sinopsis].filter(Boolean).join(" · ");
+      }
+      if (enlace) {
+        enlace.style.display = "";
+        enlace.title = WHATSAPP_VENTAS ? "" : "Número de Ventas pendiente de configurar";
+        enlace.style.opacity = WHATSAPP_VENTAS ? "1" : "0.6";
+        enlace.href = WHATSAPP_VENTAS
+          ? `https://wa.me/${WHATSAPP_VENTAS}?text=${encodeURIComponent("Hola, quiero cambiarme al Doble Play 50 por $430 al mes.")}`
+          : "#";
+      }
+      modalB.classList.add("activo");
+    }
+
+    function cerrarModalBloqueado() {
+      const modalB = document.getElementById("modalBloqueado");
+      if (modalB) modalB.classList.remove("activo");
+    }
+
     function abrir(canal) {
+      if (canal && esBloqueadoParaPaquete(canal)) {
+        abrirModalBloqueado(canal);
+        return;
+      }
       limpiar();
       canalAbiertoActual = canal;
       titulo.textContent = canal.nombre;
@@ -3567,6 +3709,12 @@
 
     modal.addEventListener("click", (e) => { if (e.target === modal) cerrar(); });
     const inputPinVipEl = document.getElementById("inputPinVip");
+    const modalBloqueadoEl = document.getElementById("modalBloqueado");
+    if (modalBloqueadoEl) {
+      modalBloqueadoEl.addEventListener("click", (e) => {
+        if (e.target === modalBloqueadoEl) cerrarModalBloqueado();
+      });
+    }
     const modalPinVipEl = document.getElementById("modalPinVip");
     if (inputPinVipEl) {
       inputPinVipEl.addEventListener("keydown", (e) => {
@@ -3657,12 +3805,9 @@
         if (!(await comprobarSesionServidor())) return;
         refrescarUrlsConToken();
         iniciarCortinaAuto();
-        // La guía (EPG) baja en paralelo con la pestaña Principal. La capa de carga se quita
-        // cuando ambas están listas, así el portal arranca con la guía ya procesada y no se traba al reproducir.
-        const guia = asegurarEpgCargada().catch(() => false);
+        // La guía (EPG) no se descarga al iniciar: se carga al abrir una cartelera (ver actualizarCarteleraModal).
+        // La capa de carga solo espera la pestaña Principal.
         await cargarSeccion("recomendados");
-        if (!epgStore.loaded) actualizarProgresoCarga(90, "Actualizando cartelera de programas...");
-        await guia;
       } finally {
         if (--cargasEnCurso === 0) ocultarCargaInicial();
       }
