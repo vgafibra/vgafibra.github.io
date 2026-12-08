@@ -3274,6 +3274,48 @@
       abrir(actual);
     }
 
+    // Mensajes para los códigos que devuelve el Worker: así se ve la causa exacta de un canal que no abre.
+    const MENSAJES_CODIGO_WORKER = {
+      PAQUETE_INSUFICIENTE: "Este canal no está incluido en tu paquete",
+      FUENTE_NO_PERMITIDA: "La fuente de este canal no está autorizada en el servidor",
+      REDIRECCION_NO_PERMITIDA: "La fuente de este canal redirige a un destino no autorizado",
+      FUENTE_NO_DISPONIBLE: "La fuente de este canal no responde",
+      FUENTE_ERROR: "La fuente de este canal respondió con error (puede estar fuera de línea)",
+      TIPO_NO_PERMITIDO: "La fuente de este canal envió un formato no compatible",
+    };
+
+    // hls.js no entrega el cuerpo de las respuestas de error, así que se pide de nuevo el manifiesto.
+    async function leerCodigoErrorWorker(url) {
+      try {
+        const respuesta = await fetch(url, { cache: "no-store" });
+        if (respuesta.ok) {
+          await respuesta.body?.cancel();
+          return "";
+        }
+        const datos = await respuesta.json();
+        return typeof datos.codigo === "string" ? datos.codigo : "";
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function mensajeParaErrorHls(data, codigoHttp, codigoWorker) {
+      if (codigoWorker && Object.hasOwn(MENSAJES_CODIGO_WORKER, codigoWorker)) {
+        const texto = MENSAJES_CODIGO_WORKER[codigoWorker];
+        return codigoWorker === "PAQUETE_INSUFICIENTE" ? `${texto}.` : `${texto} (código ${codigoWorker}).`;
+      }
+      if (codigoHttp === 403) return "Este canal no está disponible para tu paquete o su fuente no está autorizada.";
+      if (codigoWorker) return `No se pudo abrir este canal (código ${codigoWorker}).`;
+      if (!data || !data.fatal) return null;
+      if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+        return "No se pudo cargar el flujo de video (revisa la conexión o el proxy de origen).";
+      }
+      if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+        return "El navegador no pudo decodificar el video de este canal (posible códec no compatible como H.265/HEVC o señal interrumpida).";
+      }
+      return "Ocurrió un error al reproducir este canal en el navegador.";
+    }
+
     function abrir(canal) {
       limpiar();
       canalAbiertoActual = canal;
@@ -3300,24 +3342,26 @@
           ocultarErrorPlayer();
           videoEl.play().catch(() => {});
         });
+        let sondeoHecho = false; // un solo sondeo por reproducción, aunque hls.js dispare varios errores
         hlsInstance.on(Hls.Events.ERROR, (_event, data) => {
           const codigo = data && data.response ? data.response.code : 0;
           if (codigo === 401) {
             manejarSesionExpirada();
             return;
           }
-          if (codigo === 403) {
-            mostrarErrorPlayer("Este canal no está incluido en tu paquete.");
-            return;
-          }
-          if (data && data.fatal) {
-            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-              mostrarErrorPlayer("No se pudo cargar el flujo de video (revisa la conexión o el proxy de origen).");
-            } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-              mostrarErrorPlayer("El navegador no pudo decodificar el video de este canal (posible códec no compatible como H.265/HEVC o señal interrumpida).");
-            } else {
-              mostrarErrorPlayer("Ocurrió un error al reproducir este canal en el navegador.");
-            }
+          if (codigo === 403 || (data && data.fatal)) {
+            if (sondeoHecho) return;
+            sondeoHecho = true;
+            const canalFallido = canalAbiertoActual;
+            leerCodigoErrorWorker(src).then((codigoWorker) => {
+              if (canalAbiertoActual !== canalFallido) return; // el usuario ya cerró o cambió de canal
+              if (codigoWorker === "SESION_INVALIDA") {
+                manejarSesionExpirada();
+                return;
+              }
+              const mensaje = mensajeParaErrorHls(data, codigo, codigoWorker);
+              if (mensaje) mostrarErrorPlayer(mensaje);
+            });
           }
         });
       } else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
