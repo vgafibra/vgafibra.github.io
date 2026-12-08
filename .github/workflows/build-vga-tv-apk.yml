@@ -1,0 +1,58 @@
+name: Compilar APK VGA TV
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'mi-vga/app/**'
+      - 'vga-tv/**'
+      - '.github/workflows/build-vga-tv-apk.yml'
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mi-vga/app
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Instalar dependencias de Capacitor
+        run: npm install
+
+      - name: Crear proyecto Android nativo
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Configurar permisos de red y orientación en AndroidManifest.xml
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's/<application /<application android:usesCleartextTraffic="true" /' "$MANIFEST"
+          sed -i 's/android:screenOrientation="[^"]*"//g' "$MANIFEST"
+
+      - name: Compilar APK Debug
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Subir APK como Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VGA-TV-v5.2.0
+          path: mi-vga/app/android/app/build/outputs/apk/debug/app-debug.apk
