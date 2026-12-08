@@ -1617,6 +1617,58 @@
       return `${PROXY_URL}/?url=${encodeURIComponent(u)}${extra}`;
     }
 
+    // Cambia el token de una URL ya envuelta por el proxy (canales creados antes del login).
+    function refrescarTokenUrl(url) {
+      if (!url || !url.startsWith(PROXY_URL)) return url;
+      try {
+        const u = new URL(url);
+        const token = obtenerTokenActual();
+        if (token) u.searchParams.set("token", token);
+        else u.searchParams.delete("token");
+        return u.href;
+      } catch (_) {
+        return url;
+      }
+    }
+
+    // URL final para el reproductor: siempre pasa por el Worker.
+    function urlParaReproducir(url) {
+      return url.startsWith(PROXY_URL) ? refrescarTokenUrl(url) : conProxy(url);
+    }
+
+    // URL original aunque venga envuelta por el proxy.
+    function urlOriginal(url) {
+      if (!url || !url.startsWith(PROXY_URL)) return url || "";
+      try {
+        return new URL(url).searchParams.get("url") || url;
+      } catch (_) {
+        return url;
+      }
+    }
+
+    // Espejo de los niveles del Worker para no mostrar canales que el paquete no incluye.
+    // La autorización real está en el Worker; esto solo evita mostrar canales bloqueados.
+    const NIVEL_PAQUETE_CLIENTE = { internet: 0, doble_play: 1, doble_plus: 2 };
+    const HOSTS_NIVEL_2_CLIENTE = ["tecnotv.club", "streaming.onnethn.com", "live.adultiptv.net"];
+    const PATRON_PREMIUM_CLIENTE = /\bhbo\b|\bstar\s*tve\b|tecnotv/i;
+    let URLS_VGA_PLUS = new Set(); // URLs originales de la lista VGA PLUS; se llena al parsearla
+
+    function nivelDeCanalCliente(canal) {
+      const original = urlOriginal(canal.url);
+      let host = "";
+      try {
+        host = new URL(original).hostname;
+      } catch (_) {}
+      if (PATRON_PREMIUM_CLIENTE.test(canal.nombre || "") || HOSTS_NIVEL_2_CLIENTE.includes(host)) return 2;
+      if (URLS_VGA_PLUS.has(original)) return 1;
+      return 0;
+    }
+
+    function esVisibleParaPaquete(canal) {
+      const nivel = NIVEL_PAQUETE_CLIENTE[obtenerPaqueteActivo()] ?? 0;
+      return nivelDeCanalCliente(canal) <= nivel;
+    }
+
     const LOGO_ID = "./id.png";
     const LOGO_AZTECA7 = "./azteca7.png";
     const LOGO_CANAL5 = "./canal5.png";
@@ -2074,13 +2126,8 @@
     }
 
     function filtrarCanalesPorPaquete(lista, paquete) {
-      const plan = (paquete || "internet").toLowerCase();
-      return lista.filter((c) => {
-        if (esCanalBloqueado(c)) return false;
-        const esHboNormal = /^hbo(\s*\(\d+\))?$/i.test((c.nombre || "").trim());
-        if (esHboNormal && plan !== "doble_plus") return false;
-        return true;
-      });
+      const nivel = NIVEL_PAQUETE_CLIENTE[(paquete || "internet").toLowerCase()] ?? 0;
+      return lista.filter((c) => !esCanalBloqueado(c) && nivelDeCanalCliente(c) <= nivel);
     }
 
     const cache = {
@@ -2680,14 +2727,15 @@
           nombreActual = partes[partes.length - 1].trim() || "Canal";
         } else if (linea.startsWith("https://") || linea.startsWith("http://")) {
           const esHttp = linea.startsWith("http://");
-          const urlFinal = (esHttp && usarProxyEnHttp) ? conProxy(linea) : linea;
+          const urlFinal = usarProxyEnHttp ? conProxy(linea) : linea;
           const candidato = {
             nombre: nombreActual,
             logo: logoActual,
             categoria: esHttp ? `${etiqueta} · Proxy` : etiqueta,
             url: urlFinal
           };
-          if (!esCanalBloqueado(candidato)) {
+          if (etiqueta === "VGA PLUS") URLS_VGA_PLUS.add(urlOriginal(urlFinal));
+          if (!esCanalBloqueado(candidato) && esVisibleParaPaquete(candidato)) {
             lista.push(candidato);
           }
           nombreActual = "";
@@ -3238,18 +3286,30 @@
         return;
       }
 
+      const src = urlParaReproducir(canal.url);
+      comprobarSesionServidor(); // si la sesión expiró, manda al login antes de reproducir
+
       actualizarCarteleraModal(canal);
       timerEpg = setInterval(() => actualizarCarteleraModal(canalAbiertoActual), 30000);
 
       if (Hls.isSupported()) {
         hlsInstance = new Hls();
-        hlsInstance.loadSource(canal.url);
+        hlsInstance.loadSource(src);
         hlsInstance.attachMedia(videoEl);
         hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => {
           ocultarErrorPlayer();
           videoEl.play().catch(() => {});
         });
         hlsInstance.on(Hls.Events.ERROR, (_event, data) => {
+          const codigo = data && data.response ? data.response.code : 0;
+          if (codigo === 401) {
+            manejarSesionExpirada();
+            return;
+          }
+          if (codigo === 403) {
+            mostrarErrorPlayer("Este canal no está incluido en tu paquete.");
+            return;
+          }
           if (data && data.fatal) {
             if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
               mostrarErrorPlayer("No se pudo cargar el flujo de video (revisa la conexión o el proxy de origen).");
@@ -3261,7 +3321,7 @@
           }
         });
       } else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
-        videoEl.src = canal.url;
+        videoEl.src = src;
         videoEl.play().catch(() => {
           mostrarErrorPlayer("No se pudo iniciar la reproducción en este navegador.");
         });
@@ -3353,10 +3413,43 @@
       CANALES_VIP.forEach((item) => { if (item.url) item.url = fixUrl(item.url); });
     }
 
+    function manejarSesionExpirada() {
+      if (!obtenerSesionActual()) return;
+      cerrarSesion();
+      ocultarCargaInicial();
+      const errorBox = document.getElementById("loginError");
+      if (errorBox) errorBox.textContent = "Tu sesión expiró. Vuelve a ingresar.";
+    }
+
+    // Pregunta al Worker si el token sigue vigente. Un 401 manda al login; un error de red no.
+    async function comprobarSesionServidor() {
+      const token = obtenerTokenActual();
+      if (!token) {
+        manejarSesionExpirada();
+        return false;
+      }
+      try {
+        const r = await conLimite(fetch(`${PROXY_URL}/sesion`, {
+          headers: { Authorization: `Bearer ${token}` }
+        }), 10000);
+        if (r.status === 401) {
+          manejarSesionExpirada();
+          return false;
+        }
+        return true;
+      } catch (_) {
+        return true;
+      }
+    }
+
     async function iniciarPanel() {
       if (cargaInicial) {
         cargaInicial.classList.remove("oculto");
         cargaInicial.removeAttribute("aria-hidden");
+      }
+      if (!(await comprobarSesionServidor())) {
+        ocultarCargaInicial();
+        return;
       }
       refrescarUrlsConToken();
       iniciarCortinaAuto();
