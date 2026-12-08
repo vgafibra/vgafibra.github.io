@@ -41,34 +41,25 @@ jobs:
 
       - name: Reemplazar íconos de la app con logo-vga.webp
         run: |
-          python3 -c '
-          import os, shutil, subprocess
-          src = "../../vga-tv/logo-vga.webp"
-          if not os.path.exists(src):
-              raise SystemExit("No se encontro ../../vga-tv/logo-vga.webp")
-          sizes = {
-              "mipmap-mdpi": 48,
-              "mipmap-hdpi": 72,
-              "mipmap-xhdpi": 96,
-              "mipmap-xxhdpi": 144,
-              "mipmap-xxxhdpi": 192,
-          }
-          has_ffmpeg = shutil.which("ffmpeg") is not None
-          for folder, px in sizes.items():
-              d = os.path.join("android/app/src/main/res", folder)
-              if not os.path.isdir(d):
-                  continue
-              for fname in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
-                  out = os.path.join(d, fname)
-                  if fname == "ic_launcher_foreground.png" and not os.path.exists(out):
-                      continue
-                  if has_ffmpeg:
-                      subprocess.run(["ffmpeg", "-y", "-i", src, "-vf", f"scale={px}:{px}", out], check=True)
-                  else:
-                      from PIL import Image
-                      im = Image.open(src).convert("RGBA").resize((px, px), Image.Resampling.LANCZOS)
-                      im.save(out, "PNG")
-          '
+          SRC="../../vga-tv/logo-vga.webp"
+          if [ ! -f "$SRC" ]; then
+            echo "No se encontro $SRC"
+            exit 1
+          fi
+          sudo apt-get update -y && sudo apt-get install -y ffmpeg
+          for pair in "mipmap-mdpi:48" "mipmap-hdpi:72" "mipmap-xhdpi:96" "mipmap-xxhdpi:144" "mipmap-xxxhdpi:192"; do
+            folder="${pair%%:*}"
+            px="${pair##*:}"
+            d="android/app/src/main/res/$folder"
+            if [ -d "$d" ]; then
+              for fname in ic_launcher.png ic_launcher_round.png; do
+                ffmpeg -y -i "$SRC" -vf "scale=${px}:${px}" "$d/$fname"
+              done
+              if [ -f "$d/ic_launcher_foreground.png" ]; then
+                ffmpeg -y -i "$SRC" -vf "scale=${px}:${px}" "$d/ic_launcher_foreground.png"
+              fi
+            fi
+          done
 
       - name: Configurar permisos de red y orientación en AndroidManifest.xml
         run: |
@@ -87,3 +78,4 @@ jobs:
         with:
           name: VGA-TV-v5.2.0
           path: mi-vga/app/android/app/build/outputs/apk/debug/app-debug.apk
+          
