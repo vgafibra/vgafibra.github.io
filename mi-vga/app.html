@@ -1006,7 +1006,7 @@
         <div class="field">
           <label for="inp-pass">Contraseña</label>
           <div class="input-wrap">
-            <input type="password" id="inp-pass" class="input with-eye" placeholder="VGA-02-2026!" autocomplete="current-password" required>
+            <input type="password" id="inp-pass" class="input with-eye" placeholder="Tu contraseña" autocomplete="current-password" required>
             <button type="button" class="eye-btn" id="toggle-pass" aria-label="Mostrar u ocultar contraseña" aria-pressed="false">
               <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
             </button>
@@ -1870,14 +1870,29 @@
         return Boolean(c.uptime && String(c.uptime).trim() !== "" && !/desconect|off|0s/i.test(String(c.uptime)));
       }
 
-      function renderMikrotikCard(c) {
-        var online = parseOnlineState(c);
+      function renderMikrotikCard(c, missing) {
         var mtCard = $("mt-card");
         var svgOn = $("mt-svg-online");
         var svgOff = $("mt-svg-offline");
         var liveLabel = $("c-live-label");
         var pppoeSub = $("mt-pppoe-sub");
 
+        if (missing) {
+          /* Sin datos reales: no afirmamos ni conexión ni desconexión. */
+          if (mtCard) {
+            mtCard.classList.remove("is-online");
+            mtCard.classList.remove("is-offline");
+          }
+          if (svgOn) svgOn.classList.remove("hidden");
+          if (svgOff) svgOff.classList.add("hidden");
+          if (liveLabel) liveLabel.textContent = missing;
+          if (pppoeSub) pppoeSub.textContent = "Esperando datos de MikroTik";
+          $("c-uptime").textContent = "—";
+          $("c-sync").textContent = missing;
+          return;
+        }
+
+        var online = parseOnlineState(c);
         if (mtCard) {
           mtCard.classList.toggle("is-online", online);
           mtCard.classList.toggle("is-offline", !online);
@@ -1888,7 +1903,7 @@
         if (pppoeSub) pppoeSub.textContent = online ? "Enlace PPPoE activo" : "Sin enlace PPPoE";
 
         $("c-uptime").textContent = (online && c.uptime) ? c.uptime : "Desconectado";
-        $("c-sync").textContent = c.ultima_sync || c.sync || "Pendiente";
+        $("c-sync").textContent = c.ultima_sync || c.sync || "Sin dato";
       }
 
       function renderClient(res, opts) {
@@ -1901,7 +1916,13 @@
         $("c-greeting").textContent = "Red " + displayNet;
         $("pay-net-code").textContent = displayNet;
 
-        var st = String(c.estado_servicio || "activo").toLowerCase();
+        /* Sin datos reales del servidor, no mostramos valores de respaldo como si fueran reales. */
+        var hasServerData = Boolean(c.estado_servicio || c.estatus_pago || c.ultima_sync || c.sync ||
+                                    c.en_linea !== undefined || c.uptime || c.conexion || c.estado_ppp ||
+                                    c.pppoe || c.mensualidad);
+        var missing = hasServerData ? "" : (opts.fromServer ? "Sin datos" : "Consultando…");
+
+        var st = String(c.estado_servicio || "").toLowerCase();
         var pill = $("c-service-pill");
         pill.className = "status-pill";
         if (st === "suspendido") {
@@ -1910,9 +1931,12 @@
         } else if (st === "reducido") {
           pill.classList.add("warn");
           pill.textContent = "● Velocidad reducida (1 Mbps)";
-        } else {
+        } else if (st) {
           pill.classList.add("ok");
           pill.textContent = "● Servicio activo";
+        } else {
+          pill.classList.add("warn");
+          pill.textContent = "● " + (missing || "Sin datos");
         }
 
         if (st === "suspendido") {
@@ -1948,10 +1972,10 @@
           setAlert(null, []);
         }
 
-        renderMikrotikCard(c);
+        renderMikrotikCard(c, missing);
 
         $("c-plan").textContent = c.plan_nombre || ("Paquete " + formatPackageLabel(session.paquete));
-        $("c-price").textContent = c.mensualidad ? ("$" + c.mensualidad + " / mes") : "Consultar por WhatsApp";
+        $("c-price").textContent = c.mensualidad ? ("$" + c.mensualidad + " / mes") : (missing || "Consultar por WhatsApp");
 
         var periodWrap = $("c-period-wrap");
         if (c.periodo_pagado) {
@@ -1962,13 +1986,18 @@
         }
 
         var payBadge = $("c-pay-badge");
-        var ep = String(c.estatus_pago || "Al corriente");
+        var ep = String(c.estatus_pago || "");
         var epLow = ep.toLowerCase();
         payBadge.className = "pay-badge";
-        if (epLow.indexOf("vencid") !== -1) payBadge.classList.add("overdue");
-        else if (epLow.indexOf("pendient") !== -1) payBadge.classList.add("pending");
-        else payBadge.classList.add("paid");
-        payBadge.textContent = ep;
+        if (!ep) {
+          payBadge.classList.add("pending");
+          payBadge.textContent = missing || "Sin datos de pago";
+        } else {
+          if (epLow.indexOf("vencid") !== -1) payBadge.classList.add("overdue");
+          else if (epLow.indexOf("pendient") !== -1) payBadge.classList.add("pending");
+          else payBadge.classList.add("paid");
+          payBadge.textContent = ep;
+        }
 
         updateWhatsAppLinks(session);
         updateHeaderBadge(session);
@@ -1984,7 +2013,6 @@
 
         if (opts.resetTab) switchTab("red");
         if (opts.showWelcome) openWelcomeBenefits();
-        lastRefreshAt = Date.now();
       }
 
       function setRefreshing(state) {
@@ -2034,13 +2062,16 @@
             if (storageGet(STORAGE_SESSION)) {
               storageSet(STORAGE_CACHE, JSON.stringify(res));
             }
-            renderClient(res, { resetTab: false, showWelcome: false });
+            renderClient(res, { resetTab: false, showWelcome: false, fromServer: true });
+            lastRefreshAt = Date.now();
             if (mode === "refresh") showToast("Estado MikroTik actualizado");
           })
           .catch(function (err) {
             var cached = safeParse(storageGet(STORAGE_CACHE));
             if (cached && cached.ok && (cached.cliente || cached.datos)) {
               renderClient(cached, { resetTab: false, showWelcome: false });
+            } else {
+              renderClient(null, { resetTab: false, showWelcome: false, fromServer: true });
             }
             if (mode === "refresh") showToast(classifyFetchError(err), "err");
           })
