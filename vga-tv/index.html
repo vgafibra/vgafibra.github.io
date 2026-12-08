@@ -949,7 +949,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .snow-layer, .christmas-lights span, .hero-star, .navidad-ribbon { animation: none !important; }
+      .snow-layer, .christmas-lights span, .hero-star, .navidad-ribbon, .login-waves::before, .login-waves::after { animation: none !important; }
       .snow-layer { display: none; }
     }
 
@@ -1135,9 +1135,222 @@
       cursor: pointer;
     }
 
+    /* Pantalla de Login Glassmorphism */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(157, 78, 221, 0.24) 0%, transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(0, 210, 255, 0.18) 0%, transparent 55%),
+        linear-gradient(180deg, rgba(6, 7, 20, 0.96) 0%, rgba(10, 14, 39, 0.98) 100%);
+      backdrop-filter: blur(14px);
+      overflow: hidden;
+    }
+    .login-overlay.oculto {
+      display: none;
+    }
+    .login-waves {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0.45;
+    }
+    .login-waves::before,
+    .login-waves::after {
+      content: "";
+      position: absolute;
+      left: -25%;
+      width: 150%;
+      height: 260px;
+      border-radius: 45%;
+      background: radial-gradient(ellipse at center, rgba(0, 210, 255, 0.28), rgba(157, 78, 221, 0.16), transparent 72%);
+      animation: vgaWave 9s ease-in-out infinite alternate;
+    }
+    .login-waves::before {
+      bottom: -110px;
+    }
+    .login-waves::after {
+      top: -120px;
+      animation-delay: -4s;
+    }
+    @keyframes vgaWave {
+      0%   { transform: translateX(-4%) rotate(-2deg) scale(1); }
+      100% { transform: translateX(4%) rotate(2deg) scale(1.06); }
+    }
+    .login-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 400px;
+      padding: 32px 28px 26px;
+      border-radius: 22px;
+      background: rgba(18, 23, 52, 0.72);
+      border: 1px solid rgba(0, 210, 255, 0.3);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75), 0 0 30px rgba(0, 210, 255, 0.16);
+      backdrop-filter: blur(18px);
+      text-align: center;
+      animation: fadeInUp 0.5s ease;
+    }
+    .login-logo {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 12px;
+      background: var(--logo-oficial) center / contain no-repeat;
+      border-radius: 16px;
+      box-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+    }
+    .login-brand {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--cyan), #fff, var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .login-slogan {
+      margin: 2px 0 18px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      letter-spacing: 0.4px;
+    }
+    .login-field {
+      text-align: left;
+      margin-bottom: 14px;
+    }
+    .login-field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--cyan);
+      margin-bottom: 5px;
+    }
+    .login-field input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(8, 11, 28, 0.78);
+      color: #fff;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .login-field input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(0, 210, 255, 0.25);
+    }
+    .login-error {
+      min-height: 18px;
+      margin: 4px 0 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #f87171;
+    }
+    .login-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      letter-spacing: 0.4px;
+      box-shadow: 0 8px 22px rgba(0, 210, 255, 0.3);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(0, 210, 255, 0.45);
+    }
+    .login-btn:disabled {
+      opacity: 0.7;
+      cursor: wait;
+      transform: none;
+    }
+    .login-ver {
+      margin-top: 14px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .app-protegida.bloqueada {
+      display: none;
+    }
+
+    .user-session-bar {
+      position: absolute;
+      top: 0;
+      right: 0;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(0, 245, 212, 0.12);
+      border: 1px solid rgba(0, 245, 212, 0.35);
+      color: var(--green);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .btn-salir {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(220, 38, 38, 0.45);
+      background: rgba(220, 38, 38, 0.16);
+      color: #fca5a5;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-salir:hover {
+      background: #dc2626;
+      color: #fff;
+      box-shadow: 0 0 12px rgba(220, 38, 38, 0.45);
+    }
   </style>
 </head>
 <body>
+  <!-- Pantalla de Login a pantalla completa -->
+  <div id="loginOverlay" class="login-overlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="login-waves" aria-hidden="true"></div>
+    <form id="loginForm" class="login-card" onsubmit="manejarLogin(event)">
+      <div class="login-logo" role="img" aria-label="Logo VGA Fibra"></div>
+      <h1 id="loginTitle" class="login-brand">VGA TV</h1>
+      <p class="login-slogan">Con el poder de la fibra óptica</p>
+
+      <div class="login-field">
+        <label for="loginUsuario">Usuario</label>
+        <input id="loginUsuario" type="text" autocomplete="username" placeholder="Ingresa tu usuario" required />
+      </div>
+
+      <div class="login-field">
+        <label for="loginPassword">Contraseña</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Ingresa tu contraseña" required />
+      </div>
+
+      <p id="loginError" class="login-error" role="alert"></p>
+
+      <button type="submit" class="login-btn">Ingresar</button>
+      <div class="login-ver">Acceso seguro · VGA TV v5.3.0</div>
+    </form>
+  </div>
+
+  <div id="appProtegida" class="app-protegida bloqueada">
 
   <!-- Nieve decorativa -->
   <div id="snowLayer" class="snow-layer" aria-hidden="true"></div>
@@ -1167,6 +1380,10 @@
       </div>
 
       <div class="logo-esquina" role="img" aria-label="Logo VGA Fibra"></div>
+      <div class="user-session-bar">
+        <span id="usuarioActivoBadge" class="user-pill">● Sesión</span>
+        <button type="button" class="btn-salir" onclick="cerrarSesion()" title="Cerrar sesión">Salir</button>
+      </div>
     </header>
 
     <!-- Cortina de canales destacados -->
@@ -1227,8 +1444,10 @@
     </div>
   </div>
 
+  </div>
+
   <!-- Pantalla de carga inicial -->
-  <div id="cargaInicial" class="carga-inicial" role="status" aria-live="polite">
+  <div id="cargaInicial" class="carga-inicial oculto" role="status" aria-live="polite">
     <div class="carga-caja">
       <div class="carga-logo" role="img" aria-label="VGA Fibra"></div>
       <div style="display:inline-block;margin-bottom:12px;padding:6px 14px;border-radius:999px;background:linear-gradient(90deg,rgba(0,245,212,0.16),rgba(0,210,255,0.18));border:1px solid rgba(0,245,212,0.45);color:#00f5d4;font-size:0.85rem;font-weight:800;letter-spacing:0.5px;">
@@ -1377,14 +1596,136 @@
       { nombre: "Anal", logo: "", categoria: "VIP", url: conProxy("https://live.adultiptv.net/anal.m3u8") }
     ];
 
+    const STORAGE_TOKEN_KEY = "vga_tv_auth_token_v1";
+
+    function obtenerSesionActual() {
+      try {
+        const raw = localStorage.getItem(STORAGE_TOKEN_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (data && data.usuario && data.paquete && data.token) {
+          return data;
+        }
+        return null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function guardarSesionToken(usuario, paquete) {
+      const payload = {
+        usuario,
+        paquete,
+        token: btoa(`${usuario}:${paquete}:${Date.now()}`),
+        fecha: new Date().toISOString()
+      };
+      localStorage.setItem(STORAGE_TOKEN_KEY, JSON.stringify(payload));
+      return payload;
+    }
+
+    function aplicarEstadoLogin(sesion) {
+      const loginOverlay = document.getElementById("loginOverlay");
+      const appProtegida = document.getElementById("appProtegida");
+      const usuarioActivoBadge = document.getElementById("usuarioActivoBadge");
+      const curtainSection = document.getElementById("curtainSection");
+      const btnPlexEl = document.getElementById("btnPlex");
+
+      if (!sesion) {
+        if (loginOverlay) loginOverlay.classList.remove("oculto");
+        if (appProtegida) appProtegida.classList.add("bloqueada");
+        return;
+      }
+
+      if (loginOverlay) loginOverlay.classList.add("oculto");
+      if (appProtegida) appProtegida.classList.remove("bloqueada");
+
+      const plan = (sesion.paquete || "").toLowerCase();
+
+      if (usuarioActivoBadge) {
+        let etiquetaPaquete = "PLAN 300 (SOLO INTERNET)";
+        if (plan === "internet") etiquetaPaquete = "PLAN 300 (SOLO INTERNET)";
+        else if (plan === "doble_play") etiquetaPaquete = "DOBLE PLAY 350";
+        else if (plan === "doble_plus") etiquetaPaquete = "DOBLE PLAY 400 PREMIUM";
+        usuarioActivoBadge.textContent = `● ${sesion.usuario} (${etiquetaPaquete})`;
+      }
+
+      if (curtainSection) curtainSection.style.display = "";
+      if (btnPlexEl) btnPlexEl.style.display = "";
+      aplicarEstadoSesionUI(sesion);
+    }
+
+    function reiniciarCachesPorSesion() {
+      cache.recomendados = null;
+      cache.plex = null;
+      cache.vip = null;
+      indiceBloque.recomendados = 0;
+      indiceBloque.plex = 0;
+      indiceBloque.vip = 0;
+    }
+
+    async function manejarLogin(event) {
+      if (event) event.preventDefault();
+      const inputUser = document.getElementById("loginUsuario");
+      const inputPass = document.getElementById("loginPassword");
+      const errorBox = document.getElementById("loginError");
+      const btnLogin = document.querySelector(".login-btn");
+
+      btnLogin.textContent = "Verificando...";
+      btnLogin.disabled = true;
+      errorBox.textContent = "";
+
+      try {
+        const WORKER_LOGIN_URL = "https://vga-proxy.acostaenn.workers.dev/login";
+        const respuesta = await conLimite(fetch(WORKER_LOGIN_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ usuario: inputUser.value, password: inputPass.value })
+        }), 15000);
+        const datos = await conLimite(respuesta.json(), 15000);
+
+        if (datos.ok) {
+          const sesion = guardarSesionToken(datos.usuario, datos.paquete);
+          reiniciarCachesPorSesion();
+          aplicarEstadoLogin(sesion);
+          iniciarPanel();
+          inputPass.value = "";
+        } else {
+          errorBox.textContent = datos.mensaje || "Usuario o contraseña incorrectos.";
+        }
+      } catch (error) {
+        console.error("Error en el login:", error);
+        errorBox.textContent = "Error de conexión con el servidor. Intenta de nuevo.";
+      } finally {
+        btnLogin.textContent = "Ingresar";
+        btnLogin.disabled = false;
+      }
+    }
+
+    function cerrarSesion() {
+      cerrar();
+      detenerCortinaAuto();
+      localStorage.removeItem(STORAGE_TOKEN_KEY);
+      window.dispatchEvent(new Event("vga:logout"));
+      reiniciarCachesPorSesion();
+      seccionActual = "recomendados";
+      document.querySelectorAll(".tab-btn").forEach((btn) => btn.classList.remove("activo"));
+      if (btnRecomendados) btnRecomendados.classList.add("activo");
+      if (buscar) buscar.value = "";
+      const inputPass = document.getElementById("loginPassword");
+      const errorBox = document.getElementById("loginError");
+      if (inputPass) inputPass.value = "";
+      if (errorBox) errorBox.textContent = "";
+      aplicarEstadoLogin(null);
+    }
+
     function obtenerPaqueteActivo() {
       try {
         const raw = localStorage.getItem("vga_tv_auth_token_v1");
-        if (!raw) return "doble_plus";
+        if (!raw) return "internet";
         const parsed = JSON.parse(raw);
-        return (parsed && parsed.paquete ? parsed.paquete : "doble_plus").toLowerCase();
+        return (parsed && parsed.paquete ? parsed.paquete : "internet").toLowerCase();
       } catch (_) {
-        return "doble_plus";
+        return "internet";
       }
     }
 
@@ -1460,7 +1801,6 @@
         }
       }
     }
-
 
     const EPG_XML_URL = "https://raw.githubusercontent.com/acidjesuz/EPGTalk/master/Latino_guide.xml";
     const EPG_GZ_URL = "https://raw.githubusercontent.com/acidjesuz/EPGTalk/master/Latino_guide.xml.gz";
@@ -2150,9 +2490,9 @@
 
       epgStore.loading = (async () => {
         try {
-          const resXml = await conLimite(fetch(EPG_XML_URL), 25000);
+          const resXml = await conLimite(fetch(EPG_XML_URL), 30000);
           if (resXml.ok) {
-            const txt = await conLimite(resXml.text(), 25000);
+            const txt = await conLimite(resXml.text(), 30000);
             await cederPantalla();
             indexarXmltv(txt);
             return true;
@@ -2162,9 +2502,9 @@
         const gzUrls = [EPG_GZ_URL, EPG_LITE_GZ_URL];
         for (const gzUrl of gzUrls) {
           try {
-            const resGz = await conLimite(fetch(gzUrl), 25000);
+            const resGz = await conLimite(fetch(gzUrl), 30000);
             if (resGz.ok) {
-              const buf = await conLimite(resGz.arrayBuffer(), 25000);
+              const buf = await conLimite(resGz.arrayBuffer(), 30000);
               const xmlText = await descomprimirGzip(buf);
               await cederPantalla();
               indexarXmltv(xmlText);
@@ -2174,9 +2514,9 @@
         }
 
         try {
-          const resProxy = await conLimite(fetch(conProxy(EPG_XML_URL)), 25000);
+          const resProxy = await conLimite(fetch(conProxy(EPG_XML_URL)), 30000);
           if (resProxy.ok) {
-            const txt = await conLimite(resProxy.text(), 25000);
+            const txt = await conLimite(resProxy.text(), 30000);
             await cederPantalla();
             indexarXmltv(txt);
             return true;
@@ -2371,6 +2711,7 @@
       }
     }
 
+    // Evita esperas infinitas: si una petición no responde a tiempo, se rechaza y el panel sigue.
     function conLimite(promesa, ms = 15000) {
       let temporizador = null;
       const limite = new Promise((_, rechazar) => {
@@ -2516,26 +2857,23 @@
       grid.innerHTML = "";
       paginacion.classList.remove("visible");
 
-      const urlsVipSet = new Set(CANALES_VIP.map((v) => v.url));
-      const nombresVipSet = new Set(CANALES_VIP.map((v) => (v.nombre || "").toLowerCase().trim()));
-
       try {
         if (seccion === "recomendados") {
           actualizarProgresoCarga(25, "Cargando canales nacionales y catálogo...");
-          const [resMx, resEnt, resMov, resFree, resPlex] = await Promise.all([
+          const [resMx, resEnt, resMov, resFree, resPlex] = await conLimite(Promise.all([
             fetch(URL_MX),
             fetch(URL_ENTERTAINMENT),
             fetch(URL_MOVIES),
             fetch(URL_FREETV),
             fetch(URL_PLEX)
-          ]);
-          const [txtMx, txtEnt, txtMov, txtFree, txtPlex] = await Promise.all([
+          ]), 20000);
+          const [txtMx, txtEnt, txtMov, txtFree, txtPlex] = await conLimite(Promise.all([
             resMx.text(),
             resEnt.text(),
             resMov.text(),
             resFree.text(),
             resPlex.text()
-          ]);
+          ]), 20000);
 
           actualizarProgresoCarga(55, "Sincronizando señales deportivas y cine...");
           const [resAlploxMx, resM3uclMx, resAceray, resEghost, resKone9] = await Promise.allSettled([
@@ -2682,6 +3020,8 @@
             ...CANALES_DIRECTOS_NUEVOS
           ];
 
+          const urlsVipSet = new Set(CANALES_VIP.map((v) => v.url));
+          const nombresVipSet = new Set(CANALES_VIP.map((v) => (v.nombre || "").toLowerCase().trim()));
           cache.recomendados = completarLogos(limpiarCatalogo([
             ...bloqueTelevisa,
             ...bloqueAzteca,
@@ -2705,8 +3045,10 @@
             return;
           }
 
-          const res = await fetch(URL_PLEX);
-          const texto = await res.text();
+          const urlsVipSet = new Set(CANALES_VIP.map((v) => v.url));
+          const nombresVipSet = new Set(CANALES_VIP.map((v) => (v.nombre || "").toLowerCase().trim()));
+          const res = await conLimite(fetch(URL_PLEX), 20000);
+          const texto = await conLimite(res.text(), 20000);
           const basePlex = parsearM3U(texto, "VGA PLUS").filter(
             (c) => !urlsVipSet.has(c.url) && !nombresVipSet.has((c.nombre || "").toLowerCase().trim())
           );
@@ -2953,7 +3295,6 @@
 
     renderizarBitacora();
     renderizarCortina();
-    iniciarCortinaAuto();
 
     const TIEMPO_MAX_CARGA_MS = 20000;
     const cargaInicial = document.getElementById("cargaInicial");
@@ -2966,6 +3307,11 @@
     }
 
     async function iniciarPanel() {
+      if (cargaInicial) {
+        cargaInicial.classList.remove("oculto");
+        cargaInicial.removeAttribute("aria-hidden");
+      }
+      iniciarCortinaAuto();
       if (cargaDetalle) cargaDetalle.textContent = "Actualizando lista de canales";
       const listaInicial = cargarSeccion("recomendados");
 
@@ -2977,7 +3323,12 @@
       ocultarCargaInicial();
     }
 
-    iniciarPanel();
+    // Inicialización según estado de autenticación
+    const sesionGuardada = obtenerSesionActual();
+    aplicarEstadoLogin(sesionGuardada);
+    if (sesionGuardada) {
+      iniciarPanel();
+    }
   </script>
 </body>
 </html>
