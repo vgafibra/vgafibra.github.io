@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v5.3.3</title>
+  <title>VGA TV · Panel Personal · v5.3.4</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1362,7 +1362,7 @@
       <p id="loginError" class="login-error" role="alert"></p>
 
       <button type="submit" class="login-btn">Ingresar</button>
-      <div class="login-ver">Acceso seguro · VGA TV v5.3.3</div>
+      <div class="login-ver">Acceso seguro · VGA TV v5.3.4</div>
     </form>
   </div>
 
@@ -1390,7 +1390,7 @@
         <div class="logo-esquina" role="img" aria-label="Logo VGA Fibra"></div>
         <div class="top-badges">
           <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-            v5.3.3
+            v5.3.4
           </button>
         </div>
       </div>
@@ -1445,7 +1445,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.3.3</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.3.4</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ver historial completo</button>
       </div>
@@ -1455,7 +1455,7 @@
     <!-- Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v5.3.3 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v5.3.4 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1524,7 +1524,7 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v5.3.3";
+    const VERSION_ACTUAL = "v5.3.4";
 
     const LOGOS_POR_NOMBRE = [
       {
@@ -1542,10 +1542,6 @@
       {
         patron: /\bgolden\s*plus\b|\bgolden\b/i,
         url: "./golden.png"
-      },
-      {
-        patron: /\blas\s*estrellas\b|\bestrellas\b/i,
-        url: "https://raw.githubusercontent.com/tv-logo/tv-logos/main/countries/mexico/las-estrellas-mx.png"
       },
       {
         patron: /teleritmo/i,
@@ -1570,20 +1566,44 @@
       {
         patron: /mexiquense/i,
         url: "./mexiquense.png"
+      },
+      {
+        patron: /\baym\b/i,
+        url: "./aym-deportes.png"
+      },
+      {
+        patron: /cine\s*premium/i,
+        url: "./cine-premium.png"
+      },
+      {
+        patron: /cine\s*familiar/i,
+        url: "./cine-premium.png"
       }
     ];
 
     // Logos verificados por nombre normalizado (minúsculas y sin acentos). Solo se usan si el canal no trae logo propio.
     const LOGOS_OFICIALES = {
-      "las estrellas": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Las_Estrellas_logo_%282016%29.svg/512px-Las_Estrellas_logo_%282016%29.svg.png",
+      "estrellas": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Las_Estrellas_logo_%282016%29.svg/512px-Las_Estrellas_logo_%282016%29.svg.png",
       "investigation discovery": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/InvestigationDiscoveryLogo2020.svg/512px-InvestigationDiscoveryLogo2020.svg.png"
     };
 
     const BITACORA_VERSIONES = [
       {
+        version: "v5.3.4",
+        estado: "Logos más completos y arranque más rápido.",
+        actual: true,
+        cambios: [
+          "Los nombres con números o paréntesis, como Las Estrellas (2), usan el mismo logo que su canal.",
+          "Se corrigió el logo de Las Estrellas (Opción 2), que usaba el de Canal 5.",
+          "Se agregaron reglas de logo para AyM Deportes, Cine Premium y Cine Familiar.",
+          "Si el logo de un canal no carga, se prueba el logo oficial antes de mostrar iniciales.",
+          "La pantalla de carga ya no espera la guía (EPG) ni las listas de respaldo."
+        ]
+      },
+      {
         version: "v5.3.3",
         estado: "Logos oficiales en la pestaña Principal.",
-        actual: true,
+        actual: false,
         cambios: [
           "Los logos de Las Estrellas e Investigation Discovery quedan en un solo diccionario (LOGOS_OFICIALES).",
           "Se agregaron reglas de logo para Nu9ve, Azteca Uno, Imagen y Mexiquense. Funcionan al subir sus PNG junto al index.html."
@@ -2354,6 +2374,12 @@
           img.alt = item.nombre;
           img.loading = "lazy";
           img.onerror = () => {
+            // Si el logo del proveedor no carga, se prueba el logo oficial por nombre antes de poner iniciales.
+            const alterno = logoPorNombre(item.nombre);
+            if (alterno && img.getAttribute("src") !== alterno) {
+              img.src = alterno;
+              return;
+            }
             logoBox.innerHTML = `<span class="logo-fallback">${obtenerIniciales(item.nombre)}</span>`;
           };
           logoBox.appendChild(img);
@@ -2864,6 +2890,36 @@
       return await conLimite(resProxy.text(), 20000);
     }
 
+    // Listas de respaldo: se piden una vez por sesión y no frenan la primera carga.
+    const TIEMPO_ESPERA_RESPALDO_MS = 3000;
+    let respaldoPromesa = null;
+    let esperandoRespaldo = false;
+
+    function pedirListasRespaldo() {
+      if (!respaldoPromesa) {
+        respaldoPromesa = Promise.allSettled([
+          descargarLista(URL_ALPLOX_MX),
+          descargarLista(URL_M3UCL_MX),
+          descargarLista(URL_ACERAY50_TV),
+          descargarLista(URL_EGHOST1_GIST),
+          descargarLista(URL_KONE9_ANIME)
+        ]).then((resultados) => {
+          // Si todas fallaron, la próxima vez se vuelve a intentar.
+          if (resultados.every((r) => r.status !== "fulfilled")) respaldoPromesa = null;
+          return resultados;
+        });
+      }
+      return respaldoPromesa;
+    }
+
+    // Espera como máximo `ms`. Si no llegaron a tiempo, devuelve null y la pestaña se arma sin ellas.
+    function esperarListasRespaldo(ms) {
+      return Promise.race([
+        pedirListasRespaldo(),
+        new Promise((resolve) => setTimeout(() => resolve(null), ms))
+      ]);
+    }
+
     const NOMBRES_BASE_LIMPIOS = [
       ["Disney Channel Latin América México", "Disney Channel"],
       ["Canal 5 (Mexico) XET-TDT", "Canal 5"],
@@ -2936,13 +2992,15 @@
     }
 
     function logoPorNombre(nombre) {
-      const clave = claveNombre(nombre);
-      // Coincidencia por palabras completas: "las estrellas hd" usa el logo de "las estrellas".
-      const claveNueva = Object.keys(LOGOS_OFICIALES)
+      // Ignora lo que va entre paréntesis: "Las Estrellas (2)" y "Las Estrellas (Opción 2)" cuentan como "Las Estrellas".
+      const base = (nombre || "").replace(/\s*\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+      const clave = claveNombre(base);
+      // Coincidencia por palabras completas: "las estrellas hd" usa el logo oficial de "estrellas".
+      const claveOficial = Object.keys(LOGOS_OFICIALES)
         .sort((a, b) => b.length - a.length)
         .find((k) => ` ${clave} `.includes(` ${k} `));
-      if (claveNueva) return LOGOS_OFICIALES[claveNueva];
-      const regla = LOGOS_POR_NOMBRE.find((r) => r.patron.test(nombre || ""));
+      if (claveOficial) return LOGOS_OFICIALES[claveOficial];
+      const regla = LOGOS_POR_NOMBRE.find((r) => r.patron.test(base) || r.patron.test(nombre || ""));
       return regla ? regla.url : "";
     }
 
@@ -3020,13 +3078,11 @@
           ]), 20000);
 
           actualizarProgresoCarga(55, "Sincronizando señales nacionales...");
-          const [resAlploxMx, resM3uclMx, resAceray, resEghost, resKone9] = await Promise.allSettled([
-            descargarLista(URL_ALPLOX_MX),
-            descargarLista(URL_M3UCL_MX),
-            descargarLista(URL_ACERAY50_TV),
-            descargarLista(URL_EGHOST1_GIST),
-            descargarLista(URL_KONE9_ANIME)
-          ]);
+          // Las listas de respaldo no frenan la pantalla: se espera poco y, si no llegan, la pestaña se reconstruye después.
+          const resRespaldo = await esperarListasRespaldo(TIEMPO_ESPERA_RESPALDO_MS);
+          const pendienteRespaldo = { status: "pending" };
+          const [resAlploxMx, resM3uclMx, resAceray, resEghost, resKone9] = resRespaldo
+            || [pendienteRespaldo, pendienteRespaldo, pendienteRespaldo, pendienteRespaldo, pendienteRespaldo];
 
           const listaMx = parsearM3U(txtMx, "MX");
           const listaEnt = parsearM3U(txtEnt, "Entertainment");
@@ -3052,7 +3108,7 @@
 
           const canalEstrellasMx = listaMx.find(item => item.nombre.toLowerCase().includes("las estrellas"));
           const logosRespaldo = {
-            "Las Estrellas (Opción 2)": (canalEstrellasMx && canalEstrellasMx.logo) || LOGO_CANAL5
+            "Las Estrellas (Opción 2)": (canalEstrellasMx && canalEstrellasMx.logo) || logoPorNombre("Las Estrellas")
           };
 
           const agregados = new Set();
@@ -3184,6 +3240,17 @@
 
           actualizarProgresoCarga(85, "Aplicando logotipos y cortina principal...");
           sincronizarLogosCortina(cache.recomendados);
+
+          // Si las listas de respaldo aún no llegaban, la pestaña se reconstruye cuando lleguen.
+          if (!resRespaldo && !esperandoRespaldo) {
+            esperandoRespaldo = true;
+            pedirListasRespaldo().then(() => {
+              esperandoRespaldo = false;
+              if (!obtenerSesionActual() || seccionActual !== "recomendados") return;
+              cache.recomendados = null;
+              cargarSeccion("recomendados");
+            });
+          }
         } else if (seccion === "plex") {
           const paqueteActivo = obtenerPaqueteActivo();
           if (paqueteActivo === "internet") {
@@ -3282,6 +3349,12 @@
           img.alt = c.nombre;
           img.loading = "lazy";
           img.onerror = () => {
+            // Si el logo del proveedor no carga, se prueba el logo oficial por nombre antes de poner iniciales.
+            const alterno = logoPorNombre(c.nombre);
+            if (alterno && img.getAttribute("src") !== alterno) {
+              img.src = alterno;
+              return;
+            }
             logoWrap.innerHTML = `<span class="logo-fallback">${obtenerIniciales(c.nombre)}</span>`;
           };
           logoWrap.appendChild(img);
@@ -3566,13 +3639,13 @@
       refrescarUrlsConToken();
       iniciarCortinaAuto();
       if (cargaDetalle) cargaDetalle.textContent = "Actualizando lista de canales";
-      const listaInicial = cargarSeccion("recomendados");
+      const listaInicial = cargarSeccion("recomendados").catch(() => {});
 
-      if (cargaDetalle) cargaDetalle.textContent = "Actualizando cartelera de programas";
-      const cartelera = asegurarEpgCargada().catch(() => false);
+      // La guía (EPG) carga en segundo plano y no bloquea la pantalla de carga.
+      asegurarEpgCargada().catch(() => false);
 
       const limite = new Promise((resolve) => setTimeout(resolve, TIEMPO_MAX_CARGA_MS));
-      await Promise.race([Promise.allSettled([listaInicial, cartelera]), limite]);
+      await Promise.race([listaInicial, limite]);
       ocultarCargaInicial();
     }
 
