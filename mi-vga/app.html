@@ -2056,7 +2056,10 @@
         return fetchJSON(url)
           .then(function (res) {
             if (!res || !res.ok || (!res.cliente && !res.datos)) {
-              if (mode === "refresh") showToast("No se pudo consultar MikroTik", "err");
+              /* El servidor respondió, pero sin datos utilizables: lo mostramos como "Sin datos". */
+              var reason = res && (res.error || res.mensaje || res.message);
+              if (mode === "refresh") showToast(reason ? String(reason) : "No se pudo consultar MikroTik", "err");
+              renderClient(null, { resetTab: false, showWelcome: false, fromServer: true });
               return;
             }
             if (storageGet(STORAGE_SESSION)) {
