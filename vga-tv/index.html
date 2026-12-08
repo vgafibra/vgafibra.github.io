@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v5.3.2</title>
+  <title>VGA TV · Panel Personal · v5.3.3</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1362,7 +1362,7 @@
       <p id="loginError" class="login-error" role="alert"></p>
 
       <button type="submit" class="login-btn">Ingresar</button>
-      <div class="login-ver">Acceso seguro · VGA TV v5.3.2</div>
+      <div class="login-ver">Acceso seguro · VGA TV v5.3.3</div>
     </form>
   </div>
 
@@ -1390,7 +1390,7 @@
         <div class="logo-esquina" role="img" aria-label="Logo VGA Fibra"></div>
         <div class="top-badges">
           <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-            v5.3.2
+            v5.3.3
           </button>
         </div>
       </div>
@@ -1445,7 +1445,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.3.2</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.3.3</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ver historial completo</button>
       </div>
@@ -1455,7 +1455,7 @@
     <!-- Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v5.3.2 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v5.3.3 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1524,7 +1524,7 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v5.3.2";
+    const VERSION_ACTUAL = "v5.3.3";
 
     const LOGOS_POR_NOMBRE = [
       {
@@ -1554,20 +1554,45 @@
       {
         patron: /bandamax/i,
         url: "./bandamax.png"
+      },
+      {
+        patron: /nu\s*9\s*ve/i,
+        url: "./nu9ve.png"
+      },
+      {
+        patron: /azteca\s*uno/i,
+        url: "./azteca-uno.png"
+      },
+      {
+        patron: /\bimagen\b/i,
+        url: "./imagen.png"
+      },
+      {
+        patron: /mexiquense/i,
+        url: "./mexiquense.png"
       }
     ];
 
     // Logos verificados por nombre normalizado (minúsculas y sin acentos). Solo se usan si el canal no trae logo propio.
-    const NUEVOS_LOGOS = {
+    const LOGOS_OFICIALES = {
       "las estrellas": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Las_Estrellas_logo_%282016%29.svg/512px-Las_Estrellas_logo_%282016%29.svg.png",
       "investigation discovery": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/InvestigationDiscoveryLogo2020.svg/512px-InvestigationDiscoveryLogo2020.svg.png"
     };
 
     const BITACORA_VERSIONES = [
       {
+        version: "v5.3.3",
+        estado: "Logos oficiales en la pestaña Principal.",
+        actual: true,
+        cambios: [
+          "Los logos de Las Estrellas e Investigation Discovery quedan en un solo diccionario (LOGOS_OFICIALES).",
+          "Se agregaron reglas de logo para Nu9ve, Azteca Uno, Imagen y Mexiquense. Funcionan al subir sus PNG junto al index.html."
+        ]
+      },
+      {
         version: "v5.3.2",
         estado: "Logos para los canales sin imagen.",
-        actual: true,
+        actual: false,
         cambios: [
           "Se agregó un diccionario de logos por nombre que ignora mayúsculas y acentos. Solo se usa cuando el canal no trae logo propio.",
           "Se agregaron los logos de Las Estrellas e Investigation Discovery.",
@@ -2913,10 +2938,10 @@
     function logoPorNombre(nombre) {
       const clave = claveNombre(nombre);
       // Coincidencia por palabras completas: "las estrellas hd" usa el logo de "las estrellas".
-      const claveNueva = Object.keys(NUEVOS_LOGOS)
+      const claveNueva = Object.keys(LOGOS_OFICIALES)
         .sort((a, b) => b.length - a.length)
         .find((k) => ` ${clave} `.includes(` ${k} `));
-      if (claveNueva) return NUEVOS_LOGOS[claveNueva];
+      if (claveNueva) return LOGOS_OFICIALES[claveNueva];
       const regla = LOGOS_POR_NOMBRE.find((r) => r.patron.test(nombre || ""));
       return regla ? regla.url : "";
     }
