@@ -1602,14 +1602,87 @@
     ];
 
     const PROXY_URL = "https://vga-proxy.acostaenn.workers.dev";
-    const conProxy = (u) => `${PROXY_URL}/?url=${encodeURIComponent(u)}`;
+    function obtenerTokenActual() {
+      try {
+        const raw = localStorage.getItem("vga_tv_auth_token_v1");
+        const data = raw ? JSON.parse(raw) : null;
+        return data && typeof data.token === "string" ? data.token : "";
+      } catch (_) {
+        return "";
+      }
+    }
+    function conProxy(u) {
+      const token = obtenerTokenActual();
+      const extra = token ? `&token=${encodeURIComponent(token)}` : "";
+      return `${PROXY_URL}/?url=${encodeURIComponent(u)}${extra}`;
+    }
 
-    const CANALES_PREMIUM_DOBLE_PLUS = [
+    const CANALES_RECIEN_AGREGADOS = [
+      {
+        nombre: "Sony Acción",
+        logo: "",
+        categoria: "Películas",
+        url: conProxy("https://tecnotv.club/sty6/phpcode/listamaster.php?u=aHR0cHM6Ly9kZTl5eDQ3Y3J4czZsLmNsb3VkZnJvbnQubmV0L3BsYXlsaXN0Lm0zdTg&token=tecnotv271126&f=.m3u8")
+      },
+      {
+        nombre: "Sony Cine",
+        logo: "",
+        categoria: "Películas",
+        url: conProxy("https://tecnotv.club/sty6/phpcode/listamaster.php?u=aHR0cHM6Ly9hLWNkbi5rbG93ZHR2LmNvbS9saXZlMS9jaW5lXzcyMHAvY2h1bmtzLm0zdTg&token=tecnotv271126&f=.m3u8")
+      },
+      {
+        nombre: "Sony Éxitos",
+        logo: "",
+        categoria: "Películas",
+        url: conProxy("https://tecnotv.club/sty6/phpcode/listamaster.php?u=aHR0cHM6Ly9kMWhjajQyczdjc2Vuby5jbG91ZGZyb250Lm5ldC9wbGF5bGlzdC5tM3U4&token=tecnotv271126&f=.m3u8")
+      },
+      {
+        nombre: "Sony One Comedy",
+        logo: "",
+        categoria: "Series",
+        url: conProxy("https://tecnotv.club/sty6/phpcode/listamaster.php?u=aHR0cHM6Ly9kMWZoZDA3Ync0ZDJkNi5jbG91ZGZyb250Lm5ldC9wbGF5bGlzdC5tM3U4&token=tecnotv271126&f=.m3u8")
+      },
       {
         nombre: "HBO",
         logo: "",
         categoria: "Películas",
         url: conProxy("https://tecnotv.club/sty6/phpcode/listamaster.php?u=aHR0cHM6Ly9zdHJlYW1pbmcub25uZXRobi5jb20vSEJPL3BsYXlsaXN0Lm0zdTg&token=tecnotv271126&f=.m3u8")
+      },
+      {
+        nombre: "Claro Cinema",
+        logo: "",
+        categoria: "Películas",
+        url: conProxy("http://45.171.64.30:6060/play/a039/index.m3u8")
+      },
+      {
+        nombre: "Golden Plus",
+        logo: "",
+        categoria: "Películas",
+        url: conProxy("http://45.5.118.152:8000/play/a03p/index.m3u8")
+      },
+      {
+        nombre: "Canal 5",
+        logo: LOGO_CANAL5,
+        categoria: "Televisa",
+        url: conProxy("http://45.5.118.152:8000/play/a03i/index.m3u8")
+      },
+      {
+        nombre: "Las Estrellas",
+        logo: "",
+        categoria: "Televisa",
+        url: "https://channel01-onlymex.akamaized.net/hls/live/2022749/event01/index.m3u8"
+      },
+      {
+        nombre: "Las Estrellas (Opción 2)",
+        logo: "",
+        categoria: "Televisa",
+        url: "https://channel01-onlymex.akamaized.net/hls/live/2022749/event01/index_1.m3u8"
+      },
+      {
+        nombre: "Las Estrellas (Opción 3)",
+        logo: "",
+        categoria: "Televisa",
+        url: "https://channel01-onlymex.akamaized.net/hls/live/2022749/event01/index_4.m3u8"
       }
     ];
 
@@ -1638,14 +1711,9 @@
       }
     }
 
-    function guardarSesionToken(usuario, paquete) {
-      const payload = {
-        usuario,
-        paquete,
-        token: btoa(`${usuario}:${paquete}:${Date.now()}`),
-        fecha: new Date().toISOString()
-      };
-      localStorage.setItem(STORAGE_TOKEN_KEY, JSON.stringify(payload));
+    function guardarSesionToken(usuario, paquete, token) {
+      const payload = { usuario, paquete, token, fecha: new Date().toISOString() };
+      localStorage.setItem("vga_tv_auth_token_v1", JSON.stringify(payload));
       return payload;
     }
 
@@ -1691,17 +1759,17 @@
 
       try {
         const WORKER_LOGIN_URL = "https://vga-proxy.acostaenn.workers.dev/login";
-        const respuesta = await conLimite(fetch(WORKER_LOGIN_URL, {
+        const respuesta = await fetch(WORKER_LOGIN_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ usuario: inputUser.value, password: inputPass.value })
-        }), 15000);
-        const datos = await conLimite(respuesta.json(), 15000);
+        });
+        const datos = await respuesta.json();
 
-        if (datos.ok) {
-          const sesion = guardarSesionToken(datos.usuario, datos.paquete);
+        if (datos.ok && datos.token) {
+          const sesion = guardarSesionToken(datos.usuario, datos.paquete, datos.token);
           reiniciarCachesPorSesion();
-          aplicarEstadoLogin(sesion);
+          aplicarEstadoSesionUI(sesion);
           iniciarPanel();
           inputPass.value = "";
         } else {
@@ -2710,7 +2778,7 @@
       return n || original;
     }
 
-    const DUPLICADOS_SOLO_PRIMERO = ["las estrellas"];
+    const DUPLICADOS_SOLO_PRIMERO = [];
 
     function limpiarCatalogo(lista) {
       const limpios = lista
@@ -2979,7 +3047,9 @@
             ...filtrarLista(listaMov, PERMITIDOS_MOVIES, "Películas", agregados, logosRespaldo)
           ];
 
-          const bloquePremium = paqueteActivo === "doble_plus" ? CANALES_PREMIUM_DOBLE_PLUS : [];
+          const bloqueRecienAgregados = paqueteActivo === "doble_plus"
+            ? CANALES_RECIEN_AGREGADOS
+            : CANALES_RECIEN_AGREGADOS.filter((c) => !/^hbo(\s*2)?$/i.test((c.nombre || "").trim()));
 
           const urlsVipSet = new Set(CANALES_VIP.map((v) => v.url));
           const nombresVipSet = new Set(CANALES_VIP.map((v) => (v.nombre || "").toLowerCase().trim()));
@@ -2989,7 +3059,7 @@
             ...bloqueImagen,
             ...bloqueSeleccionMx,
             ...bloqueResto,
-            ...bloquePremium
+            ...bloqueRecienAgregados
           ]), [...poolPromovidos, ...listaEnt, ...listaMov]).filter(
             (c) => !urlsVipSet.has(c.url) && !nombresVipSet.has((c.nombre || "").toLowerCase().trim())
           );
@@ -3017,8 +3087,9 @@
           );
 
           const sinHboPrevio = basePlex.filter((c) => !/^hbo(\s*2)?$/i.test((c.nombre || "").toLowerCase().trim()));
+          const canalesHboPremium = CANALES_RECIEN_AGREGADOS.filter((c) => /^hbo$/i.test((c.nombre || "").trim()));
           const listaPlexFinal = paqueteActivo === "doble_plus"
-            ? [...CANALES_PREMIUM_DOBLE_PLUS, ...sinHboPrevio]
+            ? [...canalesHboPremium, ...sinHboPrevio]
             : sinHboPrevio;
 
           const catalogoPlex = completarLogos(limpiarCatalogo(listaPlexFinal), cache.recomendados || []).filter(
@@ -3269,11 +3340,25 @@
       cargaInicial.setAttribute("aria-hidden", "true");
     }
 
+    function refrescarUrlsConToken() {
+      const token = obtenerTokenActual();
+      if (!token) return;
+      const fixUrl = (url) => {
+        if (!url || !url.startsWith(`${PROXY_URL}/?url=`)) return url;
+        if (/[?&]token=/.test(url)) return url.replace(/([?&]token=)[^&]*/, `$1${encodeURIComponent(token)}`);
+        return `${url}&token=${encodeURIComponent(token)}`;
+      };
+      CORTINA_CANALES.forEach((item) => { if (item.url) item.url = fixUrl(item.url); });
+      CANALES_RECIEN_AGREGADOS.forEach((item) => { if (item.url) item.url = fixUrl(item.url); });
+      CANALES_VIP.forEach((item) => { if (item.url) item.url = fixUrl(item.url); });
+    }
+
     async function iniciarPanel() {
       if (cargaInicial) {
         cargaInicial.classList.remove("oculto");
         cargaInicial.removeAttribute("aria-hidden");
       }
+      refrescarUrlsConToken();
       iniciarCortinaAuto();
       if (cargaDetalle) cargaDetalle.textContent = "Actualizando lista de canales";
       const listaInicial = cargarSeccion("recomendados");
