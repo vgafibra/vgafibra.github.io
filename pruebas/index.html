@@ -396,6 +396,8 @@
     .item-meta .m-err { color: #fca5a5; }
     .item-meta .m-warn { color: #fcd34d; }
     .item-meta .m-ok { color: #86efac; }
+    .item-meta .m-sub { color: #fdba74; font-weight: 700; }
+    .item-meta .m-sub.drm { color: #c4b5fd; }
     .trunc-aviso {
       grid-column: 1 / -1;
       text-align: center;
@@ -714,18 +716,79 @@
       return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
     }
 
-    function sugerirAccion(estado) {
+    // --- Pistas de autenticación en la URL (token / JWT / HMAC / firma) ---
+    // Solo se leen nombres de parámetros y formatos; nunca se copian valores.
+    const PATRON_PARAM_TOKEN = /^(jwt|token|access_?token|id_?token|auth|authorization|bearer|api_?key|key|hdnts|hdnea|hdntl)$/i;
+    const PATRON_PARAM_FIRMA = /^(hmac|sig|signature|policy|key-pair-id|expires|exp|expiry|x-amz-expires)$/i;
+    const PATRON_JWT = /eyJ[A-Za-z0-9_-]{10,}/;
+
+    // Devuelve { tieneToken, tipo, pistas } a partir del query string y la ruta
+    function detectarPistasAuth(url) {
+      const vacio = { tieneToken: false, tipo: "Sin token visible", pistas: [] };
+      let u;
+      try { u = new URL(url); } catch (_) { return vacio; }
+
+      let hayJwt = false;
+      let hayFirma = false;
+      const pistas = new Set();
+
+      for (const [k, v] of u.searchParams) {
+        if (PATRON_PARAM_TOKEN.test(k) || /token$/i.test(k)) { hayJwt = true; pistas.add(k); }
+        if (PATRON_PARAM_FIRMA.test(k) || /signature$/i.test(k)) { hayFirma = true; pistas.add(k); }
+        if (PATRON_JWT.test(v)) { hayJwt = true; pistas.add(`${k} (eyJ...)`); }
+      }
+
+      for (const seg of u.pathname.split("/").filter(Boolean)) {
+        if (/^(jwt|token|auth)$/i.test(seg)) { hayJwt = true; pistas.add(seg); }
+        if (/^(hmac|sig|signature)$/i.test(seg)) { hayFirma = true; pistas.add(seg); }
+        if (PATRON_JWT.test(seg)) { hayJwt = true; pistas.add("segmento eyJ..."); }
+      }
+
+      const tipos = [];
+      if (hayJwt) tipos.push("JWT/Token");
+      if (hayFirma) tipos.push("HMAC/Firma");
+      if (!tipos.length) return vacio;
+      return { tieneToken: true, tipo: tipos.join(" + "), pistas: [...pistas] };
+    }
+
+    // Subdiagnóstico de AUTH: "corto" para tarjetas y exportes, "largo" para el detalle del error
+    function subdiagnosticoAuth(url) {
+      const p = detectarPistasAuth(url);
+      if (p.tieneToken) {
+        const pistas = p.pistas.length ? ` (pistas en URL: ${p.pistas.join(", ")})` : "";
+        return { corto: p.tipo, largo: `Posible token/JWT/HMAC vencido o inválido${pistas}` };
+      }
+      return { corto: "Región/Referer", largo: "Posible geobloqueo, Referer/UA o sesión requerida" };
+    }
+
+    // Etiqueta corta del submotivo ("" si el estado no lo tiene)
+    function etiquetaSubEstado(estado, url) {
+      if (estado === "AUTH") return subdiagnosticoAuth(url).corto;
+      if (estado === "DRM") return "JWT/HMAC no aplica";
+      return "";
+    }
+
+    function etiquetaExportEstado(estado, url) {
+      const sub = etiquetaSubEstado(estado, url);
+      return sub ? `${estado} (${sub})` : estado;
+    }
+
+    function sugerirAccion(estado, url = "") {
+      if (estado === "AUTH") {
+        return detectarPistasAuth(url).tieneToken
+          ? "🔑 Renueva token/firma (posible JWT/HMAC vencido o inválido); si sospechas geobloqueo, prueba otra región"
+          : "🌎 Posible geobloqueo o Referer/UA: prueba el proxy de otra región (ej. https://vga-proxy-us.vercel.app) o activa el salto automático";
+      }
       return ({
         VIVO: "✅ Déjalo",
         CORS: "🔁 Usa proxy",
-        AUTH: "🌎 Prueba otra región o renueva token",
         RATE: "⏸️ Baja concurrencia",
         WAF: "🛡️ Cambia región o referer/UA",
         GONE: "❌ Bórralo",
         SERVER: "⚠️ Reintenta luego",
         CODEC: "❌ No sirve en este navegador",
         MANIFEST_ERR: "❌ Manifiesto inválido",
-        DRM: "🔐 Requiere clave DRM (Widevine/FairPlay); no reproducible sin licencia",
+        DRM: "🔐 Requiere licencia DRM (Widevine/FairPlay); renovar JWT/HMAC no lo desbloquea",
         PROXY_DOWN: "🔌 El proxy no respondió; revisa proxyInput o prueba directo",
         TIMEOUT: "⏱️ Sin respuesta en 8s; podría ser CORS lento o servidor saturado",
         PROBANDO: "⏳ Probando...",
@@ -756,7 +819,7 @@
 
     function setVeredicto(estado, textoError = null, claseError = "") {
       diagState.estado = estado;
-      diagState.accion = sugerirAccion(estado);
+      diagState.accion = sugerirAccion(estado, diagState.urlOriginal);
       diagBadge.className = "badge " + estado.toLowerCase();
       const etiquetas = {
         IDLE: "EN ESPERA",
@@ -923,10 +986,14 @@
         let errorFinal = evalHttp.motivo;
         let claseFinal = evalHttp.clase;
 
+        if (estadoFinal === "AUTH") {
+          errorFinal += ` · ${subdiagnosticoAuth(urlOriginal).largo}`;
+        }
+
         if (estadoFinal === "VIVO") {
           if (infoM3u.tieneDrm) {
             estadoFinal = "DRM";
-            errorFinal = "Stream cifrado (DRM / #EXT-X-KEY).";
+            errorFinal = "Stream cifrado (DRM / #EXT-X-KEY). Requiere licencia DRM; renovar JWT o HMAC no lo desbloquea.";
             claseFinal = "warn";
           } else if (infoM3u.soloMediaSinSegmentos || infoM3u.cantidadEnlaces === 0) {
             estadoFinal = "MANIFEST_ERR";
@@ -1050,7 +1117,8 @@
 
     function pintarDiagnosticoActual() {
       setVeredicto(diagState.estado, diagState.error, claseTextoEstado(diagState.estado));
-      dHttp.textContent = `${diagState.modo || "—"} · ${diagState.http} · ${diagState.latencia}`;
+      const subEstado = etiquetaSubEstado(diagState.estado, diagState.urlOriginal);
+      dHttp.textContent = `${diagState.modo || "—"} · ${diagState.http} · ${diagState.latencia}${subEstado ? ` · ${diagState.estado} · ${subEstado}` : ""}`;
       dHora.textContent = diagState.fechaHora || "—";
       dManifiesto.textContent = diagState.manifiestoInfo || "—";
       dStream.textContent = `${diagState.contentType} · ${diagState.streamInfo}${diagState.fragsOk ? ` · Frags OK: ${diagState.fragsOk}` : ""}`;
@@ -1202,7 +1270,8 @@
           }
 
           msg.textContent = `Fallo (${nuevoEstado}): ${detalle}`;
-          setVeredicto(nuevoEstado, `HLS.js fatal: ${detalle}`, claseTextoEstado(nuevoEstado));
+          const subAuth = nuevoEstado === "AUTH" ? ` · ${subdiagnosticoAuth(diagState.urlOriginal).largo}` : "";
+          setVeredicto(nuevoEstado, `HLS.js fatal: ${detalle}${subAuth}`, claseTextoEstado(nuevoEstado));
           pintarDiagnosticoActual();
           guardarEstadoLocal();
         });
@@ -1344,9 +1413,9 @@
       cargar(u, usarProxy, usarProxy ? `Manual · ${etiquetaRegionActual()}` : "Manual · Directo");
     }
 
-    function lineaParaClaudia(estado, nombre, http, hacia, error, accion) {
+    function lineaParaClaudia(estado, nombre, http, hacia, error, accion, url = "") {
       const limpio = (s) => String(s || "N/A").replace(/\s+/g, " ").trim();
-      return `[${estado}] ${limpio(nombre)} | ${limpio(http)} | ${limpio(accion || sugerirAccion(estado))} | Hacia: ${limpio(hacia)} | Error: ${limpio(error)}`;
+      return `[${etiquetaExportEstado(estado, url)}] ${limpio(nombre)} | ${limpio(http)} | ${limpio(accion || sugerirAccion(estado, url))} | Hacia: ${limpio(hacia)} | Error: ${limpio(error)}`;
     }
 
     function copiarAlPortapapeles(texto, mensajeOk) {
@@ -1364,7 +1433,7 @@
       }
       const salida = [
         `Hora: ${diagState.fechaHora} | Camino: ${diagState.modo}`,
-        lineaParaClaudia(diagState.estado, diagState.etiqueta || "Canal", diagState.http, diagState.hacia, diagState.error, diagState.accion)
+        lineaParaClaudia(diagState.estado, diagState.etiqueta || "Canal", diagState.http, diagState.hacia, diagState.error, diagState.accion, diagState.urlOriginal)
       ].join("\n");
       copiarAlPortapapeles(salida, "Copiado para Claudia (1 canal). Solo pega en el chat.");
     }
@@ -1381,7 +1450,8 @@
         `Content-Type: ${diagState.contentType}`,
         `Hacia: ${diagState.hacia}`,
         `Stream: ${diagState.streamInfo} (Frags OK: ${diagState.fragsOk})`,
-        `Error/Código: ${diagState.error}`
+        `Error/Código: ${diagState.error}`,
+        `Submotivo: ${etiquetaSubEstado(diagState.estado, diagState.urlOriginal) || "—"}`
       ].join("\n");
       copiarAlPortapapeles(resumen, "Tripas copiadas al portapapeles.");
     }
@@ -1726,7 +1796,7 @@
           const principal = saltoRegional || segundo || primero;
 
           canal.estado = estadoFinal;
-          canal.accion = saltoRegional ? `🌎 VIVO vía ${saltoRegional.regionGanadora}` : sugerirAccion(canal.estado);
+          canal.accion = saltoRegional ? `🌎 VIVO vía ${saltoRegional.regionGanadora}` : sugerirAccion(canal.estado, canal.url);
           canal.http = saltoRegional
             ? `${primero.http} → ${saltoRegional.http}`
             : (segundo ? `${primero.http} → ${segundo.http}` : primero.http);
@@ -1800,6 +1870,10 @@
       const metaTop = c.http
         ? `${c.modo || "Directo"} · ${c.http}${c.latenciaMs !== null ? ` · ${c.latenciaMs}ms` : ""}${c.fechaHora ? ` · ${c.fechaHora.slice(11)}` : ""}`
         : "Sin probar";
+      const subEst = etiquetaSubEstado(c.estado, c.url);
+      const subTxt = subEst
+        ? ` <span class="m-sub${c.estado === "DRM" ? " drm" : ""}">${escapeHtml(`${c.estado} · ${subEst}`)}</span>`
+        : "";
       const accionTxt = c.accion ? `<div class="item-accion">${escapeHtml(c.accion)}</div>` : "";
       const metaHacia = c.hacia ? `<div><strong>Hacia:</strong> ${escapeHtml(c.hacia)}</div>` : "";
       const metaErr = c.error ? `<div class="${claseMsg}">${escapeHtml(c.error)}</div>` : "";
@@ -1815,7 +1889,7 @@
         <div class="item-nombre">${escapeHtml(c.nombre)}</div>
         ${accionTxt}
         <div class="item-meta">
-          <div>${escapeHtml(metaTop)}</div>
+          <div>${escapeHtml(metaTop)}${subTxt}</div>
           ${metaHacia}
           ${metaErr}
           ${metaDetalle}
@@ -1881,7 +1955,7 @@
 
       const lineas = [
         `Hora: ${hora} | Camino: ${camino} | Fallos: ${resumenFallos} (de ${canalesLista.length})`,
-        ...fallos.map(c => lineaParaClaudia(c.estado, c.nombre, c.http, c.hacia || c.url, c.error, c.accion))
+        ...fallos.map(c => lineaParaClaudia(c.estado, c.nombre, c.http, c.hacia || c.url, c.error, c.accion, c.url))
       ];
 
       copiarAlPortapapeles(
@@ -1896,7 +1970,7 @@
       const camino = (ultimoEscaneoMeta && ultimoEscaneoMeta.modo) ? ultimoEscaneoMeta.modo : "Doble";
       const lineas = [
         `Hora: ${hora} | Camino: ${camino} | Total: ${canalesLista.length}`,
-        ...canalesLista.map(c => lineaParaClaudia(c.estado, c.nombre, c.http || "N/A", c.hacia || c.url, c.error || "OK", c.accion))
+        ...canalesLista.map(c => lineaParaClaudia(c.estado, c.nombre, c.http || "N/A", c.hacia || c.url, c.error || "OK", c.accion, c.url))
       ];
       copiarAlPortapapeles(lineas.join("\n"), "Reporte completo copiado al portapapeles.");
     }
