@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v5.6.1</title>
+  <title>VGA TV · Panel Personal · v5.6.2</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1362,7 +1362,7 @@
       <p id="loginError" class="login-error" role="alert"></p>
 
       <button type="submit" class="login-btn">Ingresar</button>
-      <div class="login-ver">Acceso seguro · VGA TV v5.6.1</div>
+      <div class="login-ver">Acceso seguro · VGA TV v5.6.2</div>
     </form>
   </div>
 
@@ -1390,7 +1390,7 @@
         <div class="logo-esquina" role="img" aria-label="Logo VGA Fibra"></div>
         <div class="top-badges">
           <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-            v5.6.1
+            v5.6.2
           </button>
         </div>
       </div>
@@ -1447,7 +1447,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.6.1</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.6.2</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ver historial completo</button>
       </div>
@@ -1457,7 +1457,7 @@
     <!-- Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v5.6.1 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v5.6.2 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1541,7 +1541,7 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v5.6.1";
+    const VERSION_ACTUAL = "v5.6.2";
 
     const LOGOS_POR_NOMBRE = [
       {
@@ -1606,9 +1606,20 @@
 
     const BITACORA_VERSIONES = [
       {
+        version: "v5.6.2",
+        estado: "PIN de Zona VIP validado con hash y botón de Ventas conectado a WhatsApp.",
+        actual: true,
+        cambios: [
+          "El PIN de Zona VIP ya no está escrito en el código; se valida contra un hash.",
+          "El botón 'Quiero el Total por $100 más' abre WhatsApp de Ventas.",
+          "El contador de canales sigue siendo el número real del plan; no hay texto fijo.",
+          "Compatible con Worker v2.4.1. No cambia el catálogo ni los accesos."
+        ]
+      },
+      {
         version: "v5.6.1",
         estado: "Zona VIP adulto oculto para Doble Play 30, contador real y botón de Ventas siempre visible.",
-        actual: true,
+        actual: false,
         cambios: [
           "Doble Play 30: Zona VIP pide PIN y muestra solo la tarjeta 'Zona VIP - Contenido Adulto - Requiere Plan 50 y PIN'. No se ven títulos ni logos adultos.",
           "Doble Play 50: Zona VIP con PIN y sus canales.",
@@ -1624,7 +1635,7 @@
         cambios: [
           "VGA PLUS y Zona VIP se muestran a Doble Play 30 como vitrina bloqueada, sin reproducción.",
           "Al elegir un contenido bloqueado se muestra la oferta de Doble Play 50 ($430), sin trailer ni video.",
-          "Todos ven el badge fijo Resiliencia Activa. Doble Play 30 ve el contador '50 canales incluidos en tu plan'.",
+          "Todos ven el badge fijo Resiliencia Activa. Doble Play 30 ve el contador de canales incluidos en su plan.",
           "Doble Play 50 mantiene todo activo. Zona VIP sigue protegida con PIN para Doble Play 50."
         ]
       },
@@ -1922,7 +1933,10 @@
       }
     ];
 
-    const PIN_ZONA_VIP_CORRECTO = "1234";
+    // PIN de Zona VIP guardado como PBKDF2-SHA256 con sal (100 000 iteraciones). El PIN no está escrito en el código.
+    const PIN_ZONA_VIP_SAL_HEX = "143e0210352e964e3c457fc30512d796";
+    const PIN_ZONA_VIP_HASH_HEX = "9481773f366e292579da66de25b0dfabd5bb9daf8e38a716b50e61eaaf1738ce";
+    const PIN_ZONA_VIP_ITERACIONES = 100000;
     let zonaVipDesbloqueada = false;
     let paqueteZonaVipAnterior = null;
 
@@ -2136,11 +2150,45 @@
       if (errPin) errPin.textContent = "";
     }
 
-    function verificarPinVip() {
+    function hexABytes(hex) {
+      const bytes = new Uint8Array(hex.length / 2);
+      for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.substr(i * 2, 2), 16);
+      return bytes;
+    }
+
+    async function derivarHashPin(pin) {
+      const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
+      const bits = await crypto.subtle.deriveBits(
+        { name: "PBKDF2", hash: "SHA-256", salt: hexABytes(PIN_ZONA_VIP_SAL_HEX), iterations: PIN_ZONA_VIP_ITERACIONES },
+        base,
+        256
+      );
+      return Array.from(new Uint8Array(bits), (b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    let verificandoPinVip = false;
+    async function verificarPinVip() {
+      if (verificandoPinVip) return;
       const inputPin = document.getElementById("inputPinVip");
       const errPin = document.getElementById("pinVipError");
       const pin = (inputPin ? inputPin.value : "").trim();
-      if (pin === PIN_ZONA_VIP_CORRECTO) {
+      const formatoCorrecto = /^\d{4}$/.test(pin);
+      if (formatoCorrecto && (!window.crypto || !window.crypto.subtle)) {
+        if (errPin) errPin.textContent = "Tu navegador no puede verificar el PIN en esta conexión.";
+        return;
+      }
+      let correcto = false;
+      if (formatoCorrecto) {
+        verificandoPinVip = true;
+        try {
+          correcto = (await derivarHashPin(pin)) === PIN_ZONA_VIP_HASH_HEX;
+        } catch (error) {
+          console.error("Error al verificar el PIN:", error);
+        } finally {
+          verificandoPinVip = false;
+        }
+      }
+      if (correcto) {
         zonaVipDesbloqueada = true;
         cerrarModalPinVip();
         cambiarSeccion("vip");
@@ -3582,7 +3630,7 @@
     }
 
     // Doble Play 50 se ofrece desde la vitrina. Número de Ventas en formato internacional, sin +.
-    const WHATSAPP_VENTAS = "";
+    const WHATSAPP_VENTAS = "5217218891530";
     // Sinopsis, duración y género por canal, con el nombre exacto como llave. Se llena cuando VGA los entregue.
     // Ejemplo: "Las Estrellas": { genero: "...", duracion: "...", sinopsis: "..." }
     const METADATOS_VITRINA = {};
