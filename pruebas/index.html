@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Probador Automático y Diagnóstico M3U8</title>
+  <title>VGA TV · Probador Automático Multi-Región M3U8</title>
   <!-- Versión fija de hls.js para evitar rupturas por cambios en @latest -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
   <style>
@@ -60,6 +60,38 @@
       color: #94a3b8;
       text-transform: uppercase;
       letter-spacing: 0.4px;
+    }
+    .chk-region {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.76rem !important;
+      text-transform: none !important;
+      color: #7dd3fc !important;
+      cursor: pointer;
+      user-select: none;
+      margin-left: auto;
+    }
+    .chk-region input[type="checkbox"] {
+      flex: none;
+      width: 15px;
+      height: 15px;
+      accent-color: #0284c7;
+      cursor: pointer;
+    }
+    select {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid #283248;
+      background: #121826;
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    select:focus {
+      outline: none;
+      border-color: #38bdf8;
     }
     input {
       flex: 1 1 260px;
@@ -380,14 +412,24 @@
   <div class="wrap">
     <h1>
       <span>Probador Automático · VGA TV</span>
-      <span class="sub-tag">hls.js v1.5.18 · 12 estados</span>
+      <span class="sub-tag">hls.js v1.5.18 · 12 estados · Multi-Región</span>
     </h1>
 
-    <!-- Proxy CORS configurable -->
+    <!-- Selector de Región + Proxy CORS configurable -->
     <div class="proxy-row">
-      <label for="proxyInput">Proxy CORS:</label>
-      <input id="proxyInput" type="url" value="https://vga-proxy.acostaenn.workers.dev" placeholder="https://tu-worker.workers.dev" style="padding:7px 10px;font-size:0.84rem;" />
-      <button type="button" class="btn-mini" onclick="restaurarProxyDefault()">Default</button>
+      <label for="regionSelect">Región:</label>
+      <select id="regionSelect" onchange="cambiarRegion()">
+        <option value="mx">🇲🇽 México (Cloudflare)</option>
+        <option value="us">🇺🇸 EE. UU. (Proxy US)</option>
+        <option value="eu">🇪🇸 Europa (Proxy EU)</option>
+        <option value="latam">🌎 Sudamérica (Proxy LATAM)</option>
+      </select>
+      <input id="proxyInput" type="url" value="https://vga-proxy.acostaenn.workers.dev" placeholder="Pega la URL de tu proxy para esta región (ej. https://tu-proxy-us.vercel.app)" oninput="actualizarUrlRegionActual()" style="padding:7px 10px;font-size:0.84rem;" />
+      <button type="button" class="btn-mini" onclick="restaurarProxyDefault()">Default MX</button>
+      <label class="chk-region" title="Si un canal devuelve AUTH (403/451) o WAF por geobloqueo, intenta automáticamente con las otras regiones configuradas.">
+        <input id="autoRegionChk" type="checkbox" checked onchange="guardarEstadoLocalDebounced()" />
+        Auto-saltar región si hay geobloqueo
+      </label>
     </div>
 
     <!-- Probar un solo canal -->
@@ -507,12 +549,28 @@
 
   <script>
     const PROXY_URL_DEFAULT = "https://vga-proxy.acostaenn.workers.dev";
-    const STORAGE_KEY = "vga_tv_probador_ultimo_reporte_v8";
+    const STORAGE_KEY = "vga_tv_probador_ultimo_reporte_v9";
     const ESTADOS_FALLO = [
       "CORS", "AUTH", "RATE", "WAF", "GONE", "SERVER",
       "CODEC", "MANIFEST_ERR", "DRM", "PROXY_DOWN", "TIMEOUT"
     ];
 
+    const NOMBRES_REGION = {
+      mx: "🇲🇽 MX",
+      us: "🇺🇸 US",
+      eu: "🇪🇸 EU",
+      latam: "🌎 LATAM"
+    };
+
+    let regionesProxy = {
+      mx: PROXY_URL_DEFAULT,
+      us: "",
+      eu: "",
+      latam: ""
+    };
+
+    const regionSelect = document.getElementById("regionSelect");
+    const autoRegionChk = document.getElementById("autoRegionChk");
     const proxyInput = document.getElementById("proxyInput");
     const video = document.getElementById("video");
     const urlInput = document.getElementById("urlInput");
@@ -588,6 +646,29 @@
       manifiestoPreview: ""
     };
 
+    function regionActualKey() {
+      return regionSelect ? regionSelect.value : "mx";
+    }
+
+    function etiquetaRegionActual() {
+      return NOMBRES_REGION[regionActualKey()] || "Proxy";
+    }
+
+    function cambiarRegion() {
+      const k = regionActualKey();
+      proxyInput.value = regionesProxy[k] || "";
+      msg.textContent = proxyInput.value
+        ? `Región cambiada a ${NOMBRES_REGION[k]} (${proxyInput.value}).`
+        : `Región ${NOMBRES_REGION[k]} seleccionada. Pega la URL de tu proxy para esta región.`;
+      guardarEstadoLocalDebounced();
+    }
+
+    function actualizarUrlRegionActual() {
+      const k = regionActualKey();
+      regionesProxy[k] = proxyInput.value.trim().replace(/\/+$/, "");
+      guardarEstadoLocalDebounced();
+    }
+
     function proxyActual() {
       return (proxyInput && proxyInput.value ? proxyInput.value.trim() : "").replace(/\/+$/, "");
     }
@@ -596,13 +677,28 @@
       return proxyActual() || PROXY_URL_DEFAULT;
     }
 
-    function conProxy(u) {
-      return `${proxyEfectivo()}/?url=${encodeURIComponent(u)}`;
+    function conProxy(u, proxyOverride = null) {
+      const base = (proxyOverride || proxyEfectivo()).replace(/\/+$/, "");
+      return `${base}/?url=${encodeURIComponent(u)}`;
+    }
+
+    function obtenerOtrasRegionesConfiguradas(proxyExcluido) {
+      const excl = (proxyExcluido || "").replace(/\/+$/, "");
+      const lista = [];
+      for (const [key, url] of Object.entries(regionesProxy)) {
+        const limpia = (url || "").trim().replace(/\/+$/, "");
+        if (limpia && limpia !== excl) {
+          lista.push({ key, nombre: NOMBRES_REGION[key] || key, url: limpia });
+        }
+      }
+      return lista;
     }
 
     function restaurarProxyDefault() {
+      regionSelect.value = "mx";
+      regionesProxy.mx = PROXY_URL_DEFAULT;
       proxyInput.value = PROXY_URL_DEFAULT;
-      msg.textContent = "Proxy restaurado al valor por defecto.";
+      msg.textContent = "Proxy restaurado al valor por defecto (🇲🇽 MX · Cloudflare).";
       guardarEstadoLocalDebounced();
     }
 
@@ -622,9 +718,9 @@
       return ({
         VIVO: "✅ Déjalo",
         CORS: "🔁 Usa proxy",
-        AUTH: "🔑 Renueva token/headers",
+        AUTH: "🌎 Prueba otra región o renueva token",
         RATE: "⏸️ Baja concurrencia",
-        WAF: "🛡️ Cambia referer/UA",
+        WAF: "🛡️ Cambia región o referer/UA",
         GONE: "❌ Bórralo",
         SERVER: "⚠️ Reintenta luego",
         CODEC: "❌ No sirve en este navegador",
@@ -776,10 +872,10 @@
       };
     }
 
-    // Sondeo reutilizable (individual + doble prueba en auto-escaneo)
-    async function sondearUrl(urlOriginal, usarProxy, timeoutMs = 8000) {
+    // Sondeo reutilizable (soporta proxyOverride para saltos multi-región)
+    async function sondearUrl(urlOriginal, usarProxy, timeoutMs = 8000, proxyOverride = null, etiquetaRegion = null) {
       const fh = fechaHoraExacta();
-      const modo = usarProxy ? "Proxy HTTPS" : "Directo";
+      const modo = usarProxy ? `Proxy (${etiquetaRegion || etiquetaRegionActual()})` : "Directo";
 
       if (esMixedContent(urlOriginal, usarProxy)) {
         return {
@@ -799,7 +895,7 @@
         };
       }
 
-      const finalUrl = usarProxy ? conProxy(urlOriginal) : urlOriginal;
+      const finalUrl = usarProxy ? conProxy(urlOriginal, proxyOverride) : urlOriginal;
       const inicio = performance.now();
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -915,12 +1011,23 @@
       }
     }
 
-    // Bug 1 + Bug 2 + Bug 5 + Bug 6: Veredicto combinado seguro aunque directo o viaProxy sea null
+    // Intenta saltar a otras regiones configuradas si hay AUTH o WAF
+    async function intentarOtrasRegiones(urlOriginal, proxyFallido, timeoutMs = 8000, onLog = null) {
+      if (!autoRegionChk || !autoRegionChk.checked) return null;
+      const alternativas = obtenerOtrasRegionesConfiguradas(proxyFallido);
+      for (const reg of alternativas) {
+        if (onLog) onLog(`🌎 Geobloqueo detectado; probando automáticamente vía ${reg.nombre}...`);
+        const resAlt = await sondearUrl(urlOriginal, true, timeoutMs, reg.url, reg.nombre);
+        if (resAlt.estado === "VIVO") {
+          return { ...resAlt, proxyGanador: reg.url, regionGanadora: reg.nombre };
+        }
+      }
+      return null;
+    }
+
     function combinarVeredicto(directo, viaProxy) {
       if (directo && directo.estado === "VIVO") return "VIVO";
       if (viaProxy && viaProxy.estado === "VIVO") {
-        // Si el usuario probó proxy primero sin intentar directo, el canal está VIVO;
-        // si directo falló y proxy sí funcionó, entonces es CORS.
         return directo ? "CORS" : "VIVO";
       }
 
@@ -952,14 +1059,14 @@
       renderRaw();
     }
 
-    function resetDiagnostico(url, usarProxy, etiqueta) {
+    function resetDiagnostico(url, usarProxy, etiqueta, etiquetaRegion = null) {
       const fh = fechaHoraExacta();
       diagState = {
         estado: "PROBANDO",
         accion: sugerirAccion("PROBANDO"),
         etiqueta,
         urlOriginal: url,
-        modo: usarProxy ? "Proxy HTTPS" : "Directo",
+        modo: usarProxy ? `Proxy (${etiquetaRegion || etiquetaRegionActual()})` : "Directo",
         fechaHora: fh,
         http: "Consultando...",
         latencia: "—",
@@ -1000,80 +1107,13 @@
       });
     }
 
-    async function cargar(url, usarProxy = true, etiqueta = "Stream") {
-      if (!url) {
-        msg.textContent = "Escribe o selecciona una URL válida.";
-        return;
-      }
-      if (usarProxy && !proxyEfectivo()) {
-        msg.textContent = "Configura un proxy CORS arriba (o pulsa Default).";
-        return;
-      }
-
-      pruebaId++;
-      const idActual = pruebaId;
-
+    function iniciarReproductorHls(finalUrl, idActual, etiqueta, usarProxy) {
       limpiar();
-      urlInput.value = url;
-      msg.textContent = `Analizando ${etiqueta}...`;
-      resetDiagnostico(url, usarProxy, etiqueta);
-
-      if (esMixedContent(url, usarProxy)) {
-        diagState.http = "MIXED_CONTENT";
-        diagState.latencia = "0 ms";
-        setVeredicto("CORS", "MIXED_CONTENT: URL http:// bloqueada desde https:// en modo directo. Usa Proxy HTTPS.", "warn");
-        pintarDiagnosticoActual();
-        addLog("Mixed Content (http:// en https:// sin proxy).");
-        msg.textContent = "Mixed Content: usa Proxy HTTPS.";
-        guardarEstadoLocal();
-        return;
-      }
-
-      const finalUrl = usarProxy ? conProxy(url) : url;
-
-      // 1) Sondeo de tripas en paralelo
-      sondearUrl(url, usarProxy, 12000).then((res) => {
-        if (idActual !== pruebaId) return;
-        diagState.fechaHora = res.fechaHora;
-        diagState.http = res.http;
-        diagState.latencia = `${res.latenciaMs} ms`;
-        diagState.contentType = res.contentType;
-        diagState.manifiestoInfo = res.manifiestoInfo;
-        diagState.hacia = res.hacia;
-        diagState.streamInfo = res.streamInfo;
-        diagState.manifiestoPreview = res.preview;
-        if (res.drm) diagState.codec = "DRM (#EXT-X-KEY)";
-
-        addLog(`Sondeo: ${res.estado} | ${res.http} (${res.latenciaMs} ms)`);
-        addLog(`Hacia: ${res.hacia}`);
-        addLog(`Detalle: ${res.error}`);
-
-        if (res.estado !== "VIVO") {
-          setVeredicto(res.estado, res.error, res.clase);
-          pintarDiagnosticoActual();
-          guardarEstadoLocal();
-          const definitivos = ["DRM", "AUTH", "GONE", "WAF", "MANIFEST_ERR", "PROXY_DOWN"];
-          if (definitivos.includes(res.estado) && hls) {
-            addLog(`HLS.js detenido: veredicto ${res.estado} ya determinado por sondeo.`);
-            hls.destroy();
-            hls = null;
-          }
-        } else {
-          if (diagState.estado === "PROBANDO") {
-            setVeredicto("PROBANDO", "Manifiesto OK. Esperando primer fragmento de video...", "");
-          }
-          pintarDiagnosticoActual();
-          guardarEstadoLocalDebounced();
-        }
-      });
-
-      // 2) Reproductor HLS.js
       if (window.Hls && Hls.isSupported()) {
         hls = new Hls({ enableWorker: true });
         hls.loadSource(finalUrl);
         hls.attachMedia(video);
 
-        // Bug 4: Si levels.length === 0 solo log, esperar a LEVEL_LOADED / FRAG_LOADED
         hls.on(Hls.Events.MANIFEST_PARSED, (_e, data) => {
           if (idActual !== pruebaId) return;
           const niveles = (data && data.levels) ? data.levels : [];
@@ -1097,7 +1137,6 @@
           intentarReproducirVideo();
         });
 
-        // Bug 3: Quitar duration === 0; marcar MANIFEST_ERR solo si frags.length === 0 y sin niveles
         hls.on(Hls.Events.LEVEL_LOADED, (_e, data) => {
           if (idActual !== pruebaId) return;
           const frags = data && data.details && Array.isArray(data.details.fragments) ? data.details.fragments : [];
@@ -1138,7 +1177,6 @@
 
           if (!data.fatal) return;
 
-          // GUARD: no degradar veredictos ya determinados por el sondeo HTTP
           const estadosDefinitivos = ["DRM", "AUTH", "GONE", "WAF", "MANIFEST_ERR"];
           if (estadosDefinitivos.includes(diagState.estado)) {
             addLog(`HLS.js ${detalle} ignorado; veredicto ya es ${diagState.estado}.`);
@@ -1158,8 +1196,6 @@
           } else if (data.type === "networkError" && code >= 500) {
             nuevoEstado = "SERVER";
           } else if (data.type === "networkError" && !code) {
-            // Sin código HTTP: puede ser CORS (directo), proxy caído, DNS del origen o TLS.
-            // En proxy no podemos culpar al proxy sin evidencia → TIMEOUT es más honesto.
             nuevoEstado = usarProxy ? "TIMEOUT" : "CORS";
           } else if (data.details && /manifest/i.test(data.details)) {
             nuevoEstado = "MANIFEST_ERR";
@@ -1207,9 +1243,105 @@
       }
     }
 
+    async function cargar(url, usarProxy = true, etiqueta = "Stream", proxyOverride = null, regionOverride = null) {
+      if (!url) {
+        msg.textContent = "Escribe o selecciona una URL válida.";
+        return;
+      }
+      if (usarProxy && !proxyOverride && !proxyEfectivo()) {
+        msg.textContent = "Configura un proxy CORS arriba (o pulsa Default MX).";
+        return;
+      }
+
+      pruebaId++;
+      const idActual = pruebaId;
+
+      limpiar();
+      urlInput.value = url;
+      msg.textContent = `Analizando ${etiqueta}...`;
+      resetDiagnostico(url, usarProxy, etiqueta, regionOverride);
+
+      if (esMixedContent(url, usarProxy)) {
+        diagState.http = "MIXED_CONTENT";
+        diagState.latencia = "0 ms";
+        setVeredicto("CORS", "MIXED_CONTENT: URL http:// bloqueada desde https:// en modo directo. Usa Proxy HTTPS.", "warn");
+        pintarDiagnosticoActual();
+        addLog("Mixed Content (http:// en https:// sin proxy).");
+        msg.textContent = "Mixed Content: usa Proxy HTTPS.";
+        guardarEstadoLocal();
+        return;
+      }
+
+      const proxyUsado = proxyOverride || proxyEfectivo();
+      const finalUrl = usarProxy ? conProxy(url, proxyUsado) : url;
+
+      // 1) Sondeo de tripas en paralelo (con salto multi-región automático si hay AUTH/WAF)
+      sondearUrl(url, usarProxy, 12000, proxyOverride, regionOverride).then(async (res) => {
+        if (idActual !== pruebaId) return;
+
+        // Si hubo geobloqueo (AUTH/WAF), intentamos automáticamente otras regiones configuradas
+        if ((res.estado === "AUTH" || res.estado === "WAF") && autoRegionChk && autoRegionChk.checked) {
+          const desbloqueado = await intentarOtrasRegiones(url, usarProxy ? proxyUsado : "", 10000, addLog);
+          if (idActual !== pruebaId) return;
+          if (desbloqueado) {
+            diagState.modo = `Proxy (${desbloqueado.regionGanadora})`;
+            diagState.fechaHora = desbloqueado.fechaHora;
+            diagState.http = desbloqueado.http;
+            diagState.latencia = `${desbloqueado.latenciaMs} ms`;
+            diagState.contentType = desbloqueado.contentType;
+            diagState.manifiestoInfo = desbloqueado.manifiestoInfo;
+            diagState.hacia = desbloqueado.hacia;
+            diagState.streamInfo = desbloqueado.streamInfo;
+            diagState.manifiestoPreview = desbloqueado.preview;
+            addLog(`✅ ¡Desbloqueado automáticamente vía ${desbloqueado.regionGanadora}! Recargando reproductor...`);
+            msg.textContent = `🌎 Desbloqueado vía ${desbloqueado.regionGanadora}: ${etiqueta}`;
+            setVeredicto("PROBANDO", `Desbloqueado vía ${desbloqueado.regionGanadora}. Cargando video...`, "");
+            pintarDiagnosticoActual();
+            iniciarReproductorHls(conProxy(url, desbloqueado.proxyGanador), idActual, etiqueta, true);
+            return;
+          }
+        }
+
+        diagState.fechaHora = res.fechaHora;
+        diagState.http = res.http;
+        diagState.latencia = `${res.latenciaMs} ms`;
+        diagState.contentType = res.contentType;
+        diagState.manifiestoInfo = res.manifiestoInfo;
+        diagState.hacia = res.hacia;
+        diagState.streamInfo = res.streamInfo;
+        diagState.manifiestoPreview = res.preview;
+        if (res.drm) diagState.codec = "DRM (#EXT-X-KEY)";
+
+        addLog(`Sondeo: ${res.estado} | ${res.http} (${res.latenciaMs} ms)`);
+        addLog(`Hacia: ${res.hacia}`);
+        addLog(`Detalle: ${res.error}`);
+
+        if (res.estado !== "VIVO") {
+          setVeredicto(res.estado, res.error, res.clase);
+          pintarDiagnosticoActual();
+          guardarEstadoLocal();
+          const definitivos = ["DRM", "AUTH", "GONE", "WAF", "MANIFEST_ERR", "PROXY_DOWN"];
+          if (definitivos.includes(res.estado) && hls) {
+            addLog(`HLS.js detenido: veredicto ${res.estado} ya determinado por sondeo.`);
+            hls.destroy();
+            hls = null;
+          }
+        } else {
+          if (diagState.estado === "PROBANDO") {
+            setVeredicto("PROBANDO", "Manifiesto OK. Esperando primer fragmento de video...", "");
+          }
+          pintarDiagnosticoActual();
+          guardarEstadoLocalDebounced();
+        }
+      });
+
+      // 2) Reproductor HLS.js
+      iniciarReproductorHls(finalUrl, idActual, etiqueta, usarProxy);
+    }
+
     function probarManual(usarProxy) {
       const u = urlInput.value.trim();
-      cargar(u, usarProxy, usarProxy ? "Manual · Proxy" : "Manual · Directo");
+      cargar(u, usarProxy, usarProxy ? `Manual · ${etiquetaRegionActual()}` : "Manual · Directo");
     }
 
     function lineaParaClaudia(estado, nombre, http, hacia, error, accion) {
@@ -1272,6 +1404,9 @@
         listaTruncadaAlGuardar = canalesLista.length > 600;
         const payload = {
           guardadoEn: fechaHoraExacta(),
+          regionActiva: regionActualKey(),
+          regionesProxy,
+          autoRegion: autoRegionChk ? autoRegionChk.checked : true,
           proxyUrl: proxyInput.value.trim(),
           urlInput: urlInput.value.trim(),
           listaInput: listaInput.value.trim(),
@@ -1311,7 +1446,16 @@
         if (!raw) return;
         const data = JSON.parse(raw);
 
-        if (data.proxyUrl) proxyInput.value = data.proxyUrl;
+        if (data.regionesProxy && typeof data.regionesProxy === "object") {
+          regionesProxy = { ...regionesProxy, ...data.regionesProxy };
+        }
+        if (data.regionActiva && regionSelect) {
+          regionSelect.value = data.regionActiva;
+        }
+        if (typeof data.autoRegion === "boolean" && autoRegionChk) {
+          autoRegionChk.checked = data.autoRegion;
+        }
+        proxyInput.value = regionesProxy[regionActualKey()] || data.proxyUrl || "";
         if (data.urlInput) urlInput.value = data.urlInput;
         if (data.listaInput) listaInput.value = data.listaInput;
         if (typeof data.usarProxyEnLista === "boolean") usarProxyEnLista = data.usarProxyEnLista;
@@ -1393,7 +1537,9 @@
             error: "",
             detalle: "",
             accion: "",
-            codec: ""
+            codec: "",
+            proxyGanador: "",
+            regionGanadora: ""
           });
           nombreActual = "";
           grupoActual = "";
@@ -1423,7 +1569,7 @@
         return;
       }
       if (conProxyPorDefecto && !proxyEfectivo()) {
-        msg.textContent = "Configura un proxy CORS arriba (o pulsa Default).";
+        msg.textContent = "Configura un proxy CORS arriba (o pulsa Default MX).";
         return;
       }
 
@@ -1447,7 +1593,7 @@
         document.querySelectorAll("[data-filtro]").forEach(b => b.classList.toggle("activo", b.dataset.filtro === "TODOS"));
         ultimoEscaneoMeta = {
           fechaHora: fechaHoraExacta(),
-          modo: usarProxyEnLista ? "Proxy→Directo" : "Directo→Proxy"
+          modo: usarProxyEnLista ? `Proxy (${etiquetaRegionActual()})→Directo` : `Directo→Proxy (${etiquetaRegionActual()})`
         };
         scanPanel.style.display = "block";
         actualizarBarraMeta();
@@ -1492,7 +1638,6 @@
       renderizarLista();
     }
 
-    // Bug 5 + Bug 6: Worker respeta usarProxyEnLista (proxy→directo o directo→proxy)
     async function iniciarAutoEscaneo() {
       if (!canalesLista.length || escaneando) return;
       escaneando = true;
@@ -1506,13 +1651,15 @@
         canalesLista.forEach(c => {
           c.estado = "IDLE"; c.fechaHora = ""; c.modo = ""; c.http = "";
           c.latenciaMs = null; c.hacia = ""; c.error = ""; c.detalle = ""; c.accion = ""; c.codec = "";
+          c.proxyGanador = ""; c.regionGanadora = "";
         });
       }
 
       const hayProxy = Boolean(proxyEfectivo());
-      const modoOrden = (usarProxyEnLista && hayProxy) ? "Proxy→Directo" : (hayProxy ? "Directo→Proxy" : "Directo");
-      const maxPeticiones = hayProxy ? cola.length * 2 : cola.length;
-      msg.textContent = `Escaneando ${cola.length} canales (${modoOrden}, hasta ${maxPeticiones} peticiones, concurrencia 2)...`;
+      const modoOrden = (usarProxyEnLista && hayProxy)
+        ? `Proxy (${etiquetaRegionActual()})→Directo`
+        : (hayProxy ? `Directo→Proxy (${etiquetaRegionActual()})` : "Directo");
+      msg.textContent = `Escaneando ${cola.length} canales (${modoOrden}, concurrencia 2)...`;
 
       ultimoEscaneoMeta = {
         fechaHora: fechaHoraExacta(),
@@ -1534,10 +1681,10 @@
 
           let primero = null;
           let segundo = null;
+          let saltoRegional = null;
           const tieneProxy = Boolean(proxyEfectivo());
 
           if (usarProxyEnLista && tieneProxy) {
-            // Usuario eligió proxy → intenta proxy primero
             primero = await sondearUrl(canal.url, true, 8000);
             const falloProxy = primero.estado === "CORS"
               || primero.estado === "PROXY_DOWN"
@@ -1548,7 +1695,6 @@
               segundo = await sondearUrl(canal.url, false, 8000);
             }
           } else {
-            // Directo primero
             primero = await sondearUrl(canal.url, false, 8000);
             const falloRed = ["CORS/RED", "MIXED_CONTENT", "NET_ERR", "TIMEOUT"].includes(primero.http)
               || primero.estado === "TIMEOUT";
@@ -1565,31 +1711,47 @@
 
           const directo = (usarProxyEnLista && tieneProxy) ? segundo : primero;
           const viaProxy = (usarProxyEnLista && tieneProxy) ? primero : segundo;
-          const principal = segundo || primero;
+          let estadoFinal = combinarVeredicto(directo, viaProxy);
 
-          canal.estado = combinarVeredicto(directo, viaProxy);
-          canal.accion = sugerirAccion(canal.estado);
-          canal.http = segundo ? `${primero.http} → ${segundo.http}` : primero.http;
+          // Auto-salto de región si hay AUTH o WAF
+          if ((estadoFinal === "AUTH" || estadoFinal === "WAF") && autoRegionChk && autoRegionChk.checked && !cancelarEscaneo) {
+            saltoRegional = await intentarOtrasRegiones(canal.url, tieneProxy ? proxyEfectivo() : "", 8000);
+            if (saltoRegional) {
+              estadoFinal = "VIVO";
+              canal.proxyGanador = saltoRegional.proxyGanador;
+              canal.regionGanadora = saltoRegional.regionGanadora;
+            }
+          }
+
+          const principal = saltoRegional || segundo || primero;
+
+          canal.estado = estadoFinal;
+          canal.accion = saltoRegional ? `🌎 VIVO vía ${saltoRegional.regionGanadora}` : sugerirAccion(canal.estado);
+          canal.http = saltoRegional
+            ? `${primero.http} → ${saltoRegional.http}`
+            : (segundo ? `${primero.http} → ${segundo.http}` : primero.http);
           canal.latenciaMs = principal.latenciaMs;
-          canal.hacia = (viaProxy && viaProxy.hacia) || (directo && directo.hacia) || canal.url;
+          canal.hacia = (saltoRegional && saltoRegional.hacia) || (viaProxy && viaProxy.hacia) || (directo && directo.hacia) || canal.url;
           const probeConEstadoFinal = [directo, viaProxy].find(p => p && p.estado === canal.estado);
           canal.error = canal.estado === "VIVO"
             ? ""
             : ((probeConEstadoFinal && probeConEstadoFinal.error) || (principal.error || primero.error || ""));
           const probesFallidos = [directo, viaProxy].filter(p => p && p.estado !== canal.estado && p.estado !== "VIVO" && p.error);
-          canal.detalle = probesFallidos.length > 0 ? probesFallidos[0].error : "";
+          canal.detalle = saltoRegional
+            ? `Desbloqueado automáticamente saltando a ${saltoRegional.regionGanadora}`
+            : (probesFallidos.length > 0 ? probesFallidos[0].error : "");
           canal.fechaHora = primero.fechaHora;
-          canal.modo = segundo
-            ? ((usarProxyEnLista && tieneProxy) ? "Proxy→Directo" : "Directo→Proxy")
-            : ((usarProxyEnLista && tieneProxy) ? "Proxy HTTPS" : "Directo");
+          canal.modo = saltoRegional
+            ? `Proxy (${saltoRegional.regionGanadora})`
+            : (segundo
+                ? ((usarProxyEnLista && tieneProxy) ? "Proxy→Directo" : "Directo→Proxy")
+                : ((usarProxyEnLista && tieneProxy) ? `Proxy (${etiquetaRegionActual()})` : "Directo"));
           completados++;
 
           actualizarContadores();
           renderizarTarjetaUnica(canal);
 
           if (completados % 8 === 0) guardarEstadoLocalDebounced();
-
-          // Pausa anti-ban entre canales
           await new Promise(r => setTimeout(r, 250));
         }
       }
@@ -1683,8 +1845,8 @@
         btn.id = `canal-card-${c.id}`;
         btn.className = `item-canal st-${c.estado.toLowerCase()}`;
         btn.innerHTML = htmlTarjeta(c);
-        const preferirProxy = c.estado === "CORS" ? true : usarProxyEnLista;
-        btn.onclick = () => cargar(c.url, preferirProxy, c.nombre);
+        const preferirProxy = (c.estado === "CORS" || Boolean(c.proxyGanador)) ? true : usarProxyEnLista;
+        btn.onclick = () => cargar(c.url, preferirProxy, c.nombre, c.proxyGanador || null, c.regionGanadora || null);
         listaGrid.appendChild(btn);
       });
 
