@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v5.6.2</title>
+  <title>VGA TV · Panel Personal · v5.6.3</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1362,7 +1362,7 @@
       <p id="loginError" class="login-error" role="alert"></p>
 
       <button type="submit" class="login-btn">Ingresar</button>
-      <div class="login-ver">Acceso seguro · VGA TV v5.6.2</div>
+      <div class="login-ver">Acceso seguro · VGA TV v5.6.3</div>
     </form>
   </div>
 
@@ -1390,7 +1390,7 @@
         <div class="logo-esquina" role="img" aria-label="Logo VGA Fibra"></div>
         <div class="top-badges">
           <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-            v5.6.2
+            v5.6.3
           </button>
         </div>
       </div>
@@ -1447,7 +1447,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.6.2</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.6.3</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ver historial completo</button>
       </div>
@@ -1457,7 +1457,7 @@
     <!-- Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v5.6.2 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v5.6.3 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1517,7 +1517,7 @@
       <h3 id="bloqueadoTitulo">Este contenido está en Doble Play 50</h3>
       <p id="bloqueadoNombre" style="font-weight:600;"></p>
       <p id="bloqueadoDetalle" style="font-size:0.9em;opacity:0.85;"></p>
-      <p>Tú tienes Doble Play 30 - $330. Cámbiate al Total por $430 y desbloquea HBO, Sony y Zona VIP + Resiliencia Total.</p>
+      <p>Desde enero: Doble Play 30 $330. Desde enero: Doble Play 50 $430. Desbloquea HBO, Sony y Zona VIP + Resiliencia Total.</p>
       <div class="pin-actions">
         <button type="button" class="pin-btn-cancel" onclick="cerrarModalBloqueado()">Cerrar</button>
         <a id="bloqueadoWhatsapp" class="pin-btn-ok" href="#" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;">Quiero el Total por $100 más</a>
@@ -1541,7 +1541,7 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v5.6.2";
+    const VERSION_ACTUAL = "v5.6.3";
 
     const LOGOS_POR_NOMBRE = [
       {
@@ -1600,15 +1600,28 @@
 
     // Logos verificados por nombre normalizado (minúsculas y sin acentos). Solo se usan si el canal no trae logo propio.
     const LOGOS_OFICIALES = {
-      "estrellas": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Las_estrellas_logo.svg/512px-Las_estrellas_logo.svg.png",
+      "estrellas": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Las_Estrellas_logo_%282016%29.svg/512px-Las_Estrellas_logo_%282016%29.svg.png",
       "investigation discovery": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/InvestigationDiscoveryLogo2020.svg/512px-InvestigationDiscoveryLogo2020.svg.png"
     };
 
     const BITACORA_VERSIONES = [
       {
+        version: "v5.6.3",
+        estado: "Guía precargada al arrancar, barra de progreso que incluye la guía, promociones en la carga y reintentos de guía limitados.",
+        actual: true,
+        cambios: [
+          "La guía (EPG) se descarga al arrancar, en paralelo con la pestaña Principal.",
+          "La pantalla de carga espera la guía hasta 20 segundos; después se libera aunque falte.",
+          "La barra de progreso no llega a 100% hasta que la guía está lista.",
+          "La guía reintenta como máximo 3 veces por carga de página; después muestra 'Sin guía EPG' sin volver a bajarla.",
+          "La pantalla de carga muestra promociones que rotan mientras carga.",
+          "Compatible con Worker v2.4.3. No cambia el catálogo, los accesos ni el PIN."
+        ]
+      },
+      {
         version: "v5.6.2",
         estado: "PIN de Zona VIP validado con hash y botón de Ventas conectado a WhatsApp.",
-        actual: true,
+        actual: false,
         cambios: [
           "El PIN de Zona VIP ya no está escrito en el código; se valida contra un hash.",
           "El botón 'Quiero el Total por $100 más' abre WhatsApp de Ventas.",
@@ -2421,8 +2434,10 @@
     let canalAbiertoActual = null;
     let timerEpg = null;
 
+    const EPG_MAX_INTENTOS = 3;
     const epgStore = {
       loaded: false,
+      intentos: 0,
       loading: null,
       programMap: new Map(),
       displayToIds: new Map()
@@ -2741,13 +2756,9 @@
       return await new Response(stream).text();
     }
 
-    function indexarXmltv(xmlString) {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(xmlString, "application/xml");
-      if (doc.querySelector("parsererror")) {
-        throw new Error("XMLTV inválido");
-      }
-
+    // Convierte la guía por bloques de programas. Entre bloques cede el control al navegador,
+    // para que la barra y las promos de la pantalla de carga sigan avanzando durante la lectura.
+    async function indexarXmltv(xmlString) {
       const programMap = new Map();
       const displayToIds = new Map();
 
@@ -2758,38 +2769,69 @@
         displayToIds.get(key).add(channelId);
       }
 
-      const channels = doc.querySelectorAll("tv > channel");
-      channels.forEach((ch) => {
-        const id = (ch.getAttribute("id") || "").trim();
-        if (!id) return;
-        registrarAlias(id, id);
-        ch.querySelectorAll("display-name").forEach((dn) => {
-          registrarAlias(dn.textContent || "", id);
+      const inicioTv = xmlString.indexOf("<tv");
+      if (inicioTv < 0) {
+        throw new Error("XMLTV inválido");
+      }
+      const finAbreTv = xmlString.indexOf(">", inicioTv) + 1;
+      const finCierreTv = xmlString.lastIndexOf("</tv>");
+      const cuerpo = xmlString.slice(finAbreTv, finCierreTv > finAbreTv ? finCierreTv : xmlString.length);
+
+      // Cortes seguros: después de cada </programme> o </channel>, nunca a mitad de un elemento.
+      const cortes = [];
+      const reCorte = /<\/(programme|channel)>/g;
+      let coincidencia;
+      while ((coincidencia = reCorte.exec(cuerpo)) !== null) cortes.push(reCorte.lastIndex);
+
+      const ELEMENTOS_POR_BLOQUE = 1000;
+      const bloques = [];
+      let inicioBloque = 0;
+      for (let k = ELEMENTOS_POR_BLOQUE - 1; k < cortes.length; k += ELEMENTOS_POR_BLOQUE) {
+        bloques.push(cuerpo.slice(inicioBloque, cortes[k]));
+        inicioBloque = cortes[k];
+      }
+      bloques.push(cuerpo.slice(inicioBloque));
+
+      for (const bloque of bloques) {
+        if (!bloque.trim()) continue;
+        const doc = new DOMParser().parseFromString("<tv>" + bloque + "</tv>", "application/xml");
+        if (doc.querySelector("parsererror")) {
+          throw new Error("XMLTV inválido");
+        }
+
+        doc.querySelectorAll("tv > channel").forEach((ch) => {
+          const id = (ch.getAttribute("id") || "").trim();
+          if (!id) return;
+          registrarAlias(id, id);
+          ch.querySelectorAll("display-name").forEach((dn) => {
+            registrarAlias(dn.textContent || "", id);
+          });
         });
-      });
 
-      const programmes = doc.querySelectorAll("tv > programme");
-      programmes.forEach((pr) => {
-        const channelId = (pr.getAttribute("channel") || "").trim();
-        const start = parsearFechaXmltv(pr.getAttribute("start"));
-        const stop = parsearFechaXmltv(pr.getAttribute("stop"));
-        if (!channelId || !start) return;
+        doc.querySelectorAll("tv > programme").forEach((pr) => {
+          const channelId = (pr.getAttribute("channel") || "").trim();
+          const start = parsearFechaXmltv(pr.getAttribute("start"));
+          const stop = parsearFechaXmltv(pr.getAttribute("stop"));
+          if (!channelId || !start) return;
 
-        const titleEl = pr.querySelector("title");
-        const descEl = pr.querySelector("desc");
-        const catEl = pr.querySelector("category");
+          const titleEl = pr.querySelector("title");
+          const descEl = pr.querySelector("desc");
+          const catEl = pr.querySelector("category");
 
-        const progObj = {
-          start,
-          stop: stop || new Date(start.getTime() + 60 * 60000),
-          title: (titleEl && titleEl.textContent ? titleEl.textContent.trim() : "Programa sin título"),
-          desc: (descEl && descEl.textContent ? descEl.textContent.trim() : ""),
-          category: (catEl && catEl.textContent ? catEl.textContent.trim() : "")
-        };
+          const progObj = {
+            start,
+            stop: stop || new Date(start.getTime() + 60 * 60000),
+            title: (titleEl && titleEl.textContent ? titleEl.textContent.trim() : "Programa sin título"),
+            desc: (descEl && descEl.textContent ? descEl.textContent.trim() : ""),
+            category: (catEl && catEl.textContent ? catEl.textContent.trim() : "")
+          };
 
-        if (!programMap.has(channelId)) programMap.set(channelId, []);
-        programMap.get(channelId).push(progObj);
-      });
+          if (!programMap.has(channelId)) programMap.set(channelId, []);
+          programMap.get(channelId).push(progObj);
+        });
+
+        await new Promise((r) => setTimeout(r, 0));
+      }
 
       for (const [, list] of programMap.entries()) {
         list.sort((a, b) => a.start - b.start);
@@ -2809,6 +2851,9 @@
     async function asegurarEpgCargada() {
       if (epgStore.loaded) return true;
       if (epgStore.loading) return epgStore.loading;
+      // Límite de intentos por carga de página: la guía no se vuelve a bajar cada 30 s.
+      if (epgStore.intentos >= EPG_MAX_INTENTOS) return false;
+      epgStore.intentos++;
 
       epgStore.loading = (async () => {
         try {
@@ -2816,7 +2861,7 @@
           if (resXml.ok) {
             const txt = await conLimite(resXml.text(), 30000);
             await cederPantalla();
-            indexarXmltv(txt);
+            await indexarXmltv(txt);
             return true;
           }
         } catch (_) {}
@@ -2829,7 +2874,7 @@
               const buf = await conLimite(resGz.arrayBuffer(), 30000);
               const xmlText = await descomprimirGzip(buf);
               await cederPantalla();
-              indexarXmltv(xmlText);
+              await indexarXmltv(xmlText);
               return true;
             }
           } catch (_) {}
@@ -2840,7 +2885,7 @@
           if (resProxy.ok) {
             const txt = await conLimite(resProxy.text(), 30000);
             await cederPantalla();
-            indexarXmltv(txt);
+            await indexarXmltv(txt);
             return true;
           }
         } catch (_) {}
@@ -3193,6 +3238,7 @@
     // Textos de la capa de carga por pestaña.
     const NOMBRE_SECCION_CARGA = { recomendados: "Principal", plex: "VGA PLUS" };
     let cargasEnCurso = 0;
+    let arranqueEnCurso = false;
 
     // Muestra la capa de carga de arranque mientras se descarga una pestaña.
     function mostrarCargaInicial(detalle) {
@@ -3417,7 +3463,7 @@
           cache.recomendados = filtrarCanalesPorPaquete(catalogoBase, paqueteActivo);
           actualizarContadorPlan();
 
-          actualizarProgresoCarga(85, "Aplicando logotipos y cortina principal...");
+          actualizarProgresoCarga(75, "Aplicando logotipos y cortina principal...");
           sincronizarLogosCortina(cache.recomendados);
         } else if (seccion === "plex") {
           const paqueteActivo = obtenerPaqueteActivo();
@@ -3440,7 +3486,7 @@
           cache.plex = filtrarCanalesPorPaquete(catalogoPlex, paqueteActivo);
         }
 
-        actualizarProgresoCarga(100, "Listo para disfrutar.");
+        actualizarProgresoCarga(arranqueEnCurso ? 80 : 100, arranqueEnCurso ? "Pestaña Principal lista." : "Listo para disfrutar.");
         renderizar();
       } catch (e) {
         estado.textContent = "No se pudo cargar esta lista.";
@@ -3656,7 +3702,7 @@
         enlace.title = WHATSAPP_VENTAS ? "" : "Número de Ventas pendiente de configurar";
         enlace.style.opacity = WHATSAPP_VENTAS ? "1" : "0.6";
         enlace.href = WHATSAPP_VENTAS
-          ? `https://wa.me/${WHATSAPP_VENTAS}?text=${encodeURIComponent("Hola, quiero cambiarme al Doble Play 50 por $430 al mes.")}`
+          ? `https://wa.me/${WHATSAPP_VENTAS}?text=${encodeURIComponent("Hola, quiero cambiarme al Doble Play 50 por $430 al mes, desde enero.")}`
           : "#";
       }
       modalB.classList.add("activo");
@@ -3846,17 +3892,70 @@
       }
     }
 
+    // Precarga de arranque: la guía baja en paralelo con la Principal. Tope de espera y promociones en la carga.
+    const TOPE_ESPERA_GUIA_MS = 20000;
+    const PROMO_INTERVALO_CARGA_MS = 5000;
+    const PROMOS_CARGA = [
+      "Bienvenido a Doble Play.",
+      "En enero, Doble Play mejora: +10 Mbps. $330: 30 Mbps, VGA-TV Esencial. $430: 50 Mbps, VGA-TV Premium.",
+      "Por qué sube: En enero, tu internet tendrá Doble Respaldo. Si una conexión falla, entra la otra. Menos cortes. VGA respalda nodos y equipos críticos con baterías. Si tu casa tiene respaldo, tu servicio sigue. VGA, una red más resiliente.",
+      "Apps premium incluidas desde Mi VGA."
+    ];
+    let promoTimer = null;
+    let promoEl = null;
+
+    function iniciarPromosCarga() {
+      if (promoEl) return;
+      const caja = document.querySelector("#cargaInicial .carga-caja");
+      const titulo = caja ? caja.querySelector(".carga-titulo") : null;
+      if (!titulo) return;
+      let indice = 0;
+      promoEl = document.createElement("p");
+      promoEl.className = "carga-detalle";
+      promoEl.textContent = PROMOS_CARGA[0];
+      titulo.insertAdjacentElement("afterend", promoEl);
+      promoTimer = setInterval(() => {
+        indice = (indice + 1) % PROMOS_CARGA.length;
+        if (promoEl) promoEl.textContent = PROMOS_CARGA[indice];
+      }, PROMO_INTERVALO_CARGA_MS);
+    }
+
+    function detenerPromosCarga() {
+      if (promoTimer) clearInterval(promoTimer);
+      promoTimer = null;
+      if (promoEl) promoEl.remove();
+      promoEl = null;
+    }
+
+    // Espera la guía con tope. Devuelve "ok", "fallo" o "tope".
+    function esperarGuiaConTope(promesa, ms) {
+      let temporizador = null;
+      const tope = new Promise((resolve) => {
+        temporizador = setTimeout(() => resolve("tope"), ms);
+      });
+      return Promise.race([promesa.then((ok) => (ok ? "ok" : "fallo")), tope]).finally(() => clearTimeout(temporizador));
+    }
+
     async function iniciarPanel() {
       mostrarCargaInicial("Preparando tu panel...");
+      iniciarPromosCarga();
       cargasEnCurso++;
+      arranqueEnCurso = true;
       try {
         if (!(await comprobarSesionServidor())) return;
         refrescarUrlsConToken();
         iniciarCortinaAuto();
-        // La guía (EPG) no se descarga al iniciar: se carga al abrir una cartelera (ver actualizarCarteleraModal).
-        // La capa de carga solo espera la pestaña Principal.
+        // La guía se descarga en paralelo con la Principal y el tope de espera cuenta desde el arranque.
+        const guia = esperarGuiaConTope(asegurarEpgCargada().catch(() => false), TOPE_ESPERA_GUIA_MS);
         await cargarSeccion("recomendados");
+        arranqueEnCurso = false;
+        if (!epgStore.loaded) actualizarProgresoCarga(90, "Sincronizando guía de programas...");
+        const resultado = await guia;
+        // Solo llega a 100% si la guía quedó lista. Si falla o se agota el tope, se libera sin llegar a 100%.
+        if (resultado === "ok") actualizarProgresoCarga(100, "Listo para disfrutar.");
       } finally {
+        arranqueEnCurso = false;
+        detenerPromosCarga();
         if (--cargasEnCurso === 0) ocultarCargaInicial();
       }
     }
