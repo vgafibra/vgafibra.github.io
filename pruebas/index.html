@@ -721,6 +721,9 @@
     const PATRON_PARAM_TOKEN = /^(jwt|token|access_?token|id_?token|auth|authorization|bearer|api_?key|key|hdnts|hdnea|hdntl)$/i;
     const PATRON_PARAM_FIRMA = /^(hmac|sig|signature|policy|key-pair-id|expires|exp|expiry|x-amz-expires)$/i;
     const PATRON_JWT = /eyJ[A-Za-z0-9_-]{10,}/;
+    // Cuerpo típico de un proveedor con sesión caducada (aunque el código HTTP sea 200, 401 o 403)
+    const PATRON_SESION_CADUCADA = /SESION_INVALIDA|sesi[oó]n\s+expir|vuelve\s+a\s+ingresar|session\s+expired|invalid\s+session/i;
+    const DETALLE_SESION_CADUCADA = "Sesión expirada en el proveedor (SESION_INVALIDA): no se arregla con región ni token; vuelve a ingresar o pide una URL nueva";
 
     // Devuelve { tieneToken, tipo, pistas } a partir del query string y la ruta
     function detectarPistasAuth(url) {
@@ -762,18 +765,23 @@
     }
 
     // Etiqueta corta del submotivo ("" si el estado no lo tiene)
-    function etiquetaSubEstado(estado, url) {
-      if (estado === "AUTH") return subdiagnosticoAuth(url).corto;
+    function etiquetaSubEstado(estado, url, error = "") {
+      if (estado === "AUTH") {
+        return (error || "").includes(DETALLE_SESION_CADUCADA) ? "Sesión expirada" : subdiagnosticoAuth(url).corto;
+      }
       if (estado === "DRM") return "JWT/HMAC no aplica";
       return "";
     }
 
-    function etiquetaExportEstado(estado, url) {
-      const sub = etiquetaSubEstado(estado, url);
+    function etiquetaExportEstado(estado, url, error = "") {
+      const sub = etiquetaSubEstado(estado, url, error);
       return sub ? `${estado} (${sub})` : estado;
     }
 
-    function sugerirAccion(estado, url = "") {
+    function sugerirAccion(estado, url = "", error = "") {
+      if (estado === "AUTH" && (error || "").includes(DETALLE_SESION_CADUCADA)) {
+        return "🔁 Vuelve a ingresar en el proveedor o pide una URL nueva; cambiar de región no lo arregla";
+      }
       if (estado === "AUTH") {
         return detectarPistasAuth(url).tieneToken
           ? "🔑 Renueva token/firma (posible JWT/HMAC vencido o inválido); si sospechas geobloqueo, prueba otra región"
@@ -819,7 +827,7 @@
 
     function setVeredicto(estado, textoError = null, claseError = "") {
       diagState.estado = estado;
-      diagState.accion = sugerirAccion(estado, diagState.urlOriginal);
+      diagState.accion = sugerirAccion(estado, diagState.urlOriginal, textoError !== null ? textoError : diagState.error);
       diagBadge.className = "badge " + estado.toLowerCase();
       const etiquetas = {
         IDLE: "EN ESPERA",
@@ -986,7 +994,12 @@
         let errorFinal = evalHttp.motivo;
         let claseFinal = evalHttp.clase;
 
-        if (estadoFinal === "AUTH") {
+        // Sesión caducada en el proveedor: el cuerpo lo dice aunque el código sea 401/403, o 200 con JSON en vez de M3U
+        if (PATRON_SESION_CADUCADA.test(texto) && (estadoFinal === "AUTH" || estadoFinal === "MANIFEST_ERR")) {
+          estadoFinal = "AUTH";
+          errorFinal = `HTTP ${res.status}: ${DETALLE_SESION_CADUCADA}`;
+          claseFinal = "warn";
+        } else if (estadoFinal === "AUTH") {
           errorFinal += ` · ${subdiagnosticoAuth(urlOriginal).largo}`;
         }
 
@@ -1117,7 +1130,7 @@
 
     function pintarDiagnosticoActual() {
       setVeredicto(diagState.estado, diagState.error, claseTextoEstado(diagState.estado));
-      const subEstado = etiquetaSubEstado(diagState.estado, diagState.urlOriginal);
+      const subEstado = etiquetaSubEstado(diagState.estado, diagState.urlOriginal, diagState.error);
       dHttp.textContent = `${diagState.modo || "—"} · ${diagState.http} · ${diagState.latencia}${subEstado ? ` · ${diagState.estado} · ${subEstado}` : ""}`;
       dHora.textContent = diagState.fechaHora || "—";
       dManifiesto.textContent = diagState.manifiestoInfo || "—";
@@ -1415,7 +1428,7 @@
 
     function lineaParaClaudia(estado, nombre, http, hacia, error, accion, url = "") {
       const limpio = (s) => String(s || "N/A").replace(/\s+/g, " ").trim();
-      return `[${etiquetaExportEstado(estado, url)}] ${limpio(nombre)} | ${limpio(http)} | ${limpio(accion || sugerirAccion(estado, url))} | Hacia: ${limpio(hacia)} | Error: ${limpio(error)}`;
+      return `[${etiquetaExportEstado(estado, url, error)}] ${limpio(nombre)} | ${limpio(http)} | ${limpio(accion || sugerirAccion(estado, url, error))} | Hacia: ${limpio(hacia)} | Error: ${limpio(error)}`;
     }
 
     function copiarAlPortapapeles(texto, mensajeOk) {
@@ -1451,7 +1464,7 @@
         `Hacia: ${diagState.hacia}`,
         `Stream: ${diagState.streamInfo} (Frags OK: ${diagState.fragsOk})`,
         `Error/Código: ${diagState.error}`,
-        `Submotivo: ${etiquetaSubEstado(diagState.estado, diagState.urlOriginal) || "—"}`
+        `Submotivo: ${etiquetaSubEstado(diagState.estado, diagState.urlOriginal, diagState.error) || "—"}`
       ].join("\n");
       copiarAlPortapapeles(resumen, "Tripas copiadas al portapapeles.");
     }
@@ -1796,7 +1809,7 @@
           const principal = saltoRegional || segundo || primero;
 
           canal.estado = estadoFinal;
-          canal.accion = saltoRegional ? `🌎 VIVO vía ${saltoRegional.regionGanadora}` : sugerirAccion(canal.estado, canal.url);
+          canal.accion = saltoRegional ? `🌎 VIVO vía ${saltoRegional.regionGanadora}` : sugerirAccion(canal.estado, canal.url, ([directo, viaProxy].find(p => p && p.estado === canal.estado) || {}).error);
           canal.http = saltoRegional
             ? `${primero.http} → ${saltoRegional.http}`
             : (segundo ? `${primero.http} → ${segundo.http}` : primero.http);
@@ -1870,7 +1883,7 @@
       const metaTop = c.http
         ? `${c.modo || "Directo"} · ${c.http}${c.latenciaMs !== null ? ` · ${c.latenciaMs}ms` : ""}${c.fechaHora ? ` · ${c.fechaHora.slice(11)}` : ""}`
         : "Sin probar";
-      const subEst = etiquetaSubEstado(c.estado, c.url);
+      const subEst = etiquetaSubEstado(c.estado, c.url, c.error);
       const subTxt = subEst
         ? ` <span class="m-sub${c.estado === "DRM" ? " drm" : ""}">${escapeHtml(`${c.estado} · ${subEst}`)}</span>`
         : "";
