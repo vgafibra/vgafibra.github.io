@@ -2756,13 +2756,9 @@
       return await new Response(stream).text();
     }
 
-    function indexarXmltv(xmlString) {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(xmlString, "application/xml");
-      if (doc.querySelector("parsererror")) {
-        throw new Error("XMLTV inválido");
-      }
-
+    // Convierte la guía por bloques de programas. Entre bloques cede el control al navegador,
+    // para que la barra y las promos de la pantalla de carga sigan avanzando durante la lectura.
+    async function indexarXmltv(xmlString) {
       const programMap = new Map();
       const displayToIds = new Map();
 
@@ -2773,38 +2769,69 @@
         displayToIds.get(key).add(channelId);
       }
 
-      const channels = doc.querySelectorAll("tv > channel");
-      channels.forEach((ch) => {
-        const id = (ch.getAttribute("id") || "").trim();
-        if (!id) return;
-        registrarAlias(id, id);
-        ch.querySelectorAll("display-name").forEach((dn) => {
-          registrarAlias(dn.textContent || "", id);
+      const inicioTv = xmlString.indexOf("<tv");
+      if (inicioTv < 0) {
+        throw new Error("XMLTV inválido");
+      }
+      const finAbreTv = xmlString.indexOf(">", inicioTv) + 1;
+      const finCierreTv = xmlString.lastIndexOf("</tv>");
+      const cuerpo = xmlString.slice(finAbreTv, finCierreTv > finAbreTv ? finCierreTv : xmlString.length);
+
+      // Cortes seguros: después de cada </programme> o </channel>, nunca a mitad de un elemento.
+      const cortes = [];
+      const reCorte = /<\/(programme|channel)>/g;
+      let coincidencia;
+      while ((coincidencia = reCorte.exec(cuerpo)) !== null) cortes.push(reCorte.lastIndex);
+
+      const ELEMENTOS_POR_BLOQUE = 1000;
+      const bloques = [];
+      let inicioBloque = 0;
+      for (let k = ELEMENTOS_POR_BLOQUE - 1; k < cortes.length; k += ELEMENTOS_POR_BLOQUE) {
+        bloques.push(cuerpo.slice(inicioBloque, cortes[k]));
+        inicioBloque = cortes[k];
+      }
+      bloques.push(cuerpo.slice(inicioBloque));
+
+      for (const bloque of bloques) {
+        if (!bloque.trim()) continue;
+        const doc = new DOMParser().parseFromString("<tv>" + bloque + "</tv>", "application/xml");
+        if (doc.querySelector("parsererror")) {
+          throw new Error("XMLTV inválido");
+        }
+
+        doc.querySelectorAll("tv > channel").forEach((ch) => {
+          const id = (ch.getAttribute("id") || "").trim();
+          if (!id) return;
+          registrarAlias(id, id);
+          ch.querySelectorAll("display-name").forEach((dn) => {
+            registrarAlias(dn.textContent || "", id);
+          });
         });
-      });
 
-      const programmes = doc.querySelectorAll("tv > programme");
-      programmes.forEach((pr) => {
-        const channelId = (pr.getAttribute("channel") || "").trim();
-        const start = parsearFechaXmltv(pr.getAttribute("start"));
-        const stop = parsearFechaXmltv(pr.getAttribute("stop"));
-        if (!channelId || !start) return;
+        doc.querySelectorAll("tv > programme").forEach((pr) => {
+          const channelId = (pr.getAttribute("channel") || "").trim();
+          const start = parsearFechaXmltv(pr.getAttribute("start"));
+          const stop = parsearFechaXmltv(pr.getAttribute("stop"));
+          if (!channelId || !start) return;
 
-        const titleEl = pr.querySelector("title");
-        const descEl = pr.querySelector("desc");
-        const catEl = pr.querySelector("category");
+          const titleEl = pr.querySelector("title");
+          const descEl = pr.querySelector("desc");
+          const catEl = pr.querySelector("category");
 
-        const progObj = {
-          start,
-          stop: stop || new Date(start.getTime() + 60 * 60000),
-          title: (titleEl && titleEl.textContent ? titleEl.textContent.trim() : "Programa sin título"),
-          desc: (descEl && descEl.textContent ? descEl.textContent.trim() : ""),
-          category: (catEl && catEl.textContent ? catEl.textContent.trim() : "")
-        };
+          const progObj = {
+            start,
+            stop: stop || new Date(start.getTime() + 60 * 60000),
+            title: (titleEl && titleEl.textContent ? titleEl.textContent.trim() : "Programa sin título"),
+            desc: (descEl && descEl.textContent ? descEl.textContent.trim() : ""),
+            category: (catEl && catEl.textContent ? catEl.textContent.trim() : "")
+          };
 
-        if (!programMap.has(channelId)) programMap.set(channelId, []);
-        programMap.get(channelId).push(progObj);
-      });
+          if (!programMap.has(channelId)) programMap.set(channelId, []);
+          programMap.get(channelId).push(progObj);
+        });
+
+        await new Promise((r) => setTimeout(r, 0));
+      }
 
       for (const [, list] of programMap.entries()) {
         list.sort((a, b) => a.start - b.start);
@@ -2834,7 +2861,7 @@
           if (resXml.ok) {
             const txt = await conLimite(resXml.text(), 30000);
             await cederPantalla();
-            indexarXmltv(txt);
+            await indexarXmltv(txt);
             return true;
           }
         } catch (_) {}
@@ -2847,7 +2874,7 @@
               const buf = await conLimite(resGz.arrayBuffer(), 30000);
               const xmlText = await descomprimirGzip(buf);
               await cederPantalla();
-              indexarXmltv(xmlText);
+              await indexarXmltv(xmlText);
               return true;
             }
           } catch (_) {}
@@ -2858,7 +2885,7 @@
           if (resProxy.ok) {
             const txt = await conLimite(resProxy.text(), 30000);
             await cederPantalla();
-            indexarXmltv(txt);
+            await indexarXmltv(txt);
             return true;
           }
         } catch (_) {}
