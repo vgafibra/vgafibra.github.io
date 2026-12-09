@@ -507,7 +507,7 @@
 
   <script>
     const PROXY_URL_DEFAULT = "https://vga-proxy.acostaenn.workers.dev";
-    const STORAGE_KEY = "vga_tv_probador_ultimo_reporte_v5";
+    const STORAGE_KEY = "vga_tv_probador_ultimo_reporte_v8";
     const ESTADOS_FALLO = [
       "CORS", "AUTH", "RATE", "WAF", "GONE", "SERVER",
       "CODEC", "MANIFEST_ERR", "DRM", "PROXY_DOWN", "TIMEOUT"
@@ -931,8 +931,11 @@
       if (directo && directo.http === "TIMEOUT" && (!viaProxy || viaProxy.http === "TIMEOUT")) {
         return "TIMEOUT";
       }
-      if (viaProxy && (viaProxy.http === "NET_ERR" || viaProxy.http === "TIMEOUT")) {
+      if (viaProxy && viaProxy.http === "NET_ERR") {
         return "PROXY_DOWN";
+      }
+      if (viaProxy && viaProxy.http === "TIMEOUT") {
+        return "TIMEOUT";
       }
       if (directo && directo.http === "MIXED_CONTENT") return "CORS";
       return "CORS";
@@ -1049,6 +1052,12 @@
           setVeredicto(res.estado, res.error, res.clase);
           pintarDiagnosticoActual();
           guardarEstadoLocal();
+          const definitivos = ["DRM", "AUTH", "GONE", "WAF", "MANIFEST_ERR", "PROXY_DOWN"];
+          if (definitivos.includes(res.estado) && hls) {
+            addLog(`HLS.js detenido: veredicto ${res.estado} ya determinado por sondeo.`);
+            hls.destroy();
+            hls = null;
+          }
         } else {
           if (diagState.estado === "PROBANDO") {
             setVeredicto("PROBANDO", "Manifiesto OK. Esperando primer fragmento de video...", "");
@@ -1563,8 +1572,12 @@
           canal.http = segundo ? `${primero.http} → ${segundo.http}` : primero.http;
           canal.latenciaMs = principal.latenciaMs;
           canal.hacia = (viaProxy && viaProxy.hacia) || (directo && directo.hacia) || canal.url;
-          canal.error = canal.estado === "VIVO" ? "" : (principal.error || primero.error || "");
-          canal.detalle = (directo && directo.error) ? directo.error : (primero.error || "");
+          const probeConEstadoFinal = [directo, viaProxy].find(p => p && p.estado === canal.estado);
+          canal.error = canal.estado === "VIVO"
+            ? ""
+            : ((probeConEstadoFinal && probeConEstadoFinal.error) || (principal.error || primero.error || ""));
+          const probesFallidos = [directo, viaProxy].filter(p => p && p.estado !== canal.estado && p.estado !== "VIVO" && p.error);
+          canal.detalle = probesFallidos.length > 0 ? probesFallidos[0].error : "";
           canal.fechaHora = primero.fechaHora;
           canal.modo = segundo
             ? ((usarProxyEnLista && tieneProxy) ? "Proxy→Directo" : "Directo→Proxy")
