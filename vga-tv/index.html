@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VGA TV · Panel Personal · v5.6.3</title>
+  <title>VGA TV · Panel Personal · v5.7.0</title>
   <meta name="theme-color" content="#0a0e27" />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
@@ -1338,6 +1338,68 @@
         padding: 5px 10px;
       }
     }
+    /* ===== Ajustes de estética (solo CSS, sin cambios de funcionamiento) ===== */
+
+    /* Foco visible para teclado; no cambia el aspecto con mouse ni con toque */
+    :focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 3px;
+    }
+    .buscador:focus-visible,
+    .login-field input:focus-visible,
+    .pin-input:focus-visible {
+      outline-offset: 0;
+    }
+
+    @media (max-width: 600px) {
+      /* Encabezado: la decoración no tapa el badge de versión */
+      .hero-star { display: none; }
+
+      /* Barra de sesión: "Salir" queda a la derecha en la misma fila cuando hay espacio */
+      .user-session-bar { justify-content: flex-start; }
+      .user-pill { min-height: 30px; }
+      .btn-salir {
+        margin-left: auto;
+        min-height: 36px;
+        padding: 8px 16px;
+      }
+
+      /* Carrusel: flechas a los lados de la pista (no sobre las tarjetas), con área de toque de 40 px */
+      .curtain-stage { gap: 6px; container-type: inline-size; --cw: min(250px, calc(100cqi - 92px)); }
+      .curtain-track {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+        /* La tarjeta ocupa el ancho de la pista en pantallas angostas y queda centrada */
+        padding: 10px calc((100cqi - 92px - var(--cw)) / 2);
+      }
+      .curtain-card { flex: 0 0 var(--cw); }
+      .curtain-arrow {
+        position: static;
+        transform: none;
+        flex: 0 0 40px;
+        width: 40px;
+        height: 40px;
+      }
+      .curtain-arrow:hover { transform: none; }
+      .curtain-arrow.prev,
+      .curtain-arrow.next { left: auto; right: auto; }
+
+      /* Pestañas y chips con área de toque cómoda */
+      .tab-btn { min-height: 44px; padding: 10px 16px; }
+      .curtain-pill { min-height: 40px; }
+    }
+
+    /* Quien desactiva animaciones en su sistema ve la página estática */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .snowflake { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -1362,7 +1424,7 @@
       <p id="loginError" class="login-error" role="alert"></p>
 
       <button type="submit" class="login-btn">Ingresar</button>
-      <div class="login-ver">Acceso seguro · VGA TV v5.6.3</div>
+      <div class="login-ver">Acceso seguro · VGA TV v5.7.0</div>
     </form>
   </div>
 
@@ -1390,7 +1452,7 @@
         <div class="logo-esquina" role="img" aria-label="Logo VGA Fibra"></div>
         <div class="top-badges">
           <button id="badgeVersion" type="button" class="version-pill" onclick="irABitacora()" title="Ver bitácora de versiones">
-            v5.6.3
+            v5.7.0
           </button>
         </div>
       </div>
@@ -1447,7 +1509,7 @@
       <div class="changelog-header">
         <div class="changelog-title-wrap">
           <h2 class="changelog-title">📋 Bitácora de Cambios</h2>
-          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.6.3</span>
+          <span id="bitacoraBadgeActual" class="changelog-current-badge">EN CURSO · v5.7.0</span>
         </div>
         <button id="btnToggleBitacora" type="button" class="changelog-toggle" onclick="toggleBitacora()">Ver historial completo</button>
       </div>
@@ -1457,7 +1519,7 @@
     <!-- Footer festivo -->
     <div class="footer-nav">
       <span class="festivo-tit">🎄 ¡Felices Fiestas! 🎁</span>
-      <span id="footerVersion">VGA TV · Panel Personal · Versión v5.6.3 · Con el poder de la fibra óptica</span>
+      <span id="footerVersion">VGA TV · Panel Personal · Versión v5.7.0 · Con el poder de la fibra óptica</span>
     </div>
   </div>
 
@@ -1541,7 +1603,7 @@
   </div>
 
   <script>
-    const VERSION_ACTUAL = "v5.6.3";
+    const VERSION_ACTUAL = "v5.7.0";
 
     const LOGOS_POR_NOMBRE = [
       {
@@ -1606,9 +1668,22 @@
 
     const BITACORA_VERSIONES = [
       {
+        version: "v5.7.0",
+        estado: "Ajustes de estética: foco visible, botones más cómodos en celular y carrusel con flechas a los lados. Sin cambios de funcionamiento.",
+        actual: true,
+        cambios: [
+          "Foco visible con el teclado en botones, pestañas y campos.",
+          "En celular, las pestañas y los chips tienen un área de toque más grande (44 px y 40 px).",
+          "En celular, las flechas del carrusel quedan a los lados de la tarjeta y no tapan el canal.",
+          "En celular, la decoración del encabezado no tapa el badge de versión y el botón Salir queda a la derecha de la barra de sesión.",
+          "Con animaciones reducidas activadas en el sistema, la página se ve estática.",
+          "Sin cambios en el catálogo, los paquetes, el PIN de Zona VIP ni la conexión. Compatible con Worker v2.6.0."
+        ]
+      },
+      {
         version: "v5.6.3",
         estado: "Guía precargada al arrancar, barra de progreso que incluye la guía, promociones en la carga y reintentos de guía limitados.",
-        actual: true,
+        actual: false,
         cambios: [
           "La guía (EPG) se descarga al arrancar, en paralelo con la pestaña Principal.",
           "La pantalla de carga espera la guía hasta 20 segundos; después se libera aunque falte.",
