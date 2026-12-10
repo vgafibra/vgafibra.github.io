@@ -1,4 +1,4 @@
-const CACHE_NAME = "vga-tv-app-v5.2.0";
+const CACHE_NAME = "vga-tv-app-v5.2.1";
 const SHELL_FILES = [
   "./",
   "./index.html",
