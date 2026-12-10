@@ -536,7 +536,12 @@ textarea.inp{
     .acc-body { margin-top: 14px; }
     .acc-head-row .ref { min-height: 44px; }
       #accNota:empty { display: none; }
-  </style>
+  /* Control de VGA TV (v14) */
+.tv-msg{font-size:13px;line-height:1.5;text-align:center;margin:0;border-radius:var(--r-sm);display:none}
+.tv-msg.show{display:block;padding:9px 12px;margin-top:12px}
+.tv-msg.ok{color:#6ee7b7;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3)}
+.tv-msg.err{color:#fca5a5;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3)}
+</style>
 </head>
 <body>
 <div class="bar"></div>
@@ -616,6 +621,30 @@ textarea.inp{
           <button class="btn b-in" data-acc="perfil" type="button">⚡ Cambiar plan</button>
         </div>
         <p class="nota" id="accNota"></p>
+      </div>
+    </section>
+
+    <section class="card" id="tvCard">
+      <div class="hdr"><h2>Control de VGA TV</h2><button class="ref" id="tvRef" type="button">↻ Actualizar TV</button></div>
+      <div class="ficha" id="tvFicha"><div class="f-nota">Elige una red para ver su TV.</div></div>
+      <p class="tv-msg" id="tvMsg" role="status"></p>
+
+      <div class="acts">
+        <label for="tvPaquete">Paquete de TV</label>
+        <div class="acts-row">
+          <select id="tvPaquete" disabled>
+            <option value="doble_play">Doble Play</option>
+            <option value="doble_plus">Doble Plus</option>
+          </select>
+          <button class="btn b-in" id="tvGuardar" type="button" disabled>💾 Guardar paquete</button>
+        </div>
+        <button class="btn b-sus" id="tvEstado" type="button" disabled>⛔ Suspender TV</button>
+        <label>Internet y TV juntos</label>
+        <div class="acts-row">
+          <button class="btn b-sus" id="tvSuspTodo" type="button" disabled>⛔ Suspender todo</button>
+          <button class="btn b-pago" id="tvRestTodo" type="button" disabled>🔄 Restaurar todo</button>
+        </div>
+        <p class="nota" id="tvNota"></p>
       </div>
     </section>
 
@@ -764,7 +793,7 @@ textarea.inp{
   /* Pega aquí la URL /exec de tu "VGA Router API" (no es secreta). */
   var API = "https://script.google.com/macros/s/AKfycbwV_UOnBhlZ2fwap9at7k0pevGSrzj5p6L2c3bl1LOJFPTkkG9CPwsm91mZYmfCK9KS/exec";
 
-  var PANEL_VERSION = 'v13';
+  var PANEL_VERSION = 'v14';
   var API_ESPERADA  = 'VGA-API v12-TV';
   var LATIDO_MIN    = 3;   // el router pide órdenes cada minuto: más de 3 min sin pedirlas = nodo sin respuesta
   var DESC_MIN      = 5;   // desconexiones de menos de 5 min no se muestran
@@ -842,6 +871,12 @@ textarea.inp{
 
   /* Bitácora: cada versión del panel y lo que cambió */
   var BITACORA = [
+    { v: '14', fecha: '10/12/2026', api: 'v12-TV', cambios: [
+      'Tarjeta “Control de VGA TV” en el detalle de cada red: usuario, paquete, estado y si tiene contraseña.',
+      'Desde la tarjeta: guardar el paquete de TV, suspender o activar la TV, y suspender o restaurar internet y TV juntos.',
+      'Cada acción muestra si salió bien o qué falló, y vuelve a leer la TV desde el servidor.',
+      'Requiere la API v12-TV (Apps Script v13 con TV_PANEL_KEY).'
+    ] },
     { v: '13', fecha: '05/12/2026', api: 'v11', cambios: [
       'Al mandar una orden aparece una ventana con el logo, la petición y tres pasos: enviada, tomada por el router y aplicada en la red.',
       'Si el router no toma la orden en 90 segundos, la ventana lo avisa. Puedes cerrarla: la orden sigue su curso.'
@@ -991,6 +1026,7 @@ textarea.inp{
   }
 
   function mostrarPanel(v) {
+    if (v) tvCargar($('red').value);
     $('vCargando').classList.add('hidden');
     $('vLogin').classList.toggle('hidden', v);
     $('vPanel').classList.toggle('hidden', !v);
@@ -1435,6 +1471,167 @@ textarea.inp{
     });
   }
 
+  /* ---------- Control de VGA TV (v14): tarjeta de TV en el detalle de cada red ----------
+   * Lee la TV con la acción "cliente" y la cambia con tv_paquete, tv_estado, suspender_todo y restaurar_todo.
+   * Todo pasa por el Apps Script con la clave de administrador que ya capturaste al entrar. */
+  var PAQUETES_TV = { doble_play: 'Doble Play', doble_plus: 'Doble Plus' };
+  var tv = { red: '', datos: null, error: '', cargando: false };
+
+  function tvMsg(texto, tipo) {
+    var el = $('tvMsg');
+    el.textContent = texto || '';
+    el.className = 'tv-msg' + (texto ? ' show ' + (tipo === 'err' ? 'err' : 'ok') : '');
+  }
+
+  function tvPintar() {
+    var red = $('red').value, d = tv.datos, el = $('tvFicha');
+    var bloq = !!SOLO_PERFIL[red];
+    var ocupado = !red || tv.cargando || state.ocupado;
+    var sinDatos = !d || !!tv.error;
+
+    if (!red) el.innerHTML = '<div class="f-nota">Elige una red para ver su TV.</div>';
+    else if (tv.cargando) el.innerHTML = '<div class="f-nota">Consultando la TV de ' + esc(red) + '…</div>';
+    else if (tv.error) el.innerHTML = '<div class="f-nota">No pude leer la TV de ' + esc(red) + ': ' + esc(tv.error) + '</div>';
+    else if (!d) el.innerHTML = '<div class="f-nota">' + esc(red) + ' no tiene cuenta de TV.</div>';
+    else el.innerHTML =
+      '<div class="f-cel"><span>Usuario TV</span><b>' + esc(d.usuario) + '</b></div>' +
+      '<div class="f-cel"><span>Paquete</span><b>' + esc(PAQUETES_TV[d.paquete] || d.paquete || '—') + '</b></div>' +
+      '<div class="f-cel ' + (d.activa ? 'ok' : 'debe') + '"><span>Estado</span><b>' + (d.activa ? 'Activa' : 'Suspendida') + '</b></div>' +
+      '<div class="f-cel"><span>Contraseña</span><b>' + (d.tiene_contrasena ? 'Sí' : 'No') + '</b></div>';
+
+    if (d && PAQUETES_TV[d.paquete]) $('tvPaquete').value = d.paquete;
+    $('tvPaquete').disabled = ocupado || sinDatos;
+    $('tvGuardar').disabled = ocupado || sinDatos;
+    $('tvEstado').disabled  = ocupado || sinDatos || bloq;
+    if (!$('tvEstado').dataset.orig) {   // no tocar el botón mientras muestra su “cargando”
+      $('tvEstado').className   = 'btn ' + (d && d.activa === false ? 'b-pago' : 'b-sus');
+      $('tvEstado').textContent = d && d.activa === false ? '✅ Activar TV' : '⛔ Suspender TV';
+    }
+    var todoOff = ocupado || bloq || !!tv.error;
+    $('tvSuspTodo').disabled = todoOff;
+    $('tvRestTodo').disabled = todoOff;
+
+    var nota = '';
+    if (bloq) nota = red + ' solo admite cambio de paquete de TV: no se suspende ni restaura.';
+    else if (red && !tv.cargando && !tv.error && !d) nota = 'Sin cuenta de TV: suspender o restaurar todo afecta solo internet.';
+    $('tvNota').textContent = nota;
+  }
+
+  /* Carga la TV de una red desde el servidor. Si el usuario cambia de red mientras tanto, la respuesta vieja se descarta. */
+  function tvCargar(red) {
+    red = red || '';
+    tv.red = red; tv.datos = null; tv.error = ''; tv.cargando = !!red;
+    tvPintar();
+    if (!red) return Promise.resolve(false);
+    return api({ accion: 'cliente', red: red }).then(function (res) {
+      if (tv.red !== red) return false;
+      tv.cargando = false;
+      if (!res || !res.ok) {
+        if (res && res.auth) { sesionExpirada(res.error); return false; }
+        tv.error = (res && res.error) || 'No se pudo consultar la TV.';
+      } else if (res.tv_error) {
+        tv.error = res.tv_error;
+      } else {
+        tv.datos = res.tv || null;
+      }
+      tvPintar();
+      return true;
+    }).catch(function (err) {
+      if (tv.red !== red) return false;
+      tv.cargando = false;
+      tv.error = mensajeError(err);
+      tvPintar();
+      return false;
+    });
+  }
+
+  /* Envía una acción de TV. Si sale bien, actualiza el panel y vuelve a leer la TV; si no, muestra el motivo. */
+  function tvEnviar(datos, btn, etiqueta, okTxt) {
+    if (state.ocupado) { toast('Espera, hay una operación en curso.', 'info'); return Promise.resolve(false); }
+    state.ocupado = true;
+    tvMsg('', 'ok');
+    tvPintar();
+    botonCargando(btn, true, etiqueta);
+
+    function terminar() { state.ocupado = false; botonCargando(btn, false); }
+    function fallar(m) {
+      terminar();
+      tvMsg('✕ ' + m, 'err');
+      toast(m, 'err');
+      tvPintar();
+      return false;
+    }
+
+    return api(datos).then(function (res) {
+      if (!res || !res.ok) {
+        if (res && res.auth) { terminar(); sesionExpirada(res.error); return false; }
+        return fallar((res && res.error) || 'No se pudo completar la acción.');
+      }
+      terminar();
+      aplicar(res);
+      pintar();
+      setSub('Actualizado ' + hora(state.ultima));
+      tvMsg('✓ ' + okTxt, 'ok');
+      toast(okTxt, 'ok');
+      tvCargar(datos.red);
+      return true;
+    }).catch(function (err) {
+      return fallar(mensajeError(err));
+    });
+  }
+
+  $('tvRef').onclick = function () { tvCargar($('red').value); };
+
+  $('tvGuardar').onclick = function () {
+    var red = $('red').value, paq = $('tvPaquete').value, btn = $('tvGuardar');
+    if (!red || !tv.datos) return;
+    if (paq === tv.datos.paquete) { tvMsg('Sin cambios: ' + red + ' ya tiene ' + PAQUETES_TV[paq] + '.', 'ok'); return; }
+    confirmar('Cambiar paquete de TV',
+      'La TV de ' + red + ' (' + tv.datos.usuario + ') cambiará a ' + PAQUETES_TV[paq] + '.',
+      false, 'Cambiar', null).then(function (si) {
+      if (!si) return;
+      tvEnviar({ accion: 'tv_paquete', red: red, paquete: paq }, btn, 'Guardando…',
+        'Paquete de TV de ' + red + ' cambiado a ' + PAQUETES_TV[paq] + '.');
+    });
+  };
+
+  $('tvEstado').onclick = function () {
+    var red = $('red').value, d = tv.datos, btn = $('tvEstado');
+    if (!red || !d) return;
+    var activar = d.activa === false;
+    confirmar(activar ? 'Activar TV' : 'Suspender TV',
+      'La TV de ' + red + ' (' + d.usuario + ') ' + (activar ? 'quedará activa.' : 'quedará suspendida.'),
+      !activar, activar ? 'Activar' : 'Suspender', null).then(function (si) {
+      if (!si) return;
+      tvEnviar({ accion: 'tv_estado', red: red, activo: activar }, btn, activar ? 'Activando…' : 'Suspendiendo…',
+        'TV de ' + red + (activar ? ' activada.' : ' suspendida.'));
+    });
+  };
+
+  $('tvSuspTodo').onclick = function () {
+    var red = $('red').value, sinTv = !tv.datos, btn = $('tvSuspTodo');
+    if (!red) return;
+    confirmar('Suspender internet y TV',
+      'Se suspenderá el internet' + (sinTv ? '' : ' y la TV') + ' de ' + red + '. Para confirmar, escribe ' + red + '.',
+      true, 'Suspender todo', red).then(function (si) {
+      if (!si) return;
+      tvEnviar({ accion: 'suspender_todo', red: red }, btn, 'Suspendiendo…',
+        sinTv ? 'Internet de ' + red + ' suspendido.' : 'Internet y TV de ' + red + ' suspendidos.');
+    });
+  };
+
+  $('tvRestTodo').onclick = function () {
+    var red = $('red').value, sinTv = !tv.datos, btn = $('tvRestTodo');
+    if (!red) return;
+    confirmar('Restaurar internet y TV',
+      'Se restaurará el internet' + (sinTv ? '' : ' y la TV') + ' de ' + red + '.',
+      false, 'Restaurar todo', null).then(function (si) {
+      if (!si) return;
+      tvEnviar({ accion: 'restaurar_todo', red: red }, btn, 'Restaurando…',
+        sinTv ? 'Internet de ' + red + ' restaurado.' : 'Internet y TV de ' + red + ' restaurados.');
+    });
+  };
+
   var TEXTOS = {
     pago:      { t: 'Registrar pago', txt: 'Se registrará el pago y se reactivará la red {R}.', ok: 'Pago registrado para {R}.', btn: 'Registrar', peligro: false },
     reducir:   { t: 'Reducir velocidad', txt: 'La red {R} quedará limitada a 1 Mbps.', ok: 'Reducción enviada a {R}.', btn: 'Reducir', peligro: true },
@@ -1649,7 +1846,7 @@ textarea.inp{
   };
 
   $('ref').onclick = function () { listar(false); };
-  $('red').onchange = function () { ponerPerfil(); pintarFicha(); };
+  $('red').onchange = function () { ponerPerfil(); pintarFicha(); tvCargar($('red').value); };
   $('cobBuscar').addEventListener('input', pintarCobranza);
   $('ficha').addEventListener('click', function (e) {
     if (e.target && e.target.id === 'btnVivo') vivoIniciar($('red').value);
