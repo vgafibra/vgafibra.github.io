@@ -5,41 +5,291 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM VGA TV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--verde:#0f7a4a;--verde-claro:#e3f5ec;--texto:#1d2521;--gris:#66716b;--borde:#dfe5e1;--fondo:#f4f7f5;--rojo:#b42318;--rojo-claro:#fde8e6;--ambar:#8a5a00;--ambar-claro:#fff4d6}
+:root{
+  --cian:#00d2ff;
+  --cian-osc:#0096c7;
+  --morado:#9d4edd;
+  --morado-osc:#7b2cbf;
+  --degradado:linear-gradient(135deg,#00d2ff 0%,#9d4edd 100%);
+  --degradado-hover:linear-gradient(135deg,#33dcff 0%,#b066f0 100%);
+  --verde:#0d9464;
+  --verde-claro:#e3f7ef;
+  --texto:#181c2b;
+  --gris:#5c657d;
+  --borde:#e2e7f0;
+  --fondo:#f5f7fb;
+  --hover-cuenta:#eef3fa;
+  --rojo:#c62828;
+  --rojo-claro:#fdeaea;
+  --ambar:#946200;
+  --ambar-claro:#fff4d6;
+  --sombra-header:0 6px 24px -6px rgba(24,28,43,.09),0 2px 6px -1px rgba(157,78,221,.06);
+  --sombra-tarjeta:0 8px 24px -6px rgba(24,28,43,.06),0 2px 6px -1px rgba(0,210,255,.04);
+  --sombra-boton:0 6px 18px -4px rgba(0,210,255,.35),0 4px 12px -4px rgba(157,78,221,.3)
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--texto);font-size:15px}
-header{background:#fff;border-bottom:1px solid var(--borde);padding:10px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
-header img{width:36px;height:36px;object-fit:contain}
-header h1{font-size:17px;margin:0;flex:1}
-.ver{font-size:12px;color:var(--gris);background:#eef3f0;padding:3px 8px;border-radius:10px}
-main{max-width:760px;margin:0 auto;padding:14px}
-.tarjeta{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:14px;margin-bottom:12px}
-h2{font-size:16px;margin:0 0 10px}
-label{display:block;font-size:13px;color:var(--gris);margin:10px 0 4px}
-input,select{width:100%;padding:10px;font-size:16px;border:1px solid var(--borde);border-radius:8px;background:#fff;color:var(--texto)}
-button{padding:10px 14px;font-size:15px;border:0;border-radius:8px;background:var(--verde);color:#fff;cursor:pointer}
-button.sec{background:#eef3f0;color:var(--texto)}
-button.peligro{background:var(--rojo)}
-button:disabled{opacity:.5;cursor:default}
-.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.cuenta{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:12px;margin-bottom:8px;background:#fff;border:1px solid var(--borde);border-radius:10px;color:var(--texto);text-align:left}
-.cuenta:hover{border-color:var(--verde)}
-.pill{font-size:12px;padding:3px 8px;border-radius:10px;white-space:nowrap}
-.on{background:var(--verde-claro);color:#0b6b41}
-.off{background:var(--rojo-claro);color:var(--rojo)}
-.sin{background:var(--ambar-claro);color:var(--ambar)}
-.nota{font-size:13px;color:var(--gris)}
-.ayuda{font-size:12px;color:var(--gris);margin:4px 0 0}
-.msg{margin-top:10px;font-size:14px;padding:10px;border-radius:8px}
-.msg.ok{background:var(--verde-claro);color:#0b6b41}
-.msg.err{background:var(--rojo-claro);color:var(--rojo)}
-.oculto{display:none!important}
-details{margin-top:12px;border-top:1px solid var(--borde);padding-top:10px}
-summary{cursor:pointer;font-weight:600;padding:4px 0}
-ul.bit{padding-left:18px;margin:8px 0 0;font-size:13px}
-ul.bit li{margin-bottom:6px}
-.pie{text-align:center;margin:20px 0}
+body{
+  margin:0;
+  font-family:'Poppins',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:var(--fondo);
+  color:var(--texto);
+  font-size:15px;
+  line-height:1.5
+}
+header{
+  position:relative;
+  background:#fff;
+  border-bottom:1px solid var(--borde);
+  padding:12px 16px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  position:sticky;
+  top:0;
+  z-index:5;
+  box-shadow:var(--sombra-header)
+}
+header::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:4px;
+  background:linear-gradient(90deg,var(--cian) 0%,var(--morado) 100%)
+}
+header img{
+  width:38px;
+  height:38px;
+  object-fit:contain;
+  border-radius:8px
+}
+header h1{
+  font-size:18px;
+  font-weight:700;
+  letter-spacing:-0.01em;
+  margin:0;
+  flex:1
+}
+.ver{
+  font-size:12px;
+  font-weight:600;
+  color:var(--morado-osc);
+  background:rgba(157,78,221,.1);
+  border:1px solid rgba(157,78,221,.22);
+  padding:3px 10px;
+  border-radius:999px
+}
+main{
+  max-width:760px;
+  margin:0 auto;
+  padding:18px 14px 28px
+}
+.tarjeta{
+  background:#fff;
+  border:1px solid var(--borde);
+  border-radius:16px;
+  padding:18px;
+  margin-bottom:14px;
+  box-shadow:var(--sombra-tarjeta)
+}
+h2{
+  font-size:16px;
+  font-weight:600;
+  letter-spacing:-0.01em;
+  margin:0 0 12px;
+  display:flex;
+  align-items:center;
+  gap:8px
+}
+h2::before{
+  content:"";
+  width:4px;
+  height:16px;
+  border-radius:4px;
+  background:var(--morado);
+  display:inline-block;
+  flex-shrink:0
+}
+label{
+  display:block;
+  font-size:13px;
+  font-weight:500;
+  color:var(--gris);
+  margin:12px 0 5px
+}
+input,select{
+  width:100%;
+  padding:10px 12px;
+  font-family:'Poppins',sans-serif;
+  font-size:15px;
+  border:1px solid var(--borde);
+  border-radius:10px;
+  background:#fff;
+  color:var(--texto);
+  transition:border-color .18s ease,box-shadow .18s ease
+}
+input:focus,select:focus{
+  outline:none;
+  border-color:var(--cian-osc);
+  box-shadow:0 0 0 3px rgba(0,210,255,.18)
+}
+button{
+  padding:10px 16px;
+  font-family:'Poppins',sans-serif;
+  font-size:14px;
+  font-weight:600;
+  border:0;
+  border-radius:10px;
+  background:var(--degradado);
+  color:#fff;
+  cursor:pointer;
+  box-shadow:var(--sombra-boton);
+  transition:filter .18s ease,transform .15s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease
+}
+button:hover:not(:disabled){
+  background:var(--degradado-hover);
+  filter:brightness(1.06);
+  transform:translateY(-1px);
+  box-shadow:0 8px 22px -4px rgba(0,210,255,.45),0 6px 14px -4px rgba(157,78,221,.38)
+}
+button:active:not(:disabled){
+  transform:translateY(0)
+}
+button.sec{
+  background:#f1f4fa;
+  color:var(--texto);
+  box-shadow:none;
+  border:1px solid var(--borde)
+}
+button.sec:hover:not(:disabled){
+  background:#e6ecf7;
+  filter:none;
+  border-color:rgba(157,78,221,.35);
+  box-shadow:0 4px 12px -4px rgba(24,28,43,.12)
+}
+button.peligro{
+  background:var(--rojo);
+  box-shadow:0 6px 16px -4px rgba(198,40,40,.32)
+}
+button.peligro:hover:not(:disabled){
+  background:#d32f2f;
+  filter:brightness(1.05);
+  box-shadow:0 8px 20px -4px rgba(198,40,40,.42)
+}
+button:disabled{
+  opacity:.5;
+  cursor:default;
+  box-shadow:none
+}
+.fila{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center
+}
+.cuenta{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  padding:13px 14px;
+  margin-bottom:8px;
+  background:#fff;
+  border:1px solid var(--borde);
+  border-radius:12px;
+  color:var(--texto);
+  text-align:left;
+  box-shadow:0 2px 8px -4px rgba(24,28,43,.05);
+  transition:background-color .18s ease,border-color .18s ease,transform .15s ease,box-shadow .18s ease
+}
+.cuenta:hover{
+  background:var(--hover-cuenta);
+  border-color:rgba(0,150,199,.45);
+  filter:none;
+  transform:translateY(-1px);
+  box-shadow:0 6px 16px -6px rgba(24,28,43,.12)
+}
+.pill{
+  font-size:12px;
+  font-weight:600;
+  padding:3px 9px;
+  border-radius:999px;
+  white-space:nowrap
+}
+.on{
+  background:var(--verde-claro);
+  color:var(--verde)
+}
+.off{
+  background:var(--rojo-claro);
+  color:var(--rojo)
+}
+.sin{
+  background:var(--ambar-claro);
+  color:var(--ambar)
+}
+.nota{
+  font-size:13px;
+  color:var(--gris)
+}
+.ayuda{
+  font-size:12px;
+  color:var(--gris);
+  margin:5px 0 0
+}
+.msg{
+  margin-top:10px;
+  font-size:13px;
+  font-weight:500;
+  padding:10px 12px;
+  border-radius:10px
+}
+.msg.ok{
+  background:var(--verde-claro);
+  color:var(--verde)
+}
+.msg.err{
+  background:var(--rojo-claro);
+  color:var(--rojo)
+}
+.oculto{
+  display:none!important
+}
+details{
+  margin-top:14px;
+  border-top:1px solid var(--borde);
+  padding-top:12px
+}
+summary{
+  cursor:pointer;
+  font-weight:600;
+  font-size:14px;
+  color:var(--texto);
+  padding:4px 0;
+  transition:color .15s ease
+}
+summary:hover{
+  color:var(--morado-osc)
+}
+ul.bit{
+  padding-left:18px;
+  margin:8px 0 0;
+  font-size:13px;
+  color:var(--gris)
+}
+ul.bit li{
+  margin-bottom:6px
+}
+.pie{
+  text-align:center;
+  margin:22px 0 8px
+}
 </style>
 </head>
 <body>
@@ -58,7 +308,7 @@ ul.bit li{margin-bottom:6px}
     <p class="ayuda">Si el Worker de pruebas es distinto al de vivo, escribe aquí la dirección correcta. Esta página debe abrirse desde vgafibra.github.io, porque el Worker solo acepta ese origen.</p>
     <label for="clave">Clave del CRM</label>
     <input id="clave" type="password" autocomplete="current-password">
-    <div class="fila" style="margin-top:12px"><button id="btn-entrar">Entrar</button></div>
+    <div class="fila" style="margin-top:14px"><button id="btn-entrar">Entrar</button></div>
     <div id="msg-login" class="msg oculto"></div>
   </section>
 
@@ -73,7 +323,7 @@ ul.bit li{margin-bottom:6px}
     <section class="tarjeta">
       <h2>Cuentas</h2>
       <input id="buscar" type="search" placeholder="Buscar usuario, por ejemplo vga2">
-      <div class="fila" style="margin:10px 0">
+      <div class="fila" style="margin:12px 0">
         <button id="btn-nueva" class="sec">+ Nueva cuenta</button>
         <button id="btn-recargar" class="sec">Recargar</button>
       </div>
@@ -93,11 +343,11 @@ ul.bit li{margin-bottom:6px}
         <label for="nuevo-clave">Contraseña inicial</label>
         <input id="nuevo-clave" type="password" maxlength="256" autocomplete="new-password">
         <p class="ayuda">Mínimo 8 caracteres. La escribes tú y se la comunicas al cliente. Después no se vuelve a mostrar.</p>
-        <div class="fila" style="margin-top:12px"><button id="btn-crear">Crear cuenta</button></div>
+        <div class="fila" style="margin-top:14px"><button id="btn-crear">Crear cuenta</button></div>
         <div id="msg-nueva" class="msg oculto"></div>
       </details>
 
-      <div id="lista" style="margin-top:10px"></div>
+      <div id="lista" style="margin-top:12px"></div>
       <div id="msg-lista" class="msg oculto"></div>
     </section>
 
@@ -113,14 +363,14 @@ ul.bit li{margin-bottom:6px}
           <option value="doble_plus">Doble Play 50</option>
         </select>
         <p class="ayuda">El cambio aplica de inmediato, aunque el cliente ya tenga sesión abierta.</p>
-        <div class="fila" style="margin-top:12px"><button id="btn-paquete">Guardar paquete</button></div>
+        <div class="fila" style="margin-top:14px"><button id="btn-paquete">Guardar paquete</button></div>
         <div id="msg-paquete" class="msg oculto"></div>
       </details>
 
       <details>
         <summary>Suspender o activar</summary>
         <p class="nota">Suspender corta el servicio y cierra la sesión del cliente. No borra la cuenta ni su historial.</p>
-        <div class="fila" style="margin-top:8px"><button id="btn-estado">Suspender cuenta</button></div>
+        <div class="fila" style="margin-top:10px"><button id="btn-estado">Suspender cuenta</button></div>
         <div id="msg-estado" class="msg oculto"></div>
       </details>
 
@@ -131,7 +381,7 @@ ul.bit li{margin-bottom:6px}
         <label for="clave-repite">Repite la contraseña</label>
         <input id="clave-repite" type="password" maxlength="256" autocomplete="new-password">
         <p class="ayuda">Después de guardar no se vuelve a mostrar. Se la comunicas al cliente.</p>
-        <div class="fila" style="margin-top:12px"><button id="btn-clave">Guardar contraseña</button></div>
+        <div class="fila" style="margin-top:14px"><button id="btn-clave">Guardar contraseña</button></div>
         <div id="msg-clave" class="msg oculto"></div>
       </details>
 
