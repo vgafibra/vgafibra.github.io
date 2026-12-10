@@ -1,1 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>CRM VGA TV</title>
+<style>
+:root{--verde:#0f7a4a;--verde-claro:#e3f5ec;--texto:#1d2521;--gris:#66716b;--borde:#dfe5e1;--fondo:#f4f7f5;--rojo:#b42318;--rojo-claro:#fde8e6;--ambar:#8a5a00;--ambar-claro:#fff4d6}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--texto);font-size:15px}
+header{background:#fff;border-bottom:1px solid var(--borde);padding:10px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header img{width:36px;height:36px;object-fit:contain}
+header h1{font-size:17px;margin:0;flex:1}
+.ver{font-size:12px;color:var(--gris);background:#eef3f0;padding:3px 8px;border-radius:10px}
+main{max-width:760px;margin:0 auto;padding:14px}
+.tarjeta{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--gris);margin:10px 0 4px}
+input,select{width:100%;padding:10px;font-size:16px;border:1px solid var(--borde);border-radius:8px;background:#fff;color:var(--texto)}
+button{padding:10px 14px;font-size:15px;border:0;border-radius:8px;background:var(--verde);color:#fff;cursor:pointer}
+button.sec{background:#eef3f0;color:var(--texto)}
+button.peligro{background:var(--rojo)}
+button:disabled{opacity:.5;cursor:default}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cuenta{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:12px;margin-bottom:8px;background:#fff;border:1px solid var(--borde);border-radius:10px;color:var(--texto);text-align:left}
+.cuenta:hover{border-color:var(--verde)}
+.pill{font-size:12px;padding:3px 8px;border-radius:10px;white-space:nowrap}
+.on{background:var(--verde-claro);color:#0b6b41}
+.off{background:var(--rojo-claro);color:var(--rojo)}
+.sin{background:var(--ambar-claro);color:var(--ambar)}
+.nota{font-size:13px;color:var(--gris)}
+.ayuda{font-size:12px;color:var(--gris);margin:4px 0 0}
+.msg{margin-top:10px;font-size:14px;padding:10px;border-radius:8px}
+.msg.ok{background:var(--verde-claro);color:#0b6b41}
+.msg.err{background:var(--rojo-claro);color:var(--rojo)}
+.oculto{display:none!important}
+details{margin-top:12px;border-top:1px solid var(--borde);padding-top:10px}
+summary{cursor:pointer;font-weight:600;padding:4px 0}
+ul.bit{padding-left:18px;margin:8px 0 0;font-size:13px}
+ul.bit li{margin-bottom:6px}
+.pie{text-align:center;margin:20px 0}
+</style>
+</head>
+<body>
+<header>
+  <img src="logo-vga.png" alt="VGA" onerror="this.style.display='none'">
+  <h1>CRM · VGA TV</h1>
+  <span class="ver">CRM v1</span>
+</header>
 
+<main>
+  <!-- Entrar -->
+  <section id="login" class="tarjeta">
+    <h2>Entrar</h2>
+    <label for="worker">Dirección del Worker</label>
+    <input id="worker" type="url" placeholder="https://..." autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p class="ayuda">Si el Worker de pruebas es distinto al de vivo, escribe aquí la dirección correcta. Esta página debe abrirse desde vgafibra.github.io, porque el Worker solo acepta ese origen.</p>
+    <label for="clave">Clave del CRM</label>
+    <input id="clave" type="password" autocomplete="current-password">
+    <div class="fila" style="margin-top:12px"><button id="btn-entrar">Entrar</button></div>
+    <div id="msg-login" class="msg oculto"></div>
+  </section>
+
+  <!-- Aplicación -->
+  <div id="app" class="oculto">
+    <section class="tarjeta">
+      <label for="operador" style="margin-top:0">Quién opera</label>
+      <input id="operador" type="text" maxlength="40" placeholder="Tu nombre">
+      <p class="ayuda">Se guarda en la bitácora con cada cambio que hagas.</p>
+    </section>
+
+    <section class="tarjeta">
+      <h2>Cuentas</h2>
+      <input id="buscar" type="search" placeholder="Buscar usuario, por ejemplo vga2">
+      <div class="fila" style="margin:10px 0">
+        <button id="btn-nueva" class="sec">+ Nueva cuenta</button>
+        <button id="btn-recargar" class="sec">Recargar</button>
+      </div>
+
+      <details id="nueva">
+        <summary>Nueva cuenta</summary>
+        <label for="nuevo-usuario">Usuario</label>
+        <input id="nuevo-usuario" type="text" maxlength="24" autocapitalize="off" placeholder="vga26@vga">
+        <p class="ayuda">De 3 a 20 letras o números, seguidos de @vga.</p>
+        <label for="nuevo-paquete">Paquete</label>
+        <select id="nuevo-paquete">
+          <option value="doble_play">Doble Play 30</option>
+          <option value="doble_plus">Doble Play 50</option>
+        </select>
+        <label for="nuevo-nombre">Nombre (opcional)</label>
+        <input id="nuevo-nombre" type="text" maxlength="80">
+        <label for="nuevo-clave">Contraseña inicial</label>
+        <input id="nuevo-clave" type="password" maxlength="256" autocomplete="new-password">
+        <p class="ayuda">Mínimo 8 caracteres. La escribes tú y se la comunicas al cliente. Después no se vuelve a mostrar.</p>
+        <div class="fila" style="margin-top:12px"><button id="btn-crear">Crear cuenta</button></div>
+        <div id="msg-nueva" class="msg oculto"></div>
+      </details>
+
+      <div id="lista" style="margin-top:10px"></div>
+      <div id="msg-lista" class="msg oculto"></div>
+    </section>
+
+    <section id="detalle" class="tarjeta oculto">
+      <h2 id="detalle-titulo"></h2>
+      <p class="nota">Paquete actual: <strong id="paquete-actual"></strong> · <span id="estado-actual"></span></p>
+
+      <details>
+        <summary>Cambiar paquete</summary>
+        <label for="paquete-nuevo">Nuevo paquete</label>
+        <select id="paquete-nuevo">
+          <option value="doble_play">Doble Play 30</option>
+          <option value="doble_plus">Doble Play 50</option>
+        </select>
+        <p class="ayuda">El cambio aplica de inmediato, aunque el cliente ya tenga sesión abierta.</p>
+        <div class="fila" style="margin-top:12px"><button id="btn-paquete">Guardar paquete</button></div>
+        <div id="msg-paquete" class="msg oculto"></div>
+      </details>
+
+      <details>
+        <summary>Suspender o activar</summary>
+        <p class="nota">Suspender corta el servicio y cierra la sesión del cliente. No borra la cuenta ni su historial.</p>
+        <div class="fila" style="margin-top:8px"><button id="btn-estado">Suspender cuenta</button></div>
+        <div id="msg-estado" class="msg oculto"></div>
+      </details>
+
+      <details>
+        <summary>Cambiar contraseña</summary>
+        <label for="clave-nueva">Contraseña nueva</label>
+        <input id="clave-nueva" type="password" maxlength="256" autocomplete="new-password">
+        <label for="clave-repite">Repite la contraseña</label>
+        <input id="clave-repite" type="password" maxlength="256" autocomplete="new-password">
+        <p class="ayuda">Después de guardar no se vuelve a mostrar. Se la comunicas al cliente.</p>
+        <div class="fila" style="margin-top:12px"><button id="btn-clave">Guardar contraseña</button></div>
+        <div id="msg-clave" class="msg oculto"></div>
+      </details>
+
+      <details>
+        <summary>Bitácora de esta cuenta</summary>
+        <ul id="bitacora" class="bit"></ul>
+      </details>
+    </section>
+
+    <section class="tarjeta">
+      <details style="margin-top:0;border-top:0;padding-top:0">
+        <summary>Cambios de esta versión</summary>
+        <ul class="bit">
+          <li><strong>v1</strong>: primera versión. Buscar y listar cuentas, crear, cambiar paquete, suspender o activar, cambiar contraseña y bitácora de cambios.</li>
+        </ul>
+      </details>
+    </section>
+
+    <div class="pie"><button id="btn-salir" class="sec">Salir</button></div>
+  </div>
+</main>
+
+<script>
+const NOMBRE_PAQUETE = { doble_play: 'Doble Play 30', doble_plus: 'Doble Play 50' };
+const MIN_CLAVE = 8;
+
+let worker = localStorage.getItem('crm-worker') || '';
+let clave = sessionStorage.getItem('crm-clave') || '';
+let cuentas = [];
+let seleccion = null;
+
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+function mostrar(id, texto, tipo) {
+  const el = $(id);
+  el.textContent = texto;
+  el.className = 'msg ' + tipo;
+}
+function ocultarMsg(id) {
+  $(id).className = 'msg oculto';
+}
+
+// La base guarda la hora en UTC ("AAAA-MM-DD HH:MM:SS"); se muestra en la hora local.
+function fechaLocal(utc) {
+  const d = new Date(String(utc).replace(' ', 'T') + 'Z');
+  return isNaN(d) ? String(utc) : d.toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
+}
+
+function mostrarPantalla(logueado) {
+  $('login').classList.toggle('oculto', logueado);
+  $('app').classList.toggle('oculto', !logueado);
+}
+
+function mensajeDeError(estado, datos) {
+  if (estado === 401) return 'Clave del CRM incorrecta.';
+  if (estado >= 500) return 'Error en el servidor. No se guardó ningún cambio.';
+  return datos?.mensaje || 'No se pudo completar la operación.';
+}
+
+async function api(metodo, ruta, cuerpo) {
+  let respuesta;
+  try {
+    respuesta = await fetch(worker + ruta, {
+      method: metodo,
+      headers: { Authorization: 'Bearer ' + clave, 'Content-Type': 'application/json' },
+      body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+    });
+  } catch {
+    throw new Error('No hay conexión con el servidor. Revisa tu internet y la dirección del Worker. Antes de repetir una acción, revisa la lista: el cambio pudo haberse aplicado.');
+  }
+  let datos = null;
+  try { datos = await respuesta.json(); } catch { /* respuesta sin JSON */ }
+  if (!respuesta.ok) {
+    const error = new Error(mensajeDeError(respuesta.status, datos));
+    error.estado = respuesta.status;
+    throw error;
+  }
+  return datos;
+}
+
+function operadorActual() {
+  const operador = $('operador').value.trim();
+  if (operador.length < 2) throw new Error('Escribe tu nombre en "Quién opera" antes de guardar.');
+  localStorage.setItem('crm-operador', operador);
+  return operador;
+}
+
+// ---------- Entrar y salir ----------
+async function entrar() {
+  ocultarMsg('msg-login');
+  const dir = $('worker').value.trim().replace(/\/+$/, '');
+  const claveIngresada = $('clave').value;
+  if (!/^https:\/\/\S+$/.test(dir)) return mostrar('msg-login', 'La dirección del Worker debe empezar con https://', 'err');
+  if (!claveIngresada) return mostrar('msg-login', 'Escribe la clave del CRM.', 'err');
+  worker = dir;
+  clave = claveIngresada;
+  $('btn-entrar').disabled = true;
+  try {
+    await refrescar();
+    localStorage.setItem('crm-worker', worker);
+    sessionStorage.setItem('crm-clave', clave);
+    $('clave').value = '';
+    mostrarPantalla(true);
+  } catch (e) {
+    clave = '';
+    mostrar('msg-login', e.message, 'err');
+  } finally {
+    $('btn-entrar').disabled = false;
+  }
+}
+
+function salir() {
+  clave = '';
+  sessionStorage.removeItem('crm-clave');
+  cuentas = [];
+  seleccion = null;
+  $('lista').innerHTML = '';
+  $('detalle').classList.add('oculto');
+  mostrarPantalla(false);
+}
+
+// ---------- Lista y detalle ----------
+async function traerCuentas(q) {
+  const datos = await api('GET', '/admin/cuentas' + (q ? '?q=' + encodeURIComponent(q) : ''));
+  return datos.cuentas;
+}
+
+// Recarga la lista con la búsqueda actual y mantiene abierta la cuenta seleccionada.
+async function refrescar(abrir) {
+  cuentas = await traerCuentas($('buscar').value.trim());
+  pintarLista();
+  const usuario = abrir || seleccion?.usuario;
+  if (!usuario) return;
+  const encontrada = cuentas.find((c) => c.usuario === usuario)
+    || (await traerCuentas(usuario)).find((c) => c.usuario === usuario);
+  if (encontrada) {
+    seleccion = encontrada;
+    pintarDetalle();
+  } else {
+    ocultarDetalle();
+  }
+}
+
+async function recargarLista() {
+  ocultarMsg('msg-lista');
+  try {
+    await refrescar();
+  } catch (e) {
+    mostrar('msg-lista', e.message, 'err');
+  }
+}
+
+function pintarLista() {
+  const contenedor = $('lista');
+  if (!cuentas.length) {
+    contenedor.innerHTML = '<p class="nota">No hay cuentas con esa búsqueda.</p>';
+    return;
+  }
+  contenedor.innerHTML = cuentas.map((c) => `
+    <button class="cuenta" data-usuario="${esc(c.usuario)}">
+      <span>
+        <strong>${esc(c.usuario)}</strong><br>
+        <span class="nota">${esc(NOMBRE_PAQUETE[c.paquete] || c.paquete)}${c.nombre ? ' · ' + esc(c.nombre) : ''}</span>
+      </span>
+      <span class="fila">
+        <span class="pill ${c.activo ? 'on' : 'off'}">${c.activo ? 'Activa' : 'Suspendida'}</span>
+        ${c.tiene_clave ? '' : '<span class="pill sin">Sin clave</span>'}
+      </span>
+    </button>`).join('');
+  contenedor.querySelectorAll('button.cuenta').forEach((b) => {
+    b.addEventListener('click', () => abrirCuenta(b.dataset.usuario));
+  });
+}
+
+function abrirCuenta(usuario) {
+  const encontrada = cuentas.find((c) => c.usuario === usuario);
+  if (!encontrada) return;
+  seleccion = encontrada;
+  ['msg-paquete', 'msg-estado', 'msg-clave'].forEach(ocultarMsg);
+  pintarDetalle();
+  $('detalle').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  cargarBitacora();
+}
+
+function pintarDetalle() {
+  const c = seleccion;
+  $('detalle').classList.remove('oculto');
+  $('detalle-titulo').textContent = c.usuario;
+  $('paquete-actual').textContent = NOMBRE_PAQUETE[c.paquete] || c.paquete;
+  $('estado-actual').textContent = (c.activo ? 'activa' : 'suspendida') + (c.tiene_clave ? '' : ' · sin contraseña');
+  $('paquete-nuevo').value = c.paquete;
+  $('btn-estado').textContent = c.activo ? 'Suspender cuenta' : 'Activar cuenta';
+  $('btn-estado').className = c.activo ? 'peligro' : '';
+}
+
+function ocultarDetalle() {
+  seleccion = null;
+  $('detalle').classList.add('oculto');
+}
+
+async function cargarBitacora() {
+  if (!seleccion) return;
+  const lista = $('bitacora');
+  lista.innerHTML = '<li class="nota">Cargando…</li>';
+  try {
+    const datos = await api('GET', '/admin/bitacora?usuario=' + encodeURIComponent(seleccion.usuario));
+    lista.innerHTML = datos.bitacora.length
+      ? datos.bitacora.map((b) => `<li>${esc(fechaLocal(b.cuando))} · <strong>${esc(b.operador)}</strong> · ${esc(b.accion)}${b.detalle ? ': ' + esc(b.detalle) : ''}</li>`).join('')
+      : '<li class="nota">Sin movimientos.</li>';
+  } catch (e) {
+    lista.innerHTML = `<li class="nota">${esc(e.message)}</li>`;
+  }
+}
+
+// Tras guardar: muestra el mensaje, recarga la lista y la bitácora.
+async function despuesDeGuardar(idMsg, texto, abrir) {
+  mostrar(idMsg, texto, 'ok');
+  try {
+    await refrescar(abrir);
+    await cargarBitacora();
+  } catch {
+    mostrar(idMsg, texto + ' (No pude recargar la lista. Pulsa Recargar.)', 'ok');
+  }
+}
+
+// ---------- Altas y cambios ----------
+function limpiarNueva() {
+  $('nuevo-usuario').value = '';
+  $('nuevo-nombre').value = '';
+  $('nuevo-clave').value = '';
+}
+
+function limpiarClaves() {
+  $('clave-nueva').value = '';
+  $('clave-repite').value = '';
+}
+
+async function crearCuenta() {
+  ocultarMsg('msg-nueva');
+  const password = $('nuevo-clave').value;
+  if (password.length < MIN_CLAVE) return mostrar('msg-nueva', `La contraseña debe tener al menos ${MIN_CLAVE} caracteres.`, 'err');
+  try {
+    const operador = operadorActual();
+    const nombre = $('nuevo-nombre').value.trim();
+    const datos = await api('POST', '/admin/cuenta/crear', {
+      operador,
+      usuario: $('nuevo-usuario').value.trim().toLowerCase(),
+      paquete: $('nuevo-paquete').value,
+      password,
+      nombre: nombre || undefined,
+    });
+    limpiarNueva();
+    await despuesDeGuardar('msg-nueva', `Cuenta ${datos.usuario} creada. Comunícale la contraseña al cliente.`, datos.usuario);
+  } catch (e) {
+    mostrar('msg-nueva', e.message, 'err');
+  }
+}
+
+async function guardarPaquete() {
+  if (!seleccion) return;
+  ocultarMsg('msg-paquete');
+  const nuevo = $('paquete-nuevo').value;
+  try {
+    const operador = operadorActual();
+    const datos = await api('POST', '/admin/cuenta/paquete', { operador, usuario: seleccion.usuario, paquete: nuevo });
+    const texto = datos.sinCambios
+      ? 'La cuenta ya tenía ese paquete.'
+      : `Paquete cambiado a ${NOMBRE_PAQUETE[nuevo]}. Aplica de inmediato.`;
+    await despuesDeGuardar('msg-paquete', texto);
+  } catch (e) {
+    mostrar('msg-paquete', e.message, 'err');
+  }
+}
+
+async function cambiarEstado() {
+  if (!seleccion) return;
+  ocultarMsg('msg-estado');
+  const activar = !seleccion.activo;
+  if (!activar && !confirm(`¿Suspender la cuenta ${seleccion.usuario}? El cliente pierde el servicio y su sesión se cierra. No se borra nada.`)) return;
+  try {
+    const operador = operadorActual();
+    await api('POST', '/admin/cuenta/estado', { operador, usuario: seleccion.usuario, activo: activar });
+    await despuesDeGuardar('msg-estado', activar ? 'Cuenta activada.' : 'Cuenta suspendida.');
+  } catch (e) {
+    mostrar('msg-estado', e.message, 'err');
+  }
+}
+
+async function guardarClave() {
+  if (!seleccion) return;
+  ocultarMsg('msg-clave');
+  const nueva = $('clave-nueva').value;
+  const repite = $('clave-repite').value;
+  if (nueva.length < MIN_CLAVE) return mostrar('msg-clave', `La contraseña debe tener al menos ${MIN_CLAVE} caracteres.`, 'err');
+  if (nueva !== repite) return mostrar('msg-clave', 'Las dos contraseñas no coinciden.', 'err');
+  try {
+    const operador = operadorActual();
+    await api('POST', '/admin/cuenta/clave', { operador, usuario: seleccion.usuario, password: nueva });
+    limpiarClaves();
+    await despuesDeGuardar('msg-clave', 'Contraseña guardada. Comunícasela al cliente; aquí no se vuelve a mostrar.');
+  } catch (e) {
+    mostrar('msg-clave', e.message, 'err');
+  }
+}
+
+// ---------- Arranque ----------
+function iniciar() {
+  $('worker').value = worker;
+  $('operador').value = localStorage.getItem('crm-operador') || '';
+  $('operador').addEventListener('change', () => localStorage.setItem('crm-operador', $('operador').value.trim()));
+  $('btn-entrar').addEventListener('click', entrar);
+  $('clave').addEventListener('keydown', (e) => { if (e.key === 'Enter') entrar(); });
+  $('btn-salir').addEventListener('click', salir);
+  $('btn-nueva').addEventListener('click', () => { $('nueva').open = !$('nueva').open; });
+  $('btn-recargar').addEventListener('click', recargarLista);
+  let temporizador;
+  $('buscar').addEventListener('input', () => {
+    clearTimeout(temporizador);
+    temporizador = setTimeout(recargarLista, 300);
+  });
+  $('btn-crear').addEventListener('click', crearCuenta);
+  $('btn-paquete').addEventListener('click', guardarPaquete);
+  $('btn-estado').addEventListener('click', cambiarEstado);
+  $('btn-clave').addEventListener('click', guardarClave);
+
+  if (worker && clave) {
+    mostrarPantalla(true);
+    refrescar().catch((e) => {
+      if (e.estado === 401) {
+        clave = '';
+        sessionStorage.removeItem('crm-clave');
+        mostrarPantalla(false);
+        mostrar('msg-login', 'Tu clave del CRM ya no es válida. Entra de nuevo.', 'err');
+      } else {
+        mostrar('msg-lista', e.message, 'err');
+      }
+    });
+  } else {
+    mostrarPantalla(false);
+  }
+}
+
+iniciar();
+</script>
+</body>
+</html>
