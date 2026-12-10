@@ -1,2457 +1,530 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>Asistencias PCGIRyB Tonatico · Edición Navideña</title>
-
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0B2818">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Asistencias PC">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-  <link rel="apple-touch-icon" href="icon-192.png">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-  <style>
-    :root {
-      /* Paleta Navideña · Bosque nocturno + Oro */
-      --pc-navy-950: #05100a;
-      --pc-navy-900: #0B2818;
-      --pc-navy-800: #123a24;
-      --pc-navy-700: #1a5133;
-
-      /* Acentos dorados */
-      --pc-orange-600: #B8860B;
-      --pc-orange-500: #D4AF37;
-      --pc-orange-100: #FEF3C7;
-      --pc-orange-50: #FFFBEB;
-
-      --pc-gold: #D4AF37;
-      --pc-gold-light: #F4D03F;
-      --pc-gold-dark: #B8860B;
-
-      --pc-xmas-red: #C81E1E;
-      --pc-xmas-red-dark: #7F1D1D;
-      --pc-xmas-green: #15803D;
-      --pc-xmas-green-light: #22C55E;
-
-      --pc-surface: #FFFFFF;
-      --pc-bg-subtle: #F8FAFC;
-      --pc-border: #E2E8F0;
-      --pc-text-main: #0F172A;
-      --pc-text-muted: #475569;
-      --pc-text-soft: #475569;
-
-      /* Turnos */
-      --pc-red-start: #991B1B;
-      --pc-red-end: #DC2626;
-      --pc-blue-start: #1E3A8A;
-      --pc-blue-end: #2563EB;
-      --pc-admin-start: #B8860B;
-      --pc-admin-end: #D4AF37;
-      --pc-green-start: #065F46;
-      --pc-green-end: #10B981;
-
-      --radius-card: 22px;
-      --radius-md: 14px;
-      --shadow-card:
-        0 24px 60px rgba(3, 10, 24, 0.55),
-        0 0 0 1px rgba(212, 175, 55, 0.28),
-        0 0 50px rgba(212, 175, 55, 0.12);
-      --focus-ring: 0 0 0 3px rgba(212, 175, 55, 0.45);
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; padding: 0; min-height: 100%; }
-
-    body {
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background:
-        radial-gradient(ellipse at 15% 0%, rgba(200, 30, 30, 0.25), transparent 55%),
-        radial-gradient(ellipse at 90% 100%, rgba(212, 175, 55, 0.18), transparent 55%),
-        radial-gradient(ellipse at 50% 50%, rgba(21, 128, 61, 0.10), transparent 65%),
-        linear-gradient(160deg, var(--pc-navy-950) 0%, var(--pc-navy-900) 50%, var(--pc-navy-800) 100%);
-      color: var(--pc-text-main);
-      padding: 16px 12px 28px;
-      position: relative;
-      overflow-x: hidden;
-      line-height: 1.45;
-    }
-
-    body::before,
-    body::after {
-      content: '';
-      position: fixed;
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 0;
-      filter: blur(72px);
-    }
-    body::before { width: 320px; height: 320px; top: -90px; right: -80px; background: rgba(220, 38, 38, 0.30); }
-    body::after { width: 340px; height: 340px; bottom: -100px; left: -90px; background: rgba(212, 175, 55, 0.24); }
-
-    .snow-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 0;
-    }
-    .snowflake {
-      position: absolute;
-      top: -20px;
-      border-radius: 50%;
-      background: #FFFFFF;
-      box-shadow: 0 0 8px 1px rgba(255, 255, 255, 0.9);
-      animation-name: snowFall;
-      animation-timing-function: linear;
-      animation-iteration-count: infinite;
-      will-change: transform;
-    }
-    @keyframes snowFall {
-      0%   { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
-      10%  { opacity: 1; }
-      90%  { opacity: 1; }
-      100% { transform: translate3d(35px, 105vh, 0) rotate(360deg); opacity: 0; }
-    }
-
-    .app-shell {
-      position: relative;
-      z-index: 1;
-      max-width: 480px;
-      margin: 0 auto;
-    }
-
-    .card {
-      background: var(--pc-surface);
-      border-radius: var(--radius-card);
-      overflow: hidden;
-      box-shadow: var(--shadow-card);
-      position: relative;
-    }
-
-    .ornament {
-      position: absolute;
-      top: 0;
-      z-index: 5;
-      pointer-events: none;
-      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
-      animation: ornamentSway 5s ease-in-out infinite;
-      transform-origin: top center;
-    }
-    .ornament-left  { left: -4px; }
-    .ornament-right { right: -4px; animation-delay: 0.9s; }
-    @keyframes ornamentSway {
-      0%, 100% { transform: rotate(-4deg); }
-      50%      { transform: rotate(4deg); }
-    }
-
-    .logo-bar {
-      background: #FFFFFF;
-      padding: 18px 18px 12px;
-      text-align: center;
-      position: relative;
-    }
-    .logo-bar::after {
-      content: '✦';
-      position: absolute;
-      top: 6px;
-      left: 10px;
-      color: var(--pc-gold);
-      font-size: 12px;
-      opacity: 0.6;
-      animation: twinkleStar 2.4s ease-in-out infinite;
-    }
-    .logo-bar::before {
-      content: '✦';
-      position: absolute;
-      top: 6px;
-      right: 10px;
-      color: var(--pc-gold);
-      font-size: 12px;
-      opacity: 0.6;
-      animation: twinkleStar 2.4s ease-in-out infinite 1.2s;
-    }
-
-    .logo-wrap {
-      position: relative;
-      display: inline-block;
-      max-width: 100%;
-    }
-    .logo-wrap img {
-      max-width: 100%;
-      max-height: 82px;
-      width: auto;
-      height: auto;
-      display: block;
-      margin: 0 auto;
-      object-fit: contain;
-    }
-    .santa-hat {
-      position: absolute;
-      top: -22px;
-      left: 50%;
-      transform: translateX(-50%) rotate(-8deg);
-      width: 62px;
-      height: 46px;
-      pointer-events: none;
-      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.18));
-    }
-
-    .pc-accent-bar {
-      height: 6px;
-      width: 100%;
-      background: repeating-linear-gradient(
-        -45deg,
-        #C81E1E 0 12px,
-        #FFFFFF 12px 24px
-      );
-      box-shadow: inset 0 -1px 0 rgba(0,0,0,0.08);
-    }
-
-    .christmas-lights {
-      display: flex;
-      justify-content: space-evenly;
-      align-items: center;
-      padding: 8px 12px 10px;
-      background: var(--pc-navy-950);
-      border-bottom: 1px solid rgba(212, 175, 55, 0.18);
-      position: relative;
-    }
-    .christmas-lights::before {
-      content: '';
-      position: absolute;
-      top: 6px; left: 0; right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(21,128,61,0.9), rgba(21,128,61,0.9), transparent);
-      border-radius: 2px;
-    }
-    .christmas-lights span {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #DC2626;
-      box-shadow: 0 0 8px 2px rgba(220, 38, 38, 0.75);
-      animation: twinkleLight 1.9s ease-in-out infinite;
-      position: relative;
-    }
-    .christmas-lights span::after {
-      content: '';
-      position: absolute;
-      top: -4px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 2px;
-      height: 4px;
-      background: #14532d;
-    }
-    .christmas-lights span:nth-child(3n+2) {
-      background: #16A34A;
-      box-shadow: 0 0 8px 2px rgba(22, 163, 74, 0.75);
-      animation-delay: 0.45s;
-    }
-    .christmas-lights span:nth-child(3n+3) {
-      background: #FCD34D;
-      box-shadow: 0 0 8px 2px rgba(252, 211, 77, 0.85);
-      animation-delay: 0.9s;
-    }
-    @keyframes twinkleLight {
-      0%, 100% { opacity: 0.5; transform: scale(0.85); }
-      50%      { opacity: 1;   transform: scale(1.18); }
-    }
-    @keyframes twinkleStar {
-      0%, 100% { opacity: 0.3; transform: scale(0.8) rotate(0deg); }
-      50%      { opacity: 1;   transform: scale(1.15) rotate(180deg); }
-    }
-
-    .hero {
-      background:
-        radial-gradient(circle at 80% 10%, rgba(244, 208, 63, 0.20), transparent 55%),
-        radial-gradient(circle at 10% 90%, rgba(200, 30, 30, 0.26), transparent 55%),
-        linear-gradient(135deg, var(--pc-navy-900) 0%, var(--pc-navy-800) 58%, var(--pc-navy-700) 100%);
-      color: #FFFFFF;
-      padding: 20px 20px 24px;
-      position: relative;
-      overflow: hidden;
-      text-align: center;
-      border-bottom: 2px solid rgba(212, 175, 55, 0.35);
-    }
-
-    .hero-watermark {
-      position: absolute;
-      right: -18px;
-      top: -14px;
-      width: 150px;
-      height: 150px;
-      opacity: 0.16;
-      pointer-events: none;
-    }
-
-    .hero-star {
-      position: absolute;
-      color: var(--pc-gold-light);
-      font-size: 10px;
-      opacity: 0.7;
-      text-shadow: 0 0 6px rgba(244, 208, 63, 0.9);
-      animation: twinkleStar 2.8s ease-in-out infinite;
-      pointer-events: none;
-    }
-
-    .hero-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 1.1px;
-      text-transform: uppercase;
-      color: var(--pc-gold-light);
-      margin-bottom: 6px;
-      position: relative;
-    }
-
-    .hero h1 {
-      margin: 0;
-      font-size: 16.5px;
-      font-weight: 800;
-      letter-spacing: 0.25px;
-      line-height: 1.25;
-      color: #FFFFFF;
-      position: relative;
-    }
-
-    .hero p {
-      margin: 6px 0 0;
-      font-size: 12.5px;
-      color: #D1FAE5;
-      font-weight: 500;
-      position: relative;
-    }
-
-    .hero-ribbon {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 12px;
-      font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: #FEF9C3;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.5);
-    }
-    .hero-ribbon::before,
-    .hero-ribbon::after {
-      content: '';
-      width: 28px;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--pc-gold), transparent);
-    }
-
-    .status-pills {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 14px;
-      position: relative;
-    }
-
-    .pill-version {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(212, 175, 55, 0.22);
-      border: 1px solid rgba(244, 208, 63, 0.65);
-      color: #FEF3C7;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .pill-festive {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: linear-gradient(135deg, rgba(127, 29, 29, 0.95), rgba(200, 30, 30, 0.95));
-      border: 1px solid #F4D03F;
-      color: #FEF9C3;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-      animation: festiveGlow 3s ease-in-out infinite;
-    }
-    @keyframes festiveGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 208, 63, 0.35); }
-      50%      { box-shadow: 0 0 14px 2px rgba(244, 208, 63, 0.55); }
-    }
-
-    .pill-clock {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #F1F5F9;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .pill-offline {
-      display: none;
-      align-items: center;
-      gap: 6px;
-      background: rgba(185, 28, 28, 0.9);
-      border: 1px solid #FCA5A5;
-      color: #FEE2E2;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-    }
-    .pill-offline.visible { display: inline-flex; }
-
-    .live-dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: #22C55E;
-      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
-      animation: pulse-live 1.8s infinite;
-      flex-shrink: 0;
-    }
-    @keyframes pulse-live {
-      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.65); }
-      70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
-    }
-
-    .install-zone {
-      padding: 16px 18px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .apk-banner {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      padding: 13px 14px;
-      border-radius: var(--radius-md);
-      background: linear-gradient(135deg, var(--pc-navy-800) 0%, var(--pc-navy-900) 100%);
-      border: 1.5px solid var(--pc-orange-500);
-      color: #FFFFFF;
-      box-shadow: 0 8px 20px rgba(11, 40, 24, 0.35), 0 0 0 1px rgba(212, 175, 55, 0.15);
-      transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-    .apk-banner:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 12px 26px rgba(212, 175, 55, 0.28), 0 0 0 1px rgba(244, 208, 63, 0.4);
-      border-color: #F4D03F;
-    }
-    .apk-banner:active { transform: scale(0.985); }
-    .apk-banner:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-
-    .apk-icon-box {
-      width: 42px; height: 42px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, var(--pc-orange-600), var(--pc-orange-500));
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
-      color: #FFFFFF;
-      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.5);
-    }
-
-    .apk-text { flex: 1; min-width: 0; }
-    .apk-title { display: block; font-size: 13.5px; font-weight: 800; color: #FFFFFF; line-height: 1.2; }
-    .apk-sub { display: block; font-size: 11.5px; color: #D1FAE5; margin-top: 2px; font-weight: 500; }
-
-    .apk-arrow {
-      width: 32px; height: 32px;
-      border-radius: 9px;
-      background: rgba(255, 255, 255, 0.1);
-      display: flex; align-items: center; justify-content: center;
-      color: var(--pc-gold-light);
-      flex-shrink: 0;
-    }
-
-    .btn-instalar {
-      display: none;
-      width: 100%;
-      padding: 11px 14px;
-      background: #FEF3C7;
-      color: var(--pc-navy-800);
-      border: 1.5px solid #FCD34D;
-      border-radius: 12px;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 12.5px;
-      cursor: pointer;
-      transition: background 0.2s ease, transform 0.15s ease;
-    }
-    .btn-instalar:hover { background: #FDE68A; }
-    .btn-instalar:active { transform: scale(0.985); }
-    .btn-instalar:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-
-    .body { padding: 18px 18px 22px; }
-
-    .step-group { margin-bottom: 18px; }
-
-    .step-label-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .step-label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--pc-navy-900);
-      margin: 0;
-    }
-
-    .step-num {
-      width: 22px; height: 22px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #991B1B, #DC2626);
-      color: #FFFFFF;
-      font-size: 11.5px;
-      font-weight: 800;
-      display: inline-flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
-      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.55), 0 2px 8px rgba(185, 28, 28, 0.35);
-    }
-
-    .turnos {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .btn-turno {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 14px 10px;
-      border: 2px solid var(--pc-border);
-      border-radius: var(--radius-md);
-      font-family: inherit;
-      font-weight: 800;
-      font-size: 13.5px;
-      letter-spacing: 0.3px;
-      cursor: pointer;
-      background: var(--pc-bg-subtle);
-      color: var(--pc-text-main);
-      transition: all 0.2s ease;
-    }
-
-    .btn-turno .turno-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-    .btn-rojo .turno-dot { background: #DC2626; box-shadow: 0 0 8px rgba(220, 38, 38, 0.6); }
-    .btn-azul .turno-dot { background: #2563EB; box-shadow: 0 0 8px rgba(37, 99, 235, 0.6); }
-
-    .btn-turno .check-badge {
-      display: none;
-      width: 18px; height: 18px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.24);
-      align-items: center; justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .btn-turno:hover { border-color: #CBD5E1; background: #F1F5F9; }
-    .btn-turno:active { transform: scale(0.97); }
-    .btn-turno:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-
-    .btn-rojo.activo {
-      background: linear-gradient(135deg, var(--pc-red-start), var(--pc-red-end));
-      color: #FFFFFF;
-      border-color: var(--pc-gold);
-      box-shadow: 0 8px 22px rgba(220, 38, 38, 0.4), 0 0 0 1px rgba(244, 208, 63, 0.4);
-    }
-    .btn-azul.activo {
-      background: linear-gradient(135deg, var(--pc-blue-start), var(--pc-blue-end));
-      color: #FFFFFF;
-      border-color: var(--pc-gold);
-      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.4), 0 0 0 1px rgba(244, 208, 63, 0.4);
-    }
-    .btn-turno.activo .turno-dot { display: none; }
-    .btn-turno.activo .check-badge { display: inline-flex; }
-
-    .btn-admin {
-      grid-column: 1 / -1;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 13px 14px;
-      border: 2px solid var(--pc-border);
-      border-radius: var(--radius-md);
-      background: var(--pc-bg-subtle);
-      color: var(--pc-text-main);
-      text-align: left;
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.2s ease;
-    }
-    .btn-admin:hover { border-color: #FCD34D; background: #FEF3C7; }
-    .btn-admin:active { transform: scale(0.985); }
-    .btn-admin:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-
-    .admin-card-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .admin-icon-box {
-      width: 36px; height: 36px;
-      border-radius: 10px;
-      background: var(--pc-orange-100);
-      color: var(--pc-orange-600);
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-    .admin-card-title {
-      display: block;
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--pc-navy-900);
-      line-height: 1.2;
-      letter-spacing: 0.2px;
-    }
-    .admin-card-sub {
-      display: block;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--pc-text-soft);
-      margin-top: 2px;
-    }
-
-    .admin-pill-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #FFFBEB;
-      border: 1px solid #FCD34D;
-      color: #92400E;
-      font-size: 10.5px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      flex-shrink: 0;
-    }
-
-    .btn-admin.activo {
-      background: linear-gradient(135deg, var(--pc-admin-start), var(--pc-admin-end));
-      color: #FFFFFF;
-      border-color: #F4D03F;
-      box-shadow: 0 8px 22px rgba(212, 175, 55, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.35);
-    }
-    .btn-admin.activo .admin-icon-box { background: rgba(255, 255, 255, 0.28); color: #FFFFFF; }
-    .btn-admin.activo .admin-card-title { color: #FFFFFF; }
-    .btn-admin.activo .admin-card-sub { color: #FEF3C7; }
-    .btn-admin.activo .admin-pill-status {
-      background: rgba(255, 255, 255, 0.25);
-      border-color: rgba(255, 255, 255, 0.55);
-      color: #FFFFFF;
-    }
-
-    .btn-retry {
-      display: none;
-      align-items: center;
-      gap: 4px;
-      background: #FEF2F2;
-      color: #B91C1C;
-      border: 1px solid #FECACA;
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 11px;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-    }
-    .btn-retry.visible { display: inline-flex; }
-    .btn-retry:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-
-    .field-wrap { position: relative; display: flex; align-items: center; }
-    .field-icon {
-      position: absolute;
-      left: 13px;
-      color: var(--pc-text-soft);
-      pointer-events: none;
-      display: flex; align-items: center;
-    }
-    .select-chevron {
-      position: absolute;
-      right: 13px;
-      color: var(--pc-text-soft);
-      pointer-events: none;
-      display: flex; align-items: center;
-    }
-
-    select,
-    input[type="password"],
-    input[type="text"].pin-input {
-      width: 100%;
-      padding: 13px 42px 13px 40px;
-      border: 1.5px solid #CBD5E1;
-      border-radius: var(--radius-md);
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--pc-text-main);
-      background: #FFFFFF;
-      appearance: none;
-      -webkit-appearance: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-    }
-    select:disabled {
-      background: #F1F5F9;
-      color: var(--pc-text-soft);
-      cursor: not-allowed;
-    }
-    select:focus,
-    input[type="password"]:focus,
-    input[type="text"].pin-input:focus {
-      outline: none;
-      border-color: var(--pc-gold);
-      box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.2);
-    }
-    .pin-input::placeholder { color: #94A3B8; font-weight: 500; }
-
-    .btn-eye {
-      position: absolute;
-      right: 8px;
-      width: 34px; height: 34px;
-      border: none;
-      background: transparent;
-      color: var(--pc-text-soft);
-      border-radius: 9px;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
-    }
-    .btn-eye:hover { background: #F1F5F9; color: var(--pc-navy-800); }
-    .btn-eye:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-
-    .aviso-gps {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      background: #FFFBEB;
-      border: 1px solid #FCD34D;
-      border-left: 4px solid var(--pc-gold);
-      border-radius: 12px;
-      padding: 11px 12px;
-      margin-bottom: 14px;
-      font-size: 12px;
-      color: #78350F;
-      font-weight: 500;
-    }
-    .aviso-gps svg { flex-shrink: 0; margin-top: 1px; color: var(--pc-gold-dark); }
-
-    .check-card {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1.5px solid var(--pc-border);
-      background: var(--pc-bg-subtle);
-      margin-bottom: 16px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--pc-navy-900);
-      cursor: pointer;
-      user-select: none;
-      transition: border-color 0.2s ease, background 0.2s ease;
-    }
-    .check-card:has(input:checked) { border-color: var(--pc-gold); background: #FEF9E7; }
-    .check-card input[type="checkbox"] {
-      width: 19px; height: 19px;
-      accent-color: #B91C1C;
-      cursor: pointer;
-      flex-shrink: 0;
-      margin: 0;
-    }
-    .check-card:focus-within { box-shadow: var(--focus-ring); }
-
-    .acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    .btn-accion {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 14px 10px;
-      border: none;
-      border-radius: var(--radius-md);
-      font-family: inherit;
-      font-weight: 800;
-      font-size: 12.5px;
-      letter-spacing: 0.3px;
-      color: #FFFFFF;
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-    }
-    .btn-accion:active:not(:disabled) { transform: scale(0.97); }
-    .btn-accion:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-
-    .btn-entrada {
-      background: linear-gradient(135deg, var(--pc-green-start), var(--pc-green-end));
-      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.32), 0 0 0 1px rgba(244, 208, 63, 0.25);
-    }
-    .btn-entrada:hover:not(:disabled) { box-shadow: 0 10px 24px rgba(5, 150, 105, 0.45), 0 0 0 1px rgba(244, 208, 63, 0.45); }
-
-    .btn-salida {
-      background: linear-gradient(135deg, var(--pc-navy-900), #334155);
-      box-shadow: 0 8px 18px rgba(15, 40, 24, 0.35), 0 0 0 1px rgba(244, 208, 63, 0.2);
-    }
-    .btn-salida:hover:not(:disabled) { box-shadow: 0 10px 22px rgba(15, 40, 24, 0.45), 0 0 0 1px rgba(244, 208, 63, 0.4); }
-
-    .btn-accion:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
-
-    #estado {
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      text-align: center;
-      animation: fadeSlideIn 0.22s ease;
-      line-height: 1.4;
-    }
-    @keyframes fadeSlideIn {
-      from { opacity: 0; transform: translateY(-4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    #estado.ok {
-      display: flex;
-      background: #ECFDF5;
-      color: #065F46;
-      border: 1px solid #A7F3D0;
-    }
-    #estado.error {
-      display: flex;
-      background: #FEF2F2;
-      color: #991B1B;
-      border: 1px solid #FECACA;
-      animation: shakeError 0.4s ease;
-    }
-    @keyframes shakeError {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-4px); }
-      75% { transform: translateX(4px); }
-    }
-    #estado.info {
-      display: flex;
-      background: #FFFBEB;
-      color: #78350F;
-      border: 1px solid #FDE68A;
-    }
-    #estado.loading {
-      display: flex;
-      background: #EFF6FF;
-      color: #1E40AF;
-      border: 1px solid #BFDBFE;
-    }
-    #estado.warning {
-      display: flex;
-      background: #FFFBEB;
-      color: #92400E;
-      border: 1px solid #FDE68A;
-    }
-
-    .spinner {
-      width: 16px; height: 16px;
-      border: 2.5px solid rgba(30, 64, 175, 0.25);
-      border-top-color: #1E40AF;
-      border-radius: 50%;
-      animation: spin 0.75s linear infinite;
-      flex-shrink: 0;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .status-icon { display: inline-flex; flex-shrink: 0; }
-    .status-icon.ok-icon { animation: popIn 0.35s ease; }
-    @keyframes popIn {
-      0% { transform: scale(0.4); opacity: 0; }
-      60% { transform: scale(1.15); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    .docs {
-      margin-top: 22px;
-      padding-top: 18px;
-      border-top: 1px solid var(--pc-border);
-    }
-    .docs-titulo {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--pc-text-soft);
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      margin-bottom: 12px;
-    }
-    .docs-titulo svg { color: var(--pc-gold-dark); }
-    .docs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-    .doc-link {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-      text-decoration: none;
-      padding: 12px;
-      border-radius: 13px;
-      background: var(--pc-bg-subtle);
-      color: var(--pc-navy-900);
-      border: 1.5px solid var(--pc-border);
-      transition: border-color 0.2s ease, transform 0.15s ease, background 0.2s ease;
-    }
-    .doc-link:hover { border-color: var(--pc-gold); background: #FFFBEB; transform: translateY(-1px); }
-    .doc-link:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-    .doc-link-top { display: flex; align-items: center; justify-content: space-between; color: var(--pc-gold-dark); }
-    .doc-link-top .ext-icon { color: #94A3B8; }
-    .doc-link span { font-size: 12px; font-weight: 700; line-height: 1.3; }
-
-    .card-footer {
-      position: relative;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(244, 208, 63, 0.18), transparent 60%),
-        linear-gradient(180deg, #F8FAFC, #FEF9E7);
-      border-top: 3px solid transparent;
-      border-image: repeating-linear-gradient(
-        -45deg,
-        #C81E1E 0 10px,
-        #FFFFFF 10px 20px
-      ) 3;
-      padding: 16px 18px 14px;
-      text-align: center;
-    }
-    .footer-ornaments {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-bottom: 8px;
-      color: var(--pc-gold-dark);
-      font-size: 12px;
-      letter-spacing: 2px;
-    }
-    .card-footer p {
-      margin: 0;
-      font-size: 11px;
-      color: var(--pc-text-soft);
-      font-weight: 600;
-      line-height: 1.45;
-    }
-    .card-footer .footer-sub {
-      margin-top: 3px;
-      font-size: 10.5px;
-      color: #64748B;
-      font-weight: 500;
-    }
-    .card-footer .footer-festive {
-      margin-top: 8px;
-      font-size: 10.5px;
-      color: #7F1D1D;
-      font-weight: 800;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .card-footer .footer-festive::before,
-    .card-footer .footer-festive::after {
-      content: '✦';
-      color: var(--pc-gold-dark);
-    }
-
-    /* ============================================================
-       AVISO INICIAL: NO OLVIDAR MARCAR SALIDA
-    ============================================================ */
-    .salida-notice-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 9990;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      background: rgba(5, 16, 10, 0.74);
-      backdrop-filter: blur(5px);
-      -webkit-backdrop-filter: blur(5px);
-    }
-    .salida-notice-backdrop.open {
-      display: flex;
-    }
-    .salida-notice-card {
-      width: 100%;
-      max-width: 410px;
-      background: #FFFFFF;
-      color: var(--pc-text-main);
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(212, 175, 55, 0.45);
-    }
-    .salida-notice-header {
-      background: linear-gradient(135deg, #7F1D1D, #C81E1E);
-      color: #FFFFFF;
-      padding: 14px 18px;
-      border-bottom: 2px solid var(--pc-gold);
-    }
-    .salida-notice-title {
-      margin: 0;
-      font-size: 14.5px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-    }
-    .salida-notice-body {
-      padding: 18px;
-      font-size: 12.8px;
-      color: #334155;
-      line-height: 1.5;
-    }
-    .salida-notice-alert {
-      background: #FEF2F2;
-      border: 1.5px solid #FCA5A5;
-      border-left: 4px solid #C81E1E;
-      border-radius: 12px;
-      padding: 11px 12px;
-      margin: 10px 0 12px;
-      color: #7F1D1D;
-      font-size: 12.2px;
-      font-weight: 600;
-    }
-    .salida-notice-sub {
-      margin: 0 0 14px;
-      font-size: 12px;
-      color: var(--pc-text-muted);
-    }
-    .salida-notice-btn {
-      width: 100%;
-      padding: 12px 16px;
-      border: none;
-      border-radius: 12px;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 800;
-      color: #FFFFFF;
-      background: linear-gradient(135deg, var(--pc-navy-900), var(--pc-navy-700));
-      cursor: pointer;
-    }
-    .salida-notice-btn:focus-visible {
-      outline: none;
-      box-shadow: var(--focus-ring);
-    }
-
-    /* ============================================================
-       MODAL DE REGISTRO (MÍN. 5s, BLOQUEADO HASTA CONFIRMAR)
-    ============================================================ */
-    .reg-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      background: rgba(5, 16, 10, 0.78);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      opacity: 0;
-      transition: opacity 0.22s ease;
-    }
-    .reg-modal-backdrop.open {
-      display: flex;
-      opacity: 1;
-    }
-    .reg-modal-card {
-      width: 100%;
-      max-width: 390px;
-      background: #FFFFFF;
-      color: var(--pc-text-main);
-      border-radius: 20px;
-      overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 2px rgba(212, 175, 55, 0.45);
-      transform: translateY(10px) scale(0.97);
-      transition: transform 0.24s ease;
-    }
-    .reg-modal-backdrop.open .reg-modal-card {
-      transform: translateY(0) scale(1);
-    }
-    .reg-modal-header {
-      background: linear-gradient(135deg, var(--pc-navy-900), var(--pc-navy-700));
-      color: #FFFFFF;
-      padding: 14px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      border-bottom: 2px solid var(--pc-gold);
-    }
-    .reg-modal-title {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.3px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .reg-modal-badge {
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(212, 175, 55, 0.22);
-      border: 1px solid rgba(244, 208, 63, 0.65);
-      color: #FEF3C7;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-    .reg-modal-body {
-      padding: 20px 18px 18px;
-      text-align: center;
-    }
-    .reg-modal-icon {
-      width: 52px;
-      height: 52px;
-      margin: 0 auto 12px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #FEF3C7;
-      color: #92400E;
-      border: 2px solid #FCD34D;
-    }
-    .reg-modal-card.state-ok .reg-modal-icon {
-      background: #ECFDF5;
-      color: #059669;
-      border-color: #A7F3D0;
-      animation: popIn 0.35s ease;
-    }
-    .reg-modal-card.state-error .reg-modal-icon {
-      background: #FEF2F2;
-      color: #DC2626;
-      border-color: #FECACA;
-      animation: shakeError 0.4s ease;
-    }
-    .reg-modal-step {
-      margin: 0 0 6px;
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--pc-navy-900);
-      line-height: 1.35;
-    }
-    .reg-modal-sub {
-      margin: 0 0 14px;
-      font-size: 12px;
-      color: var(--pc-text-muted);
-      font-weight: 500;
-    }
-    .reg-progress-track {
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: #E2E8F0;
-      overflow: hidden;
-      margin-bottom: 8px;
-    }
-    .reg-progress-fill {
-      height: 100%;
-      width: 0%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--pc-gold-dark), var(--pc-gold-light), var(--pc-green-end));
-      transition: width 0.2s linear, background 0.25s ease;
-    }
-    .reg-modal-card.state-ok .reg-progress-fill {
-      width: 100% !important;
-      background: linear-gradient(90deg, var(--pc-green-start), var(--pc-green-end));
-    }
-    .reg-modal-card.state-error .reg-progress-fill {
-      background: linear-gradient(90deg, var(--pc-red-start), var(--pc-red-end));
-    }
-    .reg-progress-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--pc-text-soft);
-      font-variant-numeric: tabular-nums;
-      margin-bottom: 14px;
-    }
-    .reg-modal-actions {
-      display: none;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 6px;
-    }
-    .reg-modal-actions.visible {
-      display: flex;
-    }
-    .reg-btn-cerrar {
-      width: 100%;
-      padding: 12px 16px;
-      border: none;
-      border-radius: 12px;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 800;
-      color: #FFFFFF;
-      background: linear-gradient(135deg, var(--pc-navy-900), #334155);
-      cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.2s ease;
-    }
-    .reg-btn-cerrar:active {
-      transform: scale(0.98);
-    }
-    .reg-btn-cerrar:focus-visible {
-      outline: none;
-      box-shadow: var(--focus-ring);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
-      .snow-layer { display: none; }
-      .ornament { animation: none; }
-    }
-
-    @media (max-width: 360px) {
-      .acciones, .docs-grid { grid-template-columns: 1fr; }
-      .santa-hat { width: 52px; height: 40px; top: -18px; }
-      .ornament { display: none; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>CRM VGA TV</title>
+<style>
+:root{--verde:#0f7a4a;--verde-claro:#e3f5ec;--texto:#1d2521;--gris:#66716b;--borde:#dfe5e1;--fondo:#f4f7f5;--rojo:#b42318;--rojo-claro:#fde8e6;--ambar:#8a5a00;--ambar-claro:#fff4d6}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--texto);font-size:15px}
+header{background:#fff;border-bottom:1px solid var(--borde);padding:10px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header img{width:36px;height:36px;object-fit:contain}
+header h1{font-size:17px;margin:0;flex:1}
+.ver{font-size:12px;color:var(--gris);background:#eef3f0;padding:3px 8px;border-radius:10px}
+main{max-width:760px;margin:0 auto;padding:14px}
+.tarjeta{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 10px}
+label{display:block;font-size:13px;color:var(--gris);margin:10px 0 4px}
+input,select{width:100%;padding:10px;font-size:16px;border:1px solid var(--borde);border-radius:8px;background:#fff;color:var(--texto)}
+button{padding:10px 14px;font-size:15px;border:0;border-radius:8px;background:var(--verde);color:#fff;cursor:pointer}
+button.sec{background:#eef3f0;color:var(--texto)}
+button.peligro{background:var(--rojo)}
+button:disabled{opacity:.5;cursor:default}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cuenta{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:12px;margin-bottom:8px;background:#fff;border:1px solid var(--borde);border-radius:10px;color:var(--texto);text-align:left}
+.cuenta:hover{border-color:var(--verde)}
+.pill{font-size:12px;padding:3px 8px;border-radius:10px;white-space:nowrap}
+.on{background:var(--verde-claro);color:#0b6b41}
+.off{background:var(--rojo-claro);color:var(--rojo)}
+.sin{background:var(--ambar-claro);color:var(--ambar)}
+.nota{font-size:13px;color:var(--gris)}
+.ayuda{font-size:12px;color:var(--gris);margin:4px 0 0}
+.msg{margin-top:10px;font-size:14px;padding:10px;border-radius:8px}
+.msg.ok{background:var(--verde-claro);color:#0b6b41}
+.msg.err{background:var(--rojo-claro);color:var(--rojo)}
+.oculto{display:none!important}
+details{margin-top:12px;border-top:1px solid var(--borde);padding-top:10px}
+summary{cursor:pointer;font-weight:600;padding:4px 0}
+ul.bit{padding-left:18px;margin:8px 0 0;font-size:13px}
+ul.bit li{margin-bottom:6px}
+.pie{text-align:center;margin:20px 0}
+</style>
 </head>
 <body>
+<header>
+  <img src="logo-vga.png" alt="VGA" onerror="this.style.display='none'">
+  <h1>CRM · VGA TV</h1>
+  <span class="ver">CRM v2</span>
+</header>
 
-  <div class="snow-layer" id="snow" aria-hidden="true"></div>
+<main>
+  <!-- Entrar -->
+  <section id="login" class="tarjeta">
+    <h2>Entrar</h2>
+    <label for="worker">Dirección del Worker</label>
+    <input id="worker" type="url" placeholder="https://..." autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p class="ayuda">Si el Worker de pruebas es distinto al de vivo, escribe aquí la dirección correcta. Esta página debe abrirse desde vgafibra.github.io, porque el Worker solo acepta ese origen.</p>
+    <label for="clave">Clave del CRM</label>
+    <input id="clave" type="password" autocomplete="current-password">
+    <div class="fila" style="margin-top:12px"><button id="btn-entrar">Entrar</button></div>
+    <div id="msg-login" class="msg oculto"></div>
+  </section>
 
-  <main class="app-shell">
-    <div class="card">
+  <!-- Aplicación -->
+  <div id="app" class="oculto">
+    <section class="tarjeta">
+      <label for="operador" style="margin-top:0">Quién opera</label>
+      <input id="operador" type="text" maxlength="40" placeholder="Tu nombre">
+      <p class="ayuda">Se guarda en la bitácora con cada cambio que hagas.</p>
+    </section>
 
-      <svg class="ornament ornament-left" width="46" height="120" viewBox="0 0 46 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <line x1="23" y1="0" x2="23" y2="28" stroke="#D4AF37" stroke-width="1.6"/>
-        <rect x="16" y="26" width="14" height="8" rx="2" fill="#B8860B"/>
-        <circle cx="23" cy="62" r="26" fill="#C81E1E"/>
-        <circle cx="23" cy="62" r="26" fill="none" stroke="#F4D03F" stroke-width="1.5"/>
-        <ellipse cx="15" cy="52" rx="6" ry="9" fill="rgba(255,255,255,0.35)"/>
-        <path d="M4 72 Q23 84 42 72" fill="none" stroke="#F4D03F" stroke-width="1.5" opacity="0.8"/>
-      </svg>
-
-      <svg class="ornament ornament-right" width="46" height="120" viewBox="0 0 46 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <line x1="23" y1="0" x2="23" y2="28" stroke="#D4AF37" stroke-width="1.6"/>
-        <rect x="16" y="26" width="14" height="8" rx="2" fill="#B8860B"/>
-        <circle cx="23" cy="62" r="26" fill="#15803D"/>
-        <circle cx="23" cy="62" r="26" fill="none" stroke="#F4D03F" stroke-width="1.5"/>
-        <ellipse cx="15" cy="52" rx="6" ry="9" fill="rgba(255,255,255,0.35)"/>
-        <path d="M4 72 Q23 84 42 72" fill="none" stroke="#F4D03F" stroke-width="1.5" opacity="0.8"/>
-      </svg>
-
-      <div class="logo-bar">
-        <div class="logo-wrap">
-          <svg class="santa-hat" viewBox="0 0 62 46" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M6 34 Q10 6 34 6 Q46 6 46 18 Q46 24 40 30 L8 38 Z"
-                  fill="#C81E1E" stroke="#7F1D1D" stroke-width="1.5" stroke-linejoin="round"/>
-            <path d="M46 18 Q52 14 54 20 Q56 26 50 30 Q44 28 46 18 Z" fill="#F8FAFC"/>
-            <circle cx="53" cy="27" r="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
-            <rect x="2" y="32" width="48" height="9" rx="4.5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
-          </svg>
-
-          <img
-            src="https://lh3.googleusercontent.com/d/1qkrjkasJRwoC7-fHAM3OK76iWiBSPv2h"
-            alt="Protección Civil, Gestión Integral del Riesgo y Bomberos Tonatico"
-            onerror="this.style.display='none'"
-            referrerpolicy="no-referrer"
-          >
-        </div>
+    <section class="tarjeta">
+      <h2>Cuentas</h2>
+      <input id="buscar" type="search" placeholder="Buscar usuario, por ejemplo vga2">
+      <div class="fila" style="margin:10px 0">
+        <button id="btn-nueva" class="sec">+ Nueva cuenta</button>
+        <button id="btn-recargar" class="sec">Recargar</button>
       </div>
 
-      <div class="pc-accent-bar" aria-hidden="true"></div>
+      <details id="nueva">
+        <summary>Nueva cuenta</summary>
+        <label for="nuevo-usuario">Usuario</label>
+        <input id="nuevo-usuario" type="text" maxlength="24" autocapitalize="off" placeholder="vga26@vga">
+        <p class="ayuda">De 3 a 20 letras o números, seguidos de @vga.</p>
+        <label for="nuevo-paquete">Paquete</label>
+        <select id="nuevo-paquete">
+          <option value="doble_play">Doble Play 30</option>
+          <option value="doble_plus">Doble Play 50</option>
+        </select>
+        <label for="nuevo-nombre">Nombre (opcional)</label>
+        <input id="nuevo-nombre" type="text" maxlength="80">
+        <label for="nuevo-clave">Contraseña inicial</label>
+        <input id="nuevo-clave" type="password" maxlength="256" autocomplete="new-password">
+        <p class="ayuda">Mínimo 8 caracteres. La escribes tú y se la comunicas al cliente. Después no se vuelve a mostrar.</p>
+        <div class="fila" style="margin-top:12px"><button id="btn-crear">Crear cuenta</button></div>
+        <div id="msg-nueva" class="msg oculto"></div>
+      </details>
 
-      <div class="christmas-lights" aria-hidden="true">
-        <span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span>
-        <span></span><span></span><span></span><span></span><span></span>
-      </div>
+      <div id="lista" style="margin-top:10px"></div>
+      <div id="msg-lista" class="msg oculto"></div>
+    </section>
 
-      <header class="hero">
-        <svg class="hero-watermark" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M60 10 L78 42 L68 42 L86 70 L74 70 L92 98 L28 98 L46 70 L34 70 L52 42 L42 42 Z"
-                fill="none" stroke="#F4D03F" stroke-width="3" stroke-linejoin="round"/>
-          <rect x="55" y="98" width="10" height="10" fill="#F4D03F"/>
-          <circle cx="60" cy="10" r="4" fill="#F4D03F"/>
-        </svg>
+    <section id="detalle" class="tarjeta oculto">
+      <h2 id="detalle-titulo"></h2>
+      <p class="nota">Paquete actual: <strong id="paquete-actual"></strong> · <span id="estado-actual"></span></p>
 
-        <span class="hero-star" style="top:14%; left:9%;" aria-hidden="true">✦</span>
-        <span class="hero-star" style="top:22%; right:11%; animation-delay:1.1s;" aria-hidden="true">✦</span>
-        <span class="hero-star" style="bottom:22%; left:14%; animation-delay:2.1s;" aria-hidden="true">✦</span>
-        <span class="hero-star" style="bottom:34%; right:8%; animation-delay:1.6s;" aria-hidden="true">✦</span>
-        <span class="hero-star" style="top:50%; left:48%; animation-delay:0.7s; font-size:8px;" aria-hidden="true">✦</span>
-        <span class="hero-star" style="top:78%; right:30%; animation-delay:2.4s; font-size:9px;" aria-hidden="true">✦</span>
+      <details>
+        <summary>Cambiar paquete</summary>
+        <label for="paquete-nuevo">Nuevo paquete</label>
+        <select id="paquete-nuevo">
+          <option value="doble_play">Doble Play 30</option>
+          <option value="doble_plus">Doble Play 50</option>
+        </select>
+        <p class="ayuda">El cambio aplica de inmediato, aunque el cliente ya tenga sesión abierta.</p>
+        <div class="fila" style="margin-top:12px"><button id="btn-paquete">Guardar paquete</button></div>
+        <div id="msg-paquete" class="msg oculto"></div>
+      </details>
 
-        <div class="hero-kicker">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-          </svg>
-          <span>Control Operativo Digital · Edición Navideña</span>
+      <details>
+        <summary>Suspender o activar</summary>
+        <p class="nota">Suspender corta el servicio y cierra la sesión del cliente. No borra la cuenta ni su historial.</p>
+        <div class="fila" style="margin-top:8px"><button id="btn-estado">Suspender cuenta</button></div>
+        <div id="msg-estado" class="msg oculto"></div>
+      </details>
+
+      <details>
+        <summary>Cambiar contraseña</summary>
+        <label for="clave-nueva">Contraseña nueva</label>
+        <input id="clave-nueva" type="password" maxlength="256" autocomplete="new-password">
+        <label for="clave-repite">Repite la contraseña</label>
+        <input id="clave-repite" type="password" maxlength="256" autocomplete="new-password">
+        <p class="ayuda">Después de guardar no se vuelve a mostrar. Se la comunicas al cliente.</p>
+        <div class="fila" style="margin-top:12px"><button id="btn-clave">Guardar contraseña</button></div>
+        <div id="msg-clave" class="msg oculto"></div>
+      </details>
+
+      <details>
+        <summary>Enlace de activación</summary>
+        <p class="nota">Genera un enlace para que el cliente elija su propia contraseña. Vence en 72 horas y sirve una sola vez. Ni tú ni VGA ven la contraseña que elija.</p>
+        <div class="fila" style="margin-top:8px"><button id="btn-activacion">Generar enlace</button></div>
+        <div id="enlace-caja" class="oculto">
+          <label for="enlace-texto">Enlace para el cliente</label>
+          <input id="enlace-texto" type="text" readonly>
+          <div class="fila" style="margin-top:8px"><button id="btn-copiar" class="sec">Copiar enlace</button></div>
+          <p class="ayuda" id="enlace-vence"></p>
         </div>
-        <h1>PROTECCIÓN CIVIL, GESTIÓN INTEGRAL DEL RIESGO Y BOMBEROS</h1>
-        <p>Sistema Interno de Registro de Asistencia · Tonatico</p>
-        <div class="hero-ribbon">✦ Temporada Navideña ✦</div>
+        <div id="msg-activacion" class="msg oculto"></div>
+      </details>
 
-        <div class="status-pills">
-          <span class="pill-festive">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-            </svg>
-            <span>¡Feliz Navidad!</span>
-          </span>
+      <details>
+        <summary>Bitácora de esta cuenta</summary>
+        <ul id="bitacora" class="bit"></ul>
+      </details>
+    </section>
 
-          <button type="button" class="pill-version" onclick="abrirAvisoSalida()" title="Ver recordatorio sobre marcar salida">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-            </svg>
-            <span>Versión 3.0 · Aviso salida</span>
-          </button>
+    <section class="tarjeta">
+      <details style="margin-top:0;border-top:0;padding-top:0">
+        <summary>Cambios de esta versión</summary>
+        <ul class="bit">
+          <li><strong>v2</strong>: enlace de activación para que el cliente elija su contraseña. Vence en 72 horas y sirve una sola vez.</li>
+          <li><strong>v1</strong>: primera versión. Buscar y listar cuentas, crear, cambiar paquete, suspender o activar, cambiar contraseña y bitácora de cambios.</li>
+        </ul>
+      </details>
+    </section>
 
-          <div class="pill-clock" aria-live="off">
-            <span class="live-dot" aria-hidden="true"></span>
-            <span id="relojVivo">--/--/---- · --:--:--</span>
-          </div>
-
-          <div class="pill-offline" id="pillOffline" role="status">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
-            <span>Sin conexión</span>
-          </div>
-        </div>
-      </header>
-
-      <section class="install-zone" aria-label="Descarga de aplicación">
-        <a
-          class="apk-banner"
-          href="https://drive.google.com/file/d/1u7xy3c5vggyI_8qLfDI2ZIpbrMIz760j/view?usp=drivesdk"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span class="apk-icon-box" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M17.523 15.341a.96.96 0 1 1-.001-1.92.96.96 0 0 1 .001 1.92zm-11.046 0a.96.96 0 1 1-.001-1.92.96.96 0 0 1 .001 1.92zm11.405-6.02 1.997-3.46a.416.416 0 1 0-.721-.416l-2.022 3.504a12.16 12.16 0 0 0-5.136-1.127c-1.842 0-3.588.404-5.136 1.127L4.842 5.445a.416.416 0 1 0-.721.416l1.997 3.46C2.688 11.186.343 14.658 0 18.761h24c-.344-4.103-2.688-7.575-6.118-9.44z"/>
-            </svg>
-          </span>
-          <span class="apk-text">
-            <span class="apk-title">Descargar App Android (APK)</span>
-            <span class="apk-sub">Instala el sistema directo en tu celular</span>
-          </span>
-          <span class="apk-arrow" aria-hidden="true">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          </span>
-        </a>
-
-        <button type="button" id="btnInstalar" class="btn-instalar">
-          Instalar App en este celular (Acceso rápido PWA)
-        </button>
-      </section>
-
-      <div class="body">
-
-        <div class="step-group">
-          <div class="step-label-row">
-            <span class="step-label">
-              <span class="step-num">1</span>
-              <span>Selecciona tu turno o área</span>
-            </span>
-          </div>
-          <div class="turnos">
-            <button type="button" id="btnRojo" class="btn-turno btn-rojo" onclick="seleccionarTurno('Rojo')" aria-pressed="false">
-              <span class="turno-dot" aria-hidden="true"></span>
-              <span class="check-badge" aria-hidden="true">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              </span>
-              <span>TURNO ROJO</span>
-            </button>
-            <button type="button" id="btnAzul" class="btn-turno btn-azul" onclick="seleccionarTurno('Azul')" aria-pressed="false">
-              <span class="turno-dot" aria-hidden="true"></span>
-              <span class="check-badge" aria-hidden="true">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              </span>
-              <span>TURNO AZUL</span>
-            </button>
-
-            <button
-              type="button"
-              id="btnAdmin"
-              class="btn-admin"
-              onclick="seleccionarTurno('Administrativo')"
-              aria-pressed="false"
-            >
-              <span class="admin-card-left">
-                <span class="admin-icon-box" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-                </span>
-                <span>
-                  <span class="admin-card-title">ÁREA ADMINISTRATIVA</span>
-                  <span class="admin-card-sub">Horario: Lun a Vie · 09:00 a 15:00 hrs</span>
-                </span>
-              </span>
-              <span class="admin-pill-status" id="adminPillStatus">Seleccionar</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="step-group">
-          <div class="step-label-row">
-            <label for="selectNombre" class="step-label">
-              <span class="step-num">2</span>
-              <span>Nombre del integrante</span>
-            </label>
-            <button type="button" id="btnReintentar" class="btn-retry" onclick="cargarPersonal(true)" aria-label="Reintentar carga del personal">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-              <span>Reintentar</span>
-            </button>
-          </div>
-          <div class="field-wrap">
-            <span class="field-icon" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            </span>
-            <select id="selectNombre" disabled aria-describedby="estado">
-              <option value="">Cargando lista de personal...</option>
-            </select>
-            <span class="select-chevron" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-            </span>
-          </div>
-        </div>
-
-        <div class="step-group">
-          <div class="step-label-row">
-            <label for="inputPin" class="step-label">
-              <span class="step-num">3</span>
-              <span>PIN personal</span>
-            </label>
-          </div>
-          <div class="field-wrap">
-            <span class="field-icon" aria-hidden="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            </span>
-            <input
-              type="password"
-              id="inputPin"
-              class="pin-input"
-              inputmode="numeric"
-              pattern="[0-9]*"
-              minlength="4"
-              maxlength="6"
-              autocomplete="new-password"
-              autocapitalize="off"
-              autocorrect="off"
-              spellcheck="false"
-              placeholder="Ingresa tu PIN personal"
-              aria-describedby="avisoPin"
-            >
-            <button
-              type="button"
-              id="btnTogglePin"
-              class="btn-eye"
-              onclick="togglePinVisibility()"
-              aria-label="Mostrar u ocultar PIN"
-              title="Mostrar u ocultar PIN"
-            >
-              <svg id="eyeIconShow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-              <svg id="eyeIconHide" style="display:none;" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <div class="aviso-gps" id="avisoPin">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          <span>El registro es personal e intransferible. Al enviar, el sistema promedia la mejor señal GPS durante unos segundos. Tu PIN se limpia automáticamente tras 2 min de inactividad.</span>
-        </div>
-
-        <label class="check-card" for="chkFirma">
-          <input type="checkbox" id="chkFirma">
-          <span>Confirmo mi registro de asistencia</span>
-        </label>
-
-        <div class="acciones">
-          <button type="button" id="btnEntrada" class="btn-accion btn-entrada" onclick="iniciarEnvio('ENTRADA')">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-            <span>REGISTRAR ENTRADA</span>
-          </button>
-          <button type="button" id="btnSalida" class="btn-accion btn-salida" onclick="iniciarEnvio('SALIDA')">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            <span>REGISTRAR SALIDA</span>
-          </button>
-        </div>
-
-        <div id="estado" role="status" aria-live="polite" aria-atomic="true"></div>
-
-        <section class="docs" aria-label="Documentación y Normatividad Interna">
-          <div class="docs-titulo">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            <span>Documentación y Normatividad Interna</span>
-          </div>
-          <div class="docs-grid">
-            <a class="doc-link" href="https://drive.google.com/file/d/1hcu7damFk7PGB-fO0qlVCOG4m4zQ-eYZ/view?usp=sharing" target="_blank" rel="noopener noreferrer">
-              <div class="doc-link-top">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                <svg class="ext-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-              </div>
-              <span>Manual de Procedimientos</span>
-            </a>
-
-            <a class="doc-link" href="https://drive.google.com/file/d/1Np2KhefkRLJawWwbkbtbWSBxztB0ByJ_/view?usp=sharing" target="_blank" rel="noopener noreferrer">
-              <div class="doc-link-top">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                <svg class="ext-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-              </div>
-              <span>Reglamento Interno</span>
-            </a>
-          </div>
-        </section>
-      </div>
-
-      <footer class="card-footer">
-        <div class="footer-ornaments" aria-hidden="true">✦ ❄ ✦ ❄ ✦</div>
-        <p>Protección Civil, Gestión Integral del Riesgo y Bomberos · Tonatico</p>
-        <p class="footer-sub">Apoyo de Sistemas y Digitalización</p>
-        <p class="footer-festive">¡Feliz Navidad y Próspero Año Nuevo!</p>
-      </footer>
-
-    </div>
-  </main>
-
-  <!-- Aviso emergente al abrir: NO OLVIDAR MARCAR SALIDA -->
-  <div
-    class="salida-notice-backdrop"
-    id="salidaNoticeModal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="salidaNoticeTitle"
-  >
-    <div class="salida-notice-card">
-      <div class="salida-notice-header">
-        <h2 class="salida-notice-title" id="salidaNoticeTitle">Recordatorio Operativo · Registro de Salida</h2>
-      </div>
-      <div class="salida-notice-body">
-        <p style="margin:0;">Al concluir tu guardia (48x48) o jornada administrativa (Lun a Vie, 09:00 a 15:00 hrs), <strong>no olvides registrar tu SALIDA</strong>.</p>
-        <div class="salida-notice-alert">
-          Omitir la salida genera incidencias en el pase de lista, altera el cómputo de horas y puede derivar en medidas administrativas. Si un turno previo excede su tiempo sin salida, el sistema lo marcará como cierre automático para no detener la operación.
-        </div>
-        <p class="salida-notice-sub">Procura estar en un lugar con buena señal y esperar a que termine la confirmación en pantalla antes de cerrar.</p>
-        <button type="button" class="salida-notice-btn" onclick="cerrarAvisoSalida()">Enterado, continuar</button>
-      </div>
-    </div>
+    <div class="pie"><button id="btn-salir" class="sec">Salir</button></div>
   </div>
+</main>
 
-  <!-- Modal de confirmación / proceso de registro (mín. 5s) -->
-  <div
-    class="reg-modal-backdrop"
-    id="regModal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="regModalTitle"
-    aria-describedby="regModalStep"
-  >
-    <div class="reg-modal-card" id="regModalCard">
-      <div class="reg-modal-header">
-        <h2 class="reg-modal-title" id="regModalTitle">Procesando registro</h2>
-        <span class="reg-modal-badge" id="regModalTimer">5.0s</span>
-      </div>
-      <div class="reg-modal-body">
-        <div class="reg-modal-icon" id="regModalIcon" aria-hidden="true">
-          <div class="spinner" style="width:24px;height:24px;border-width:3px;"></div>
-        </div>
-        <p class="reg-modal-step" id="regModalStep">Obteniendo ubicación GPS...</p>
-        <p class="reg-modal-sub" id="regModalSub">Espera al menos 5 segundos y no cierres esta ventana.</p>
+<script>
+const NOMBRE_PAQUETE = { doble_play: 'Doble Play 30', doble_plus: 'Doble Play 50' };
+const MIN_CLAVE = 8;
 
-        <div class="reg-progress-track" aria-hidden="true">
-          <div class="reg-progress-fill" id="regProgressFill"></div>
-        </div>
-        <div class="reg-progress-meta">
-          <span id="regProgressLabel">Progreso mínimo (5s)</span>
-          <span id="regProgressPct">0%</span>
-        </div>
+let worker = localStorage.getItem('crm-worker') || '';
+let clave = sessionStorage.getItem('crm-clave') || '';
+let cuentas = [];
+let seleccion = null;
 
-        <div class="reg-modal-actions" id="regModalActions">
-          <button type="button" class="reg-btn-cerrar" id="regBtnCerrar" onclick="cerrarModalRegistro()">
-            Entendido / Cerrar
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-  <noscript>
-    <div style="max-width:480px;margin:16px auto;padding:14px;background:#FEF2F2;color:#991B1B;border:1px solid #FECACA;border-radius:12px;font-family:sans-serif;font-size:13px;text-align:center;">
-      Este sistema requiere JavaScript habilitado para funcionar correctamente.
-    </div>
-  </noscript>
+function mostrar(id, texto, tipo) {
+  const el = $(id);
+  el.textContent = texto;
+  el.className = 'msg ' + tipo;
+}
+function ocultarMsg(id) {
+  $(id).className = 'msg oculto';
+}
 
-  <script>
-    'use strict';
+// La base guarda la hora en UTC ("AAAA-MM-DD HH:MM:SS"); se muestra en la hora local.
+function fechaLocal(utc) {
+  const d = new Date(String(utc).replace(' ', 'T') + 'Z');
+  return isNaN(d) ? String(utc) : d.toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
+}
 
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzFGGYWqbN_6osUOR4vWbUt_HD2barW0Bl7wL5Z8s6E68uNHeDEakvLkWxjQXrlD7ng3g/exec';
+function mostrarPantalla(logueado) {
+  $('login').classList.toggle('oculto', logueado);
+  $('app').classList.toggle('oculto', !logueado);
+}
 
-    const FETCH_TIMEOUT_MS = 15000;
-    const CATALOG_CACHE_KEY = 'pc_catalog_cache_v3';
-    const CATALOG_TTL_MS = 5 * 60 * 1000;
-    const RATE_LIMIT_KEY = 'pc_rate_limit_v3';
-    const RATE_WINDOW_MS = 5 * 60 * 1000;
-    const MAX_FAILED_ATTEMPTS = 5;
-    const LOCKOUT_MS = 60 * 1000;
-    const IDEMPOTENCY_MS = 10000;
-    const LAST_SUBMIT_KEY = 'pc_last_submit_v3';
-    const PIN_IDLE_CLEAR_MS = 2 * 60 * 1000;
-    const MIN_MODAL_DURATION_MS = 5000;
-    const GPS_SAMPLE_WINDOW_MS = 4500;
+function mensajeDeError(estado, datos) {
+  if (estado === 401) return 'Clave del CRM incorrecta.';
+  if (estado >= 500) return 'Error en el servidor. No se guardó ningún cambio.';
+  return datos?.mensaje || 'No se pudo completar la operación.';
+}
 
-    let catalogo = { Rojo: [], Azul: [], Administrativo: [] };
-    let turnoActual = '';
-    let deferredPrompt = null;
-    let submissionInProgress = false;
-    let catalogFetchInProgress = false;
-    let lockoutTimer = null;
-    let pinIdleTimer = null;
-    let initialized = false;
-
-    let regModalOpen = false;
-    let regModalCanClose = false;
-    let regAutoCloseTimer = null;
-    let regProgressRaf = null;
-
-    function abrirAvisoSalida() {
-      const m = document.getElementById('salidaNoticeModal');
-      if (m) m.classList.add('open');
-    }
-
-    function cerrarAvisoSalida() {
-      const m = document.getElementById('salidaNoticeModal');
-      if (m) m.classList.remove('open');
-    }
-
-    function crearNieve() {
-      const container = document.getElementById('snow');
-      if (!container) return;
-      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-      const count = window.innerWidth < 400 ? 24 : 38;
-      const frag = document.createDocumentFragment();
-
-      for (let i = 0; i < count; i++) {
-        const flake = document.createElement('span');
-        flake.className = 'snowflake';
-        const size = (2 + Math.random() * 4).toFixed(2);
-        flake.style.left = (Math.random() * 100).toFixed(2) + '%';
-        flake.style.width = size + 'px';
-        flake.style.height = size + 'px';
-        flake.style.opacity = (0.35 + Math.random() * 0.55).toFixed(2);
-        flake.style.animationDuration = (8 + Math.random() * 12).toFixed(2) + 's';
-        flake.style.animationDelay = (-Math.random() * 20).toFixed(2) + 's';
-        frag.appendChild(flake);
-      }
-      container.appendChild(frag);
-    }
-
-    async function fetchWithTimeout(url, options = {}, timeoutMs = FETCH_TIMEOUT_MS) {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        return await fetch(url, { ...options, signal: controller.signal, credentials: 'omit' });
-      } finally {
-        clearTimeout(timeoutId);
-      }
-    }
-
-    function isValidServerResponse(data) {
-      if (!data || typeof data !== 'object') return false;
-      if (typeof data.ok !== 'boolean') return false;
-      if (data.mensaje !== undefined) {
-        if (typeof data.mensaje !== 'string' || data.mensaje.length > 500) return false;
-      }
-      if (data.personal !== undefined) {
-        if (!data.personal || typeof data.personal !== 'object') return false;
-        for (const k of ['Rojo', 'Azul', 'Administrativo']) {
-          const arr = data.personal[k];
-          if (arr !== undefined && !Array.isArray(arr)) return false;
-          if (Array.isArray(arr) && arr.length > 500) return false;
-        }
-      }
-      return true;
-    }
-
-    function safeString(v) {
-      return (v == null ? '' : String(v)).slice(0, 200);
-    }
-
-    function isRecentDuplicateSubmit(submitKey) {
-      try {
-        const raw = sessionStorage.getItem(LAST_SUBMIT_KEY);
-        if (!raw) return false;
-        const parsed = JSON.parse(raw);
-        if (!parsed || parsed.key !== submitKey || !parsed.ts) return false;
-        if (Date.now() - parsed.ts < IDEMPOTENCY_MS) return true;
-        sessionStorage.removeItem(LAST_SUBMIT_KEY);
-        return false;
-      } catch { return false; }
-    }
-
-    function recordRecentSubmit(submitKey) {
-      try {
-        sessionStorage.setItem(LAST_SUBMIT_KEY, JSON.stringify({ key: submitKey, ts: Date.now() }));
-      } catch {}
-    }
-
-    function readRateLimit() {
-      try { return JSON.parse(localStorage.getItem(RATE_LIMIT_KEY) || '{}') || {}; }
-      catch { return {}; }
-    }
-    function writeRateLimit(data) {
-      try { localStorage.setItem(RATE_LIMIT_KEY, JSON.stringify(data)); } catch {}
-    }
-    function getRateKey(nombre) { return `${turnoActual}::${nombre}`; }
-    function checkRateLimit(nombre) {
-      if (!nombre) return { locked: false };
-      const data = readRateLimit();
-      const entry = data[getRateKey(nombre)];
-      if (!entry) return { locked: false };
-      const now = Date.now();
-      if (entry.lockedUntil && entry.lockedUntil > now) {
-        return { locked: true, endTime: entry.lockedUntil };
-      }
-      return { locked: false };
-    }
-    function recordFailedAttempt(nombre) {
-      if (!nombre) return;
-      const data = readRateLimit();
-      const key = getRateKey(nombre);
-      const now = Date.now();
-      const entry = data[key] || { attempts: [] };
-      entry.attempts = (entry.attempts || []).filter(t => now - t < RATE_WINDOW_MS);
-      entry.attempts.push(now);
-      if (entry.attempts.length >= MAX_FAILED_ATTEMPTS) {
-        entry.lockedUntil = now + LOCKOUT_MS;
-        entry.attempts = [];
-      }
-      data[key] = entry;
-      writeRateLimit(data);
-    }
-    function clearFailedAttempts(nombre) {
-      if (!nombre) return;
-      const data = readRateLimit();
-      delete data[getRateKey(nombre)];
-      writeRateLimit(data);
-    }
-
-    function getCachedCatalog() {
-      try {
-        const raw = localStorage.getItem(CATALOG_CACHE_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== 'object') return null;
-        if (!parsed.ts || Date.now() - parsed.ts > CATALOG_TTL_MS) return null;
-        if (!isValidServerResponse({ ok: true, personal: parsed.data })) return null;
-        return parsed.data;
-      } catch { return null; }
-    }
-    function setCachedCatalog(data) {
-      try {
-        localStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
-      } catch {}
-    }
-
-    function actualizarReloj() {
-      const el = document.getElementById('relojVivo');
-      if (!el) return;
-      try {
-        const ahora = new Date();
-        const fecha = new Intl.DateTimeFormat('es-MX', {
-          timeZone: 'America/Mexico_City',
-          day: '2-digit', month: '2-digit', year: 'numeric'
-        }).format(ahora);
-        const hora = new Intl.DateTimeFormat('es-MX', {
-          timeZone: 'America/Mexico_City',
-          hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
-        }).format(ahora);
-        el.textContent = `${fecha} · ${hora}`;
-      } catch {
-        el.textContent = new Date().toLocaleTimeString('es-MX', { hour12: false });
-      }
-    }
-    actualizarReloj();
-    setInterval(actualizarReloj, 1000);
-
-    function actualizarEstadoConexion() {
-      const pill = document.getElementById('pillOffline');
-      if (!pill) return;
-      if (navigator.onLine) pill.classList.remove('visible');
-      else pill.classList.add('visible');
-    }
-    window.addEventListener('online', () => {
-      actualizarEstadoConexion();
-      cargarPersonal(true).catch(() => {});
+async function api(metodo, ruta, cuerpo) {
+  let respuesta;
+  try {
+    respuesta = await fetch(worker + ruta, {
+      method: metodo,
+      headers: { Authorization: 'Bearer ' + clave, 'Content-Type': 'application/json' },
+      body: cuerpo ? JSON.stringify(cuerpo) : undefined,
     });
-    window.addEventListener('offline', actualizarEstadoConexion);
-    actualizarEstadoConexion();
+  } catch {
+    throw new Error('No hay conexión con el servidor. Revisa tu internet y la dirección del Worker. Antes de repetir una acción, revisa la lista: el cambio pudo haberse aplicado.');
+  }
+  let datos = null;
+  try { datos = await respuesta.json(); } catch { /* respuesta sin JSON */ }
+  if (!respuesta.ok) {
+    const error = new Error(mensajeDeError(respuesta.status, datos));
+    error.estado = respuesta.status;
+    throw error;
+  }
+  return datos;
+}
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
+function operadorActual() {
+  const operador = $('operador').value.trim();
+  if (operador.length < 2) throw new Error('Escribe tu nombre en "Quién opera" antes de guardar.');
+  localStorage.setItem('crm-operador', operador);
+  return operador;
+}
 
-    window.addEventListener('beforeinstallprompt', e => {
-      e.preventDefault();
-      deferredPrompt = e;
-      const btn = document.getElementById('btnInstalar');
-      btn.style.display = 'block';
-      btn.onclick = async () => {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        try { await deferredPrompt.userChoice; } catch {}
-        deferredPrompt = null;
-        btn.style.display = 'none';
-      };
+// ---------- Entrar y salir ----------
+async function entrar() {
+  ocultarMsg('msg-login');
+  const dir = $('worker').value.trim().replace(/\/+$/, '');
+  const claveIngresada = $('clave').value;
+  if (!/^https:\/\/\S+$/.test(dir)) return mostrar('msg-login', 'La dirección del Worker debe empezar con https://', 'err');
+  if (!claveIngresada) return mostrar('msg-login', 'Escribe la clave del CRM.', 'err');
+  worker = dir;
+  clave = claveIngresada;
+  $('btn-entrar').disabled = true;
+  try {
+    await refrescar();
+    localStorage.setItem('crm-worker', worker);
+    sessionStorage.setItem('crm-clave', clave);
+    $('clave').value = '';
+    mostrarPantalla(true);
+  } catch (e) {
+    clave = '';
+    mostrar('msg-login', e.message, 'err');
+  } finally {
+    $('btn-entrar').disabled = false;
+  }
+}
+
+function salir() {
+  clave = '';
+  sessionStorage.removeItem('crm-clave');
+  cuentas = [];
+  seleccion = null;
+  $('lista').innerHTML = '';
+  $('detalle').classList.add('oculto');
+  $('enlace-texto').value = '';
+  mostrarPantalla(false);
+}
+
+// ---------- Lista y detalle ----------
+async function traerCuentas(q) {
+  const datos = await api('GET', '/admin/cuentas' + (q ? '?q=' + encodeURIComponent(q) : ''));
+  return datos.cuentas;
+}
+
+// Recarga la lista con la búsqueda actual y mantiene abierta la cuenta seleccionada.
+async function refrescar(abrir) {
+  cuentas = await traerCuentas($('buscar').value.trim());
+  pintarLista();
+  const usuario = abrir || seleccion?.usuario;
+  if (!usuario) return;
+  const encontrada = cuentas.find((c) => c.usuario === usuario)
+    || (await traerCuentas(usuario)).find((c) => c.usuario === usuario);
+  if (encontrada) {
+    seleccion = encontrada;
+    pintarDetalle();
+  } else {
+    ocultarDetalle();
+  }
+}
+
+async function recargarLista() {
+  ocultarMsg('msg-lista');
+  try {
+    await refrescar();
+  } catch (e) {
+    mostrar('msg-lista', e.message, 'err');
+  }
+}
+
+function pintarLista() {
+  const contenedor = $('lista');
+  if (!cuentas.length) {
+    contenedor.innerHTML = '<p class="nota">No hay cuentas con esa búsqueda.</p>';
+    return;
+  }
+  contenedor.innerHTML = cuentas.map((c) => `
+    <button class="cuenta" data-usuario="${esc(c.usuario)}">
+      <span>
+        <strong>${esc(c.usuario)}</strong><br>
+        <span class="nota">${esc(NOMBRE_PAQUETE[c.paquete] || c.paquete)}${c.nombre ? ' · ' + esc(c.nombre) : ''}</span>
+      </span>
+      <span class="fila">
+        <span class="pill ${c.activo ? 'on' : 'off'}">${c.activo ? 'Activa' : 'Suspendida'}</span>
+        ${c.tiene_clave ? '' : '<span class="pill sin">Sin clave</span>'}
+      </span>
+    </button>`).join('');
+  contenedor.querySelectorAll('button.cuenta').forEach((b) => {
+    b.addEventListener('click', () => abrirCuenta(b.dataset.usuario));
+  });
+}
+
+function abrirCuenta(usuario) {
+  const encontrada = cuentas.find((c) => c.usuario === usuario);
+  if (!encontrada) return;
+  seleccion = encontrada;
+  ['msg-paquete', 'msg-estado', 'msg-clave', 'msg-activacion'].forEach(ocultarMsg);
+  $('enlace-caja').classList.add('oculto');
+  pintarDetalle();
+  $('detalle').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  cargarBitacora();
+}
+
+function pintarDetalle() {
+  const c = seleccion;
+  $('detalle').classList.remove('oculto');
+  $('detalle-titulo').textContent = c.usuario;
+  $('paquete-actual').textContent = NOMBRE_PAQUETE[c.paquete] || c.paquete;
+  $('estado-actual').textContent = (c.activo ? 'activa' : 'suspendida') + (c.tiene_clave ? '' : ' · sin contraseña');
+  $('paquete-nuevo').value = c.paquete;
+  $('btn-estado').textContent = c.activo ? 'Suspender cuenta' : 'Activar cuenta';
+  $('btn-estado').className = c.activo ? 'peligro' : '';
+}
+
+function ocultarDetalle() {
+  seleccion = null;
+  $('detalle').classList.add('oculto');
+}
+
+async function cargarBitacora() {
+  if (!seleccion) return;
+  const lista = $('bitacora');
+  lista.innerHTML = '<li class="nota">Cargando…</li>';
+  try {
+    const datos = await api('GET', '/admin/bitacora?usuario=' + encodeURIComponent(seleccion.usuario));
+    lista.innerHTML = datos.bitacora.length
+      ? datos.bitacora.map((b) => `<li>${esc(fechaLocal(b.cuando))} · <strong>${esc(b.operador)}</strong> · ${esc(b.accion)}${b.detalle ? ': ' + esc(b.detalle) : ''}</li>`).join('')
+      : '<li class="nota">Sin movimientos.</li>';
+  } catch (e) {
+    lista.innerHTML = `<li class="nota">${esc(e.message)}</li>`;
+  }
+}
+
+// Tras guardar: muestra el mensaje, recarga la lista y la bitácora.
+async function despuesDeGuardar(idMsg, texto, abrir) {
+  mostrar(idMsg, texto, 'ok');
+  try {
+    await refrescar(abrir);
+    await cargarBitacora();
+  } catch {
+    mostrar(idMsg, texto + ' (No pude recargar la lista. Pulsa Recargar.)', 'ok');
+  }
+}
+
+// ---------- Altas y cambios ----------
+function limpiarNueva() {
+  $('nuevo-usuario').value = '';
+  $('nuevo-nombre').value = '';
+  $('nuevo-clave').value = '';
+}
+
+function limpiarClaves() {
+  $('clave-nueva').value = '';
+  $('clave-repite').value = '';
+}
+
+async function crearCuenta() {
+  ocultarMsg('msg-nueva');
+  const password = $('nuevo-clave').value;
+  if (password.length < MIN_CLAVE) return mostrar('msg-nueva', `La contraseña debe tener al menos ${MIN_CLAVE} caracteres.`, 'err');
+  try {
+    const operador = operadorActual();
+    const nombre = $('nuevo-nombre').value.trim();
+    const datos = await api('POST', '/admin/cuenta/crear', {
+      operador,
+      usuario: $('nuevo-usuario').value.trim().toLowerCase(),
+      paquete: $('nuevo-paquete').value,
+      password,
+      nombre: nombre || undefined,
     });
-    window.addEventListener('appinstalled', () => {
-      const btn = document.getElementById('btnInstalar');
-      if (btn) btn.style.display = 'none';
-    });
+    limpiarNueva();
+    await despuesDeGuardar('msg-nueva', `Cuenta ${datos.usuario} creada. Comunícale la contraseña al cliente.`, datos.usuario);
+  } catch (e) {
+    mostrar('msg-nueva', e.message, 'err');
+  }
+}
 
-    function renderSelectLoading() {
-      const select = document.getElementById('selectNombre');
-      select.disabled = true;
-      select.innerHTML = '<option value="">Cargando lista de personal...</option>';
-    }
+async function guardarPaquete() {
+  if (!seleccion) return;
+  ocultarMsg('msg-paquete');
+  const nuevo = $('paquete-nuevo').value;
+  try {
+    const operador = operadorActual();
+    const datos = await api('POST', '/admin/cuenta/paquete', { operador, usuario: seleccion.usuario, paquete: nuevo });
+    const texto = datos.sinCambios
+      ? 'La cuenta ya tenía ese paquete.'
+      : `Paquete cambiado a ${NOMBRE_PAQUETE[nuevo]}. Aplica de inmediato.`;
+    await despuesDeGuardar('msg-paquete', texto);
+  } catch (e) {
+    mostrar('msg-paquete', e.message, 'err');
+  }
+}
 
-    async function cargarPersonal(forzar = false) {
-      if (catalogFetchInProgress) return;
-      const select = document.getElementById('selectNombre');
-      const btnRetry = document.getElementById('btnReintentar');
+async function cambiarEstado() {
+  if (!seleccion) return;
+  ocultarMsg('msg-estado');
+  const activar = !seleccion.activo;
+  if (!activar && !confirm(`¿Suspender la cuenta ${seleccion.usuario}? El cliente pierde el servicio y su sesión se cierra. No se borra nada.`)) return;
+  try {
+    const operador = operadorActual();
+    await api('POST', '/admin/cuenta/estado', { operador, usuario: seleccion.usuario, activo: activar });
+    await despuesDeGuardar('msg-estado', activar ? 'Cuenta activada.' : 'Cuenta suspendida.');
+  } catch (e) {
+    mostrar('msg-estado', e.message, 'err');
+  }
+}
 
-      if (!forzar) {
-        const cached = getCachedCatalog();
-        if (cached) {
-          catalogo = cached;
-          if (turnoActual) seleccionarTurno(turnoActual);
-          else select.innerHTML = '<option value="">Primero selecciona un turno o área...</option>';
-          return;
-        }
-      }
+async function guardarClave() {
+  if (!seleccion) return;
+  ocultarMsg('msg-clave');
+  const nueva = $('clave-nueva').value;
+  const repite = $('clave-repite').value;
+  if (nueva.length < MIN_CLAVE) return mostrar('msg-clave', `La contraseña debe tener al menos ${MIN_CLAVE} caracteres.`, 'err');
+  if (nueva !== repite) return mostrar('msg-clave', 'Las dos contraseñas no coinciden.', 'err');
+  try {
+    const operador = operadorActual();
+    await api('POST', '/admin/cuenta/clave', { operador, usuario: seleccion.usuario, password: nueva });
+    limpiarClaves();
+    await despuesDeGuardar('msg-clave', 'Contraseña guardada. Comunícasela al cliente; aquí no se vuelve a mostrar.');
+  } catch (e) {
+    mostrar('msg-clave', e.message, 'err');
+  }
+}
 
-      catalogFetchInProgress = true;
-      btnRetry.classList.remove('visible');
-      renderSelectLoading();
+// ---------- Enlace de activación ----------
+// La página de activación está al lado de esta carpeta: en vivo vgafibra.github.io/activar/, en pruebas /pruebas/activar/.
+const PORTAL_ACTIVACION = new URL('../activar/', location.href).href;
 
-      try {
-        const res = await fetchWithTimeout(API_URL, { method: 'GET', cache: 'no-store' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const data = await res.json();
-        if (!isValidServerResponse(data) || !data.ok) {
-          throw new Error('Respuesta inválida');
-        }
-        catalogo = {
-          Rojo: data.personal?.Rojo || [],
-          Azul: data.personal?.Azul || [],
-          Administrativo: data.personal?.Administrativo || []
-        };
-        setCachedCatalog(catalogo);
-        if (turnoActual) seleccionarTurno(turnoActual);
-        else select.innerHTML = '<option value="">Primero selecciona un turno o área...</option>';
-        ocultarEstado();
-      } catch (err) {
-        try {
-          const raw = localStorage.getItem(CATALOG_CACHE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && parsed.data) {
-              catalogo = parsed.data;
-              if (turnoActual) seleccionarTurno(turnoActual);
-              mostrarEstado('No se pudo actualizar la lista. Usando datos en caché.', 'warning');
-              return;
-            }
-          }
-        } catch {}
+async function generarEnlace() {
+  if (!seleccion) return;
+  ocultarMsg('msg-activacion');
+  $('enlace-caja').classList.add('oculto');
+  if (!confirm(`¿Generar un enlace para ${seleccion.usuario}? Si ya había uno, deja de servir.`)) return;
+  try {
+    const operador = operadorActual();
+    const datos = await api('POST', '/admin/cuenta/activacion', { operador, usuario: seleccion.usuario });
+    $('enlace-texto').value = `${PORTAL_ACTIVACION}#t=${datos.token}`;
+    $('enlace-vence').textContent = `Vence el ${fechaLocal(datos.expira)}. Envíaselo solo al cliente. Si cierras esta pantalla, ya no se puede volver a ver: genera uno nuevo.`;
+    $('enlace-caja').classList.remove('oculto');
+    await cargarBitacora();
+  } catch (e) {
+    mostrar('msg-activacion', e.message, 'err');
+  }
+}
 
-        btnRetry.classList.add('visible');
-        select.innerHTML = '<option value="">No se pudo cargar la lista</option>';
-        mostrarEstado(navigator.onLine
-          ? 'No se pudo cargar la lista de personal. Toca "Reintentar".'
-          : 'Sin conexión a internet. Verifica tu red.', 'error');
-      } finally {
-        catalogFetchInProgress = false;
-      }
-    }
+async function copiarEnlace() {
+  try {
+    await navigator.clipboard.writeText($('enlace-texto').value);
+    mostrar('msg-activacion', 'Enlace copiado.', 'ok');
+  } catch {
+    $('enlace-texto').select();
+    mostrar('msg-activacion', 'No se pudo copiar solo. Selecciona el enlace y cópialo a mano.', 'err');
+  }
+}
 
-    function seleccionarTurno(turno) {
-      if (!['Rojo', 'Azul', 'Administrativo'].includes(turno)) return;
-      turnoActual = turno;
+// ---------- Arranque ----------
+function iniciar() {
+  $('worker').value = worker;
+  $('operador').value = localStorage.getItem('crm-operador') || '';
+  $('operador').addEventListener('change', () => localStorage.setItem('crm-operador', $('operador').value.trim()));
+  $('btn-entrar').addEventListener('click', entrar);
+  $('clave').addEventListener('keydown', (e) => { if (e.key === 'Enter') entrar(); });
+  $('btn-salir').addEventListener('click', salir);
+  $('btn-nueva').addEventListener('click', () => { $('nueva').open = !$('nueva').open; });
+  $('btn-recargar').addEventListener('click', recargarLista);
+  let temporizador;
+  $('buscar').addEventListener('input', () => {
+    clearTimeout(temporizador);
+    temporizador = setTimeout(recargarLista, 300);
+  });
+  $('btn-crear').addEventListener('click', crearCuenta);
+  $('btn-paquete').addEventListener('click', guardarPaquete);
+  $('btn-estado').addEventListener('click', cambiarEstado);
+  $('btn-clave').addEventListener('click', guardarClave);
+  $('btn-activacion').addEventListener('click', generarEnlace);
+  $('btn-copiar').addEventListener('click', copiarEnlace);
 
-      const btnRojo = document.getElementById('btnRojo');
-      const btnAzul = document.getElementById('btnAzul');
-      const btnAdmin = document.getElementById('btnAdmin');
-      const adminPill = document.getElementById('adminPillStatus');
-
-      btnRojo.classList.toggle('activo', turno === 'Rojo');
-      btnAzul.classList.toggle('activo', turno === 'Azul');
-      btnRojo.setAttribute('aria-pressed', String(turno === 'Rojo'));
-      btnAzul.setAttribute('aria-pressed', String(turno === 'Azul'));
-
-      const esAdmin = turno === 'Administrativo';
-      btnAdmin.classList.toggle('activo', esAdmin);
-      btnAdmin.setAttribute('aria-pressed', String(esAdmin));
-      adminPill.textContent = esAdmin ? 'Activo' : 'Seleccionar';
-
-      const lista = catalogo[turno] || [];
-      const select = document.getElementById('selectNombre');
-
-      if (lista.length === 0) {
-        select.innerHTML = '<option value="">Sin personal registrado en este grupo</option>';
-        select.disabled = true;
-        mostrarEstado('No hay elementos registrados en esta sección todavía.', 'warning');
-        return;
-      }
-
-      select.innerHTML = '<option value="">Selecciona tu nombre...</option>';
-      lista.forEach(nombre => {
-        const opt = document.createElement('option');
-        opt.value = nombre;
-        opt.textContent = nombre;
-        select.appendChild(opt);
-      });
-      select.disabled = false;
-      ocultarEstado();
-    }
-
-    function togglePinVisibility() {
-      const input = document.getElementById('inputPin');
-      const eyeShow = document.getElementById('eyeIconShow');
-      const eyeHide = document.getElementById('eyeIconHide');
-      const isPassword = input.type === 'password';
-      input.type = isPassword ? 'text' : 'password';
-      eyeShow.style.display = isPassword ? 'none' : 'block';
-      eyeHide.style.display = isPassword ? 'block' : 'none';
-    }
-
-    function limpiarPinYCasilla() {
-      const input = document.getElementById('inputPin');
-      const chk = document.getElementById('chkFirma');
-      if (input) {
-        input.value = '';
-        input.type = 'password';
-        document.getElementById('eyeIconShow').style.display = 'block';
-        document.getElementById('eyeIconHide').style.display = 'none';
-      }
-      if (chk) chk.checked = false;
-      if (pinIdleTimer) clearTimeout(pinIdleTimer);
-    }
-
-    function resetPinIdleTimer() {
-      if (pinIdleTimer) clearTimeout(pinIdleTimer);
-      pinIdleTimer = setTimeout(() => {
-        const input = document.getElementById('inputPin');
-        if (input && input.value) {
-          input.value = '';
-          input.type = 'password';
-          document.getElementById('eyeIconShow').style.display = 'block';
-          document.getElementById('eyeIconHide').style.display = 'none';
-        }
-      }, PIN_IDLE_CLEAR_MS);
-    }
-
-    function setRegModalIcon(state) {
-      const iconBox = document.getElementById('regModalIcon');
-      if (!iconBox) return;
-      if (state === 'ok') {
-        iconBox.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
-      } else if (state === 'error') {
-        iconBox.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+  if (worker && clave) {
+    mostrarPantalla(true);
+    refrescar().catch((e) => {
+      if (e.estado === 401) {
+        clave = '';
+        sessionStorage.removeItem('crm-clave');
+        mostrarPantalla(false);
+        mostrar('msg-login', 'Tu clave del CRM ya no es válida. Entra de nuevo.', 'err');
       } else {
-        iconBox.innerHTML = '<div class="spinner" style="width:24px;height:24px;border-width:3px;"></div>';
+        mostrar('msg-lista', e.message, 'err');
       }
-    }
-
-    function abrirModalRegistro(tipo) {
-      if (regAutoCloseTimer) {
-        clearTimeout(regAutoCloseTimer);
-        regAutoCloseTimer = null;
-      }
-      if (regProgressRaf) {
-        cancelAnimationFrame(regProgressRaf);
-        regProgressRaf = null;
-      }
-
-      const backdrop = document.getElementById('regModal');
-      const card = document.getElementById('regModalCard');
-      const title = document.getElementById('regModalTitle');
-      const step = document.getElementById('regModalStep');
-      const sub = document.getElementById('regModalSub');
-      const actions = document.getElementById('regModalActions');
-      const fill = document.getElementById('regProgressFill');
-      const pct = document.getElementById('regProgressPct');
-      const timerBadge = document.getElementById('regModalTimer');
-      const label = document.getElementById('regProgressLabel');
-
-      regModalOpen = true;
-      regModalCanClose = false;
-
-      card.classList.remove('state-ok', 'state-error');
-      actions.classList.remove('visible');
-      setRegModalIcon('loading');
-
-      title.textContent = tipo === 'SALIDA' ? 'Registrando salida' : 'Registrando entrada';
-      step.textContent = 'Muestreando señal GPS para mayor precisión...';
-      sub.textContent = 'Espera al menos 5 segundos y no cierres esta ventana.';
-      label.textContent = 'Progreso mínimo (5s)';
-      fill.style.width = '0%';
-      pct.textContent = '0%';
-      timerBadge.textContent = '5.0s';
-
-      backdrop.classList.add('open');
-
-      const startTs = performance.now();
-      const tickProgress = (now) => {
-        if (!regModalOpen) return;
-        const elapsed = now - startTs;
-        const ratio = Math.min(1, elapsed / MIN_MODAL_DURATION_MS);
-        const percent = Math.round(ratio * 100);
-        const leftSec = Math.max(0, (MIN_MODAL_DURATION_MS - elapsed) / 1000).toFixed(1);
-
-        if (!card.classList.contains('state-ok')) {
-          fill.style.width = percent + '%';
-        }
-        pct.textContent = percent + '%';
-        timerBadge.textContent = regModalCanClose ? 'Listo' : `${leftSec}s`;
-
-        if (elapsed < MIN_MODAL_DURATION_MS) {
-          regProgressRaf = requestAnimationFrame(tickProgress);
-        } else {
-          regProgressRaf = null;
-          timerBadge.textContent = 'Listo';
-        }
-      };
-      regProgressRaf = requestAnimationFrame(tickProgress);
-
-      return startTs;
-    }
-
-    function actualizarEtapaRegistro(textoStep, textoSub) {
-      if (!regModalOpen) return;
-      const step = document.getElementById('regModalStep');
-      const sub = document.getElementById('regModalSub');
-      if (step && textoStep) step.textContent = safeString(textoStep);
-      if (sub && textoSub) sub.textContent = safeString(textoSub);
-    }
-
-    function esperarMinimoModal(startTs) {
-      const elapsed = performance.now() - startTs;
-      const rest = Math.max(0, MIN_MODAL_DURATION_MS - elapsed);
-      if (rest <= 0) return Promise.resolve();
-      return new Promise(resolve => setTimeout(resolve, rest));
-    }
-
-    function finalizarModalRegistro(exito, mensaje, limpiarTrasOk = false) {
-      if (!regModalOpen) return;
-      const card = document.getElementById('regModalCard');
-      const step = document.getElementById('regModalStep');
-      const sub = document.getElementById('regModalSub');
-      const actions = document.getElementById('regModalActions');
-      const fill = document.getElementById('regProgressFill');
-      const pct = document.getElementById('regProgressPct');
-      const label = document.getElementById('regProgressLabel');
-      const timerBadge = document.getElementById('regModalTimer');
-
-      regModalCanClose = true;
-      timerBadge.textContent = 'Listo';
-      fill.style.width = '100%';
-      pct.textContent = '100%';
-
-      if (exito) {
-        card.classList.remove('state-error');
-        card.classList.add('state-ok');
-        setRegModalIcon('ok');
-        step.textContent = safeString(mensaje);
-        sub.textContent = 'Registro confirmado. Cerrando ventana automáticamente...';
-        label.textContent = 'Confirmado';
-        actions.classList.remove('visible');
-
-        if (limpiarTrasOk) {
-          limpiarPinYCasilla();
-        }
-
-        regAutoCloseTimer = setTimeout(() => {
-          cerrarModalRegistro(true);
-        }, 1400);
-      } else {
-        card.classList.remove('state-ok');
-        card.classList.add('state-error');
-        setRegModalIcon('error');
-        step.textContent = safeString(mensaje);
-        sub.textContent = 'Revisa el mensaje o intenta de nuevo.';
-        label.textContent = 'Atención';
-        actions.classList.add('visible');
-      }
-    }
-
-    function cerrarModalRegistro(forzar = false) {
-      if (!forzar && !regModalCanClose) return;
-      if (regAutoCloseTimer) {
-        clearTimeout(regAutoCloseTimer);
-        regAutoCloseTimer = null;
-      }
-      if (regProgressRaf) {
-        cancelAnimationFrame(regProgressRaf);
-        regProgressRaf = null;
-      }
-      regModalOpen = false;
-      regModalCanClose = false;
-      const backdrop = document.getElementById('regModal');
-      if (backdrop) backdrop.classList.remove('open');
-    }
-
-    function formatearCoordenadas(pos) {
-      const lat = Number(pos.coords.latitude).toFixed(6);
-      const lng = Number(pos.coords.longitude).toFixed(6);
-      const acc = Number.isFinite(pos.coords.accuracy) ? Math.round(pos.coords.accuracy) : null;
-      return acc !== null ? `${lat},${lng} (±${acc} m)` : `${lat},${lng}`;
-    }
-
-    function muestrearGPS(highAccuracy, sampleWindowMs, hardTimeoutMs) {
-      return new Promise((resolve, reject) => {
-        let bestSample = null;
-        let settled = false;
-        let watchId = null;
-
-        const finishSuccess = () => {
-          if (settled) return;
-          settled = true;
-          if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-          clearTimeout(sampleTimer);
-          clearTimeout(hardTimer);
-          if (bestSample) resolve(bestSample);
-          else reject(new Error('No se obtuvo lectura GPS'));
-        };
-
-        const finishError = (err) => {
-          if (settled) return;
-          if (bestSample && err && err.code !== 1) {
-            finishSuccess();
-            return;
-          }
-          settled = true;
-          if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-          clearTimeout(sampleTimer);
-          clearTimeout(hardTimer);
-          reject(err);
-        };
-
-        const sampleTimer = setTimeout(() => {
-          if (bestSample) finishSuccess();
-        }, sampleWindowMs);
-
-        const hardTimer = setTimeout(() => {
-          finishError(new Error('Tiempo de espera agotado al obtener tu ubicación GPS.'));
-        }, hardTimeoutMs);
-
-        watchId = navigator.geolocation.watchPosition(
-          pos => {
-            const acc = Number.isFinite(pos.coords.accuracy) ? pos.coords.accuracy : 9999;
-            if (!bestSample || acc < bestSample.acc) {
-              bestSample = { pos, acc };
-            }
-            actualizarEtapaRegistro(
-              'Refinando señal GPS...',
-              `Precisión actual: ±${Math.round(bestSample.acc)} m`
-            );
-            if (acc <= 15 && performance.now() - tStart >= 1800) {
-              finishSuccess();
-            }
-          },
-          err => finishError(err),
-          { enableHighAccuracy: highAccuracy, timeout: hardTimeoutMs, maximumAge: 0 }
-        );
-
-        const tStart = performance.now();
-      });
-    }
-
-    async function obtenerGPS() {
-      if (!navigator.geolocation) {
-        throw new Error('Tu navegador o dispositivo no soporta geolocalización GPS.');
-      }
-
-      try {
-        const bestHigh = await muestrearGPS(true, GPS_SAMPLE_WINDOW_MS, 11000);
-        return formatearCoordenadas(bestHigh.pos);
-      } catch (errAlta) {
-        if (errAlta && errAlta.code === 1) {
-          throw new Error('Debes permitir el acceso a tu ubicación GPS para registrar asistencia.');
-        }
-
-        actualizarEtapaRegistro('Reintentando ubicación GPS...', 'Probando con señal de ubicación aproximada.');
-        try {
-          const bestLow = await muestrearGPS(false, 2500, 8000);
-          return formatearCoordenadas(bestLow.pos);
-        } catch (errBaja) {
-          if (errBaja && errBaja.code === 1) {
-            throw new Error('Debes permitir el acceso a tu ubicación GPS para registrar asistencia.');
-          }
-          if (errBaja && errBaja.code === 2) {
-            throw new Error('No se pudo determinar tu ubicación. Verifica que el GPS esté encendido y sal a un lugar más despejado.');
-          }
-          throw new Error('Tiempo agotado al buscar señal GPS. Sal a un lugar más despejado e intenta de nuevo.');
-        }
-      }
-    }
-
-    function iniciarLockoutCountdown(endTime) {
-      if (lockoutTimer) clearInterval(lockoutTimer);
-      bloquearBotones(true);
-      const tick = () => {
-        const remaining = Math.max(0, endTime - Date.now());
-        if (remaining <= 0) {
-          clearInterval(lockoutTimer);
-          lockoutTimer = null;
-          bloquearBotones(false);
-          ocultarEstado();
-          return;
-        }
-        const secs = Math.ceil(remaining / 1000);
-        mostrarEstado(`Demasiados intentos fallidos. Reintenta en ${secs}s.`, 'warning');
-      };
-      tick();
-      lockoutTimer = setInterval(tick, 1000);
-    }
-
-    async function iniciarEnvio(tipo) {
-      if (submissionInProgress) return;
-
-      const nombre = document.getElementById('selectNombre').value;
-      const pin = document.getElementById('inputPin').value.trim();
-      const confirmado = document.getElementById('chkFirma').checked;
-
-      if (!turnoActual) return mostrarEstado('Selecciona primero un turno o el Área Administrativa.', 'error');
-      if (!nombre)      return mostrarEstado('Selecciona tu nombre de la lista.', 'error');
-      if (!pin)         return mostrarEstado('Ingresa tu PIN personal.', 'error');
-      if (!/^\d{4,6}$/.test(pin)) return mostrarEstado('El PIN debe tener entre 4 y 6 dígitos numéricos.', 'error');
-      if (!confirmado)  return mostrarEstado('Marca la casilla de confirmación.', 'error');
-
-      const rl = checkRateLimit(nombre);
-      if (rl.locked) return iniciarLockoutCountdown(rl.endTime);
-
-      const submitKey = `${turnoActual}|${nombre}|${tipo}`;
-      if (isRecentDuplicateSubmit(submitKey)) {
-        return mostrarEstado('Ya enviaste este registro hace unos segundos. Espera un momento.', 'warning');
-      }
-
-      submissionInProgress = true;
-      bloquearBotones(true);
-      const modalStartTs = abrirModalRegistro(tipo);
-
-      let gps = '';
-      try {
-        gps = await obtenerGPS();
-      } catch (err) {
-        const gpsMsg = err?.message || 'No se pudo obtener la ubicación GPS.';
-        await esperarMinimoModal(modalStartTs);
-        finalizarModalRegistro(false, gpsMsg, false);
-        mostrarEstado(gpsMsg, 'error');
-        submissionInProgress = false;
-        bloquearBotones(false);
-        return;
-      }
-
-      await enviarAlServidor(turnoActual, nombre, pin, tipo, gps, submitKey, modalStartTs);
-    }
-
-    async function enviarAlServidor(turno, nombre, pin, tipo, gps, submitKey, modalStartTs) {
-      actualizarEtapaRegistro('Validando PIN y guardando registro...', 'Confirmando asistencia con el servidor.');
-
-      try {
-        const res = await fetchWithTimeout(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ turno, nombre, pin, tipo, gps })
-        }, FETCH_TIMEOUT_MS + 5000);
-
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-
-        let data;
-        try {
-          data = await res.json();
-        } catch {
-          throw new Error('Respuesta del servidor no es JSON');
-        }
-
-        if (!isValidServerResponse(data)) {
-          throw new Error('Respuesta del servidor inválida');
-        }
-
-        const mensaje = safeString(data.mensaje || (data.ok ? 'Registro exitoso.' : 'No se pudo completar el registro.'));
-        await esperarMinimoModal(modalStartTs);
-
-        if (data.ok) {
-          finalizarModalRegistro(true, mensaje, true);
-          mostrarEstadoConIcono(mensaje, 'ok');
-          clearFailedAttempts(nombre);
-          recordRecentSubmit(submitKey);
-        } else {
-          // Sólo cuenta como fallo de PIN lo que el servidor marque explícitamente
-          if (data.codigo === 'PIN_INCORRECTO') recordFailedAttempt(nombre);
-          finalizarModalRegistro(false, mensaje, false);
-          mostrarEstadoConIcono(mensaje, 'error');
-          const rl = checkRateLimit(nombre);
-          if (rl.locked) {
-            setTimeout(() => iniciarLockoutCountdown(rl.endTime), 1200);
-          }
-        }
-      } catch (err) {
-        const msg = (!navigator.onLine)
-          ? 'Sin conexión a internet. Verifica tu red e intenta de nuevo.'
-          : 'Error de conexión con el servidor. Intenta de nuevo en unos segundos.';
-        await esperarMinimoModal(modalStartTs);
-        finalizarModalRegistro(false, msg, false);
-        mostrarEstado(msg, 'error');
-      } finally {
-        submissionInProgress = false;
-        if (!lockoutTimer) bloquearBotones(false);
-      }
-    }
-
-    function bloquearBotones(estado) {
-      const bE = document.getElementById('btnEntrada');
-      const bS = document.getElementById('btnSalida');
-      if (bE) bE.disabled = !!estado;
-      if (bS) bS.disabled = !!estado;
-    }
-
-    function mostrarEstado(texto, tipo) {
-      const div = document.getElementById('estado');
-      div.innerHTML = '';
-
-      if (tipo === 'loading') {
-        const sp = document.createElement('span');
-        sp.className = 'spinner';
-        sp.setAttribute('aria-hidden', 'true');
-        div.appendChild(sp);
-      }
-
-      const span = document.createElement('span');
-      span.textContent = safeString(texto);
-      div.appendChild(span);
-
-      div.className = tipo;
-      div.style.display = 'flex';
-    }
-
-    function mostrarEstadoConIcono(texto, tipo) {
-      const div = document.getElementById('estado');
-      div.innerHTML = '';
-
-      const iconWrap = document.createElement('span');
-      iconWrap.className = 'status-icon ' + (tipo === 'ok' ? 'ok-icon' : '');
-      iconWrap.setAttribute('aria-hidden', 'true');
-
-      if (tipo === 'ok') {
-        iconWrap.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
-      } else if (tipo === 'error') {
-        iconWrap.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
-      }
-
-      const span = document.createElement('span');
-      span.textContent = safeString(texto);
-
-      if (iconWrap.innerHTML) div.appendChild(iconWrap);
-      div.appendChild(span);
-
-      div.className = tipo;
-      div.style.display = 'flex';
-    }
-
-    function ocultarEstado() {
-      const div = document.getElementById('estado');
-      div.style.display = 'none';
-      div.className = '';
-      div.innerHTML = '';
-    }
-
-    function initApp() {
-      if (initialized) return;
-      initialized = true;
-
-      crearNieve();
-      abrirAvisoSalida();
-
-      const pinInput = document.getElementById('inputPin');
-      if (pinInput) {
-        pinInput.addEventListener('input', () => {
-          const cleaned = pinInput.value.replace(/\D/g, '').slice(0, 6);
-          if (cleaned !== pinInput.value) pinInput.value = cleaned;
-          resetPinIdleTimer();
-        });
-      }
-
-      cargarPersonal(false).catch(() => {});
-    }
-
-    window.addEventListener('error', (e) => {
-      if (window.console) console.error('[PC] Error global:', e.error || e.message);
     });
-    window.addEventListener('unhandledrejection', (e) => {
-      if (window.console) console.error('[PC] Promesa rechazada:', e.reason);
-    });
+  } else {
+    mostrarPantalla(false);
+  }
+}
 
-    window.seleccionarTurno = seleccionarTurno;
-    window.iniciarEnvio = iniciarEnvio;
-    window.togglePinVisibility = togglePinVisibility;
-    window.cargarPersonal = cargarPersonal;
-    window.cerrarModalRegistro = cerrarModalRegistro;
-    window.abrirAvisoSalida = abrirAvisoSalida;
-    window.cerrarAvisoSalida = cerrarAvisoSalida;
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initApp, { once: true });
-    } else {
-      initApp();
-    }
-  </script>
+iniciar();
+</script>
 </body>
 </html>
