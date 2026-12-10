@@ -1,5 +1,5 @@
 /* Panel VGA Fibra — service worker (solo /panel/). Nunca guarda datos de Google. */
-const CACHE = 'panel-vga-v2';
+const CACHE = 'panel-vga-v3';
 const SHELL = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
