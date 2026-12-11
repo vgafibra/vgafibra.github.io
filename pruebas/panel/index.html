@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#05070d">
 <meta name="referrer" content="no-referrer">
-<title>Panel VGA Fibra</title>
+<title>PRUEBAS · Panel VGA Fibra</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -536,7 +536,15 @@ textarea.inp{
     .acc-body { margin-top: 14px; }
     .acc-head-row .ref { min-height: 44px; }
       #accNota:empty { display: none; }
-  </style>
+  /* Control de VGA TV (v14) */
+.tv-msg{font-size:13px;line-height:1.5;text-align:center;margin:0;border-radius:var(--r-sm);display:none}
+.tv-msg.show{display:block;padding:9px 12px;margin-top:12px}
+.tv-msg.ok{color:#6ee7b7;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3)}
+.tv-msg.err{color:#fca5a5;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3)}
+/* Cuentas de VGA TV (v15) */
+.tv-bloque{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.tv-enlace{display:grid;gap:10px;margin-top:4px}
+</style>
 </head>
 <body>
 <div class="bar"></div>
@@ -616,6 +624,81 @@ textarea.inp{
           <button class="btn b-in" data-acc="perfil" type="button">⚡ Cambiar plan</button>
         </div>
         <p class="nota" id="accNota"></p>
+      </div>
+    </section>
+
+    <section class="card" id="tvCard">
+      <div class="hdr"><h2>Control de VGA TV</h2><button class="ref" id="tvRef" type="button">↻ Actualizar TV</button></div>
+      <div class="ficha" id="tvFicha"><div class="f-nota">Elige una red para ver su TV.</div></div>
+      <p class="tv-msg" id="tvMsg" role="status"></p>
+
+      <div class="acts">
+        <label for="tvOperador">Quién opera (tu nombre, para la bitácora)</label>
+        <input class="inp" id="tvOperador" type="text" maxlength="40" autocomplete="name" placeholder="Tu nombre">
+      </div>
+
+      <div class="tv-bloque hidden" id="tvBloqueCrear">
+        <div class="acts">
+          <label>Crear cuenta de TV</label>
+          <p class="nota">Usuario: <b id="tvUsuarioNuevo">—</b></p>
+          <label for="tvNuevoPaquete">Paquete</label>
+          <select id="tvNuevoPaquete" disabled>
+            <option value="doble_play">Doble Play 30</option>
+            <option value="doble_plus">Doble Play 50</option>
+          </select>
+          <label for="tvNuevaClave">Contraseña (mínimo 8 caracteres)</label>
+          <input class="inp" id="tvNuevaClave" type="password" maxlength="256" autocomplete="new-password" disabled>
+          <label for="tvNuevaClave2">Repite la contraseña</label>
+          <input class="inp" id="tvNuevaClave2" type="password" maxlength="256" autocomplete="new-password" disabled>
+          <label for="tvNuevoNombre">Nombre (opcional)</label>
+          <input class="inp" id="tvNuevoNombre" type="text" maxlength="80" disabled>
+          <button class="btn b-in" id="tvCrear" type="button" disabled>➕ Crear cuenta de TV</button>
+        </div>
+      </div>
+
+      <div class="tv-bloque hidden" id="tvBloqueCuenta">
+        <div class="acts">
+          <label for="tvPaquete">Paquete de TV</label>
+          <select id="tvPaquete" disabled>
+            <option value="doble_play">Doble Play 30</option>
+            <option value="doble_plus">Doble Play 50</option>
+          </select>
+          <button class="btn b-in" id="tvGuardar" type="button" disabled>💾 Guardar paquete</button>
+          <button class="btn b-sus" id="tvEstado" type="button" disabled>⛔ Suspender TV</button>
+        </div>
+      </div>
+
+      <div class="tv-bloque hidden" id="tvBloqueClave">
+        <div class="acts">
+          <label for="tvClave">Cambiar contraseña de TV (mínimo 8 caracteres)</label>
+          <input class="inp" id="tvClave" type="password" maxlength="256" autocomplete="new-password" disabled>
+          <input class="inp" id="tvClave2" type="password" maxlength="256" autocomplete="new-password" placeholder="Repite la contraseña" disabled>
+          <button class="btn b-in" id="tvGuardarClave" type="button" disabled>🔑 Guardar contraseña</button>
+        </div>
+      </div>
+
+      <div class="tv-bloque hidden" id="tvBloqueEnlace">
+        <div class="acts">
+          <label>Enlace de activación</label>
+          <p class="nota">Para que el cliente elija su propia contraseña. Vence en 72 horas y solo sirve una vez.</p>
+          <button class="btn b-in" id="tvEnlaceBtn" type="button" disabled>🔗 Generar enlace</button>
+          <div class="tv-enlace hidden" id="tvEnlaceCaja">
+            <input class="inp" id="tvEnlaceTexto" type="text" readonly>
+            <button class="btn" id="tvCopiar" type="button">📋 Copiar enlace</button>
+            <p class="nota" id="tvEnlaceVence"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="tv-bloque">
+        <div class="acts">
+          <label>Internet y TV juntos</label>
+          <div class="acts-row">
+            <button class="btn b-sus" id="tvSuspTodo" type="button" disabled>⛔ Suspender todo</button>
+            <button class="btn b-pago" id="tvRestTodo" type="button" disabled>🔄 Restaurar todo</button>
+          </div>
+          <p class="nota" id="tvNota"></p>
+        </div>
       </div>
     </section>
 
@@ -764,8 +847,8 @@ textarea.inp{
   /* Pega aquí la URL /exec de tu "VGA Router API" (no es secreta). */
   var API = "https://script.google.com/macros/s/AKfycbxNM_1zgX9L_erkDksznUhppuwjl1OFuf1XA1NjQMyEk4TVac5ng4haCQbAeyM5aVqo/exec";
 
-  var PANEL_VERSION = 'v13';
-  var API_ESPERADA  = 'VGA-API v12-TV';
+  var PANEL_VERSION = 'v15';
+  var API_ESPERADA  = 'VGA-API v13-TV';
   var LATIDO_MIN    = 3;   // el router pide órdenes cada minuto: más de 3 min sin pedirlas = nodo sin respuesta
   var DESC_MIN      = 5;   // desconexiones de menos de 5 min no se muestran
 
@@ -842,6 +925,18 @@ textarea.inp{
 
   /* Bitácora: cada versión del panel y lo que cambió */
   var BITACORA = [
+    { v: '15', fecha: '10/12/2026', api: 'v13-TV', cambios: [
+      'Cuentas de VGA TV desde el panel: crear cuenta, cambiar contraseña y generar enlace de activación (lo que antes hacía el CRM).',
+      'Campo “Quién opera” en la tarjeta de TV: queda en la bitácora de cada cambio de TV.',
+      'Paquetes de TV con los mismos nombres del CRM: Doble Play 30 y Doble Play 50.',
+      'Requiere la API v13-TV (Apps Script v14 con TV_ADMIN_KEY).'
+    ] },
+    { v: '14', fecha: '10/12/2026', api: 'v12-TV', cambios: [
+      'Tarjeta “Control de VGA TV” en el detalle de cada red: usuario, paquete, estado y si tiene contraseña.',
+      'Desde la tarjeta: guardar el paquete de TV, suspender o activar la TV, y suspender o restaurar internet y TV juntos.',
+      'Cada acción muestra si salió bien o qué falló, y vuelve a leer la TV desde el servidor.',
+      'Requiere la API v12-TV (Apps Script v13 con TV_PANEL_KEY).'
+    ] },
     { v: '13', fecha: '05/12/2026', api: 'v11', cambios: [
       'Al mandar una orden aparece una ventana con el logo, la petición y tres pasos: enviada, tomada por el router y aplicada en la red.',
       'Si el router no toma la orden en 90 segundos, la ventana lo avisa. Puedes cerrarla: la orden sigue su curso.'
@@ -991,6 +1086,7 @@ textarea.inp{
   }
 
   function mostrarPanel(v) {
+    if (v) tvCargar($('red').value);
     $('vCargando').classList.add('hidden');
     $('vLogin').classList.toggle('hidden', v);
     $('vPanel').classList.toggle('hidden', !v);
@@ -1435,6 +1531,288 @@ textarea.inp{
     });
   }
 
+  /* ---------- Control de VGA TV (v15): cuentas de TV desde el panel ----------
+   * Lee la TV con "cliente". Cambia paquete, estado y contraseña, crea cuentas y genera enlaces de activación
+   * con las acciones tv_* del Apps Script. El navegador solo habla con el Apps Script: nunca ve claves del Worker. */
+  var PAQUETES_TV = { doble_play: 'Doble Play 30', doble_plus: 'Doble Play 50' };
+  var MIN_CLAVE_TV = 8;
+  var OPERADOR_KEY = 'vgaPanelOperador';
+  var PORTAL_ACTIVAR = new URL('../activar/', location.href).href;
+  var tv = { red: '', datos: null, error: '', cargando: false, enlace: null };
+
+  try { $('tvOperador').value = localStorage.getItem(OPERADOR_KEY) || ''; } catch (e) {}
+  $('tvOperador').addEventListener('input', function () {   // se recuerda al escribirlo, no solo al guardar
+    try { localStorage.setItem(OPERADOR_KEY, $('tvOperador').value.trim()); } catch (e) {}
+  });
+
+  function tvMsg(texto, tipo) {
+    var el = $('tvMsg');
+    el.textContent = texto || '';
+    el.className = 'tv-msg' + (texto ? ' show ' + (tipo === 'err' ? 'err' : 'ok') : '');
+  }
+
+  /* Quién opera: se pide en cada cambio de TV y se recuerda en este navegador. Queda en la bitácora del Worker. */
+  function tvOperador() {
+    var op = ($('tvOperador').value || '').trim();
+    if (op.length < 2 || op.length > 40) {
+      tvMsg('Escribe tu nombre en “Quién opera” (de 2 a 40 letras) antes de guardar.', 'err');
+      $('tvOperador').focus();
+      return '';
+    }
+    try { localStorage.setItem(OPERADOR_KEY, op); } catch (e) {}
+    return op;
+  }
+
+  function limpiarClavesTv(ids) {
+    ids.forEach(function (id) { $(id).value = ''; });
+  }
+
+  /* El Worker da el vencimiento en UTC ("2026-12-12 18:00:00"). Se muestra en hora local. */
+  function fechaTv(utc) {
+    var d = new Date(String(utc).replace(' ', 'T') + 'Z');
+    return isNaN(d) ? String(utc) : d.toLocaleString('es-MX', { dateStyle: 'short', timeStyle: 'short' });
+  }
+
+  function tvPintar() {
+    var red = $('red').value, d = tv.datos, el = $('tvFicha');
+    var bloq = !!SOLO_PERFIL[red];
+    var ocupado = !red || tv.cargando || state.ocupado;
+    var sinDatos = !d || !!tv.error;
+    var conCuenta = !!red && !!d && !tv.error && !tv.cargando;
+    var sinCuenta = !!red && !d && !tv.error && !tv.cargando;
+    var enlaceVisible = conCuenta && !!tv.enlace && tv.enlace.red === red;
+
+    if (!red) el.innerHTML = '<div class="f-nota">Elige una red para ver su TV.</div>';
+    else if (tv.cargando) el.innerHTML = '<div class="f-nota">Consultando la TV de ' + esc(red) + '…</div>';
+    else if (tv.error) el.innerHTML = '<div class="f-nota">No pude leer la TV de ' + esc(red) + ': ' + esc(tv.error) + '</div>';
+    else if (!d) el.innerHTML = '<div class="f-nota">' + esc(red) + ' no tiene cuenta de TV. Abajo puedes crearla.</div>';
+    else el.innerHTML =
+      '<div class="f-cel"><span>Usuario TV</span><b>' + esc(d.usuario) + '</b></div>' +
+      '<div class="f-cel"><span>Paquete</span><b>' + esc(PAQUETES_TV[d.paquete] || d.paquete || '—') + '</b></div>' +
+      '<div class="f-cel ' + (d.activa ? 'ok' : 'debe') + '"><span>Estado</span><b>' + (d.activa ? 'Activa' : 'Suspendida') + '</b></div>' +
+      '<div class="f-cel"><span>Contraseña</span><b>' + (d.tiene_contrasena ? 'Sí' : 'No') + '</b></div>';
+
+    /* Qué bloques se ven: crear si no hay cuenta; paquete, contraseña y enlace si la hay */
+    $('tvBloqueCrear').classList.toggle('hidden', !sinCuenta);
+    $('tvBloqueCuenta').classList.toggle('hidden', !conCuenta);
+    $('tvBloqueClave').classList.toggle('hidden', !conCuenta);
+    $('tvBloqueEnlace').classList.toggle('hidden', !conCuenta);
+
+    $('tvUsuarioNuevo').textContent = red ? red.toLowerCase() + '@vga' : '—';
+    ['tvNuevoPaquete', 'tvNuevaClave', 'tvNuevaClave2', 'tvNuevoNombre', 'tvCrear'].forEach(function (id) {
+      $(id).disabled = ocupado || !sinCuenta;
+    });
+
+    if (d && PAQUETES_TV[d.paquete]) $('tvPaquete').value = d.paquete;
+    $('tvPaquete').disabled = ocupado || sinDatos;
+    $('tvGuardar').disabled = ocupado || sinDatos;
+    $('tvEstado').disabled  = ocupado || sinDatos || bloq;
+    if (!$('tvEstado').dataset.orig) {   // no tocar el botón mientras muestra su “cargando”
+      $('tvEstado').className   = 'btn ' + (d && d.activa === false ? 'b-pago' : 'b-sus');
+      $('tvEstado').textContent = d && d.activa === false ? '✅ Activar TV' : '⛔ Suspender TV';
+    }
+
+    ['tvClave', 'tvClave2', 'tvGuardarClave', 'tvEnlaceBtn'].forEach(function (id) {
+      $(id).disabled = ocupado || sinDatos;
+    });
+    $('tvEnlaceCaja').classList.toggle('hidden', !enlaceVisible);
+    if (enlaceVisible) {
+      $('tvEnlaceTexto').value = tv.enlace.url;
+      $('tvEnlaceVence').textContent = 'Vence el ' + fechaTv(tv.enlace.vence) + '. Envíaselo solo al cliente. Si generas otro, este deja de servir.';
+    }
+
+    var todoOff = ocupado || bloq || !!tv.error;
+    $('tvSuspTodo').disabled = todoOff;
+    $('tvRestTodo').disabled = todoOff;
+
+    var nota = '';
+    if (bloq) nota = red + ' solo admite cambio de paquete de TV: no se suspende ni restaura.';
+    else if (sinCuenta) nota = 'Sin cuenta de TV: suspender o restaurar todo afecta solo internet.';
+    $('tvNota').textContent = nota;
+  }
+
+  /* Carga la TV de una red desde el servidor. Si el usuario cambia de red mientras tanto, la respuesta vieja se descarta. */
+  function tvCargar(red) {
+    red = red || '';
+    if (red !== tv.red) {   // otra red: se borran el enlace y las contraseñas escritas
+      tv.enlace = null;
+      limpiarClavesTv(['tvClave', 'tvClave2', 'tvNuevaClave', 'tvNuevaClave2', 'tvNuevoNombre']);
+    }
+    tv.red = red; tv.datos = null; tv.error = ''; tv.cargando = !!red;
+    tvPintar();
+    if (!red) return Promise.resolve(false);
+    return api({ accion: 'cliente', red: red }).then(function (res) {
+      if (tv.red !== red) return false;
+      tv.cargando = false;
+      if (!res || !res.ok) {
+        if (res && res.auth) { sesionExpirada(res.error); return false; }
+        tv.error = (res && res.error) || 'No se pudo consultar la TV.';
+      } else if (res.tv_error) {
+        tv.error = res.tv_error;
+      } else {
+        tv.datos = res.tv || null;
+      }
+      tvPintar();
+      return true;
+    }).catch(function (err) {
+      if (tv.red !== red) return false;
+      tv.cargando = false;
+      tv.error = mensajeError(err);
+      tvPintar();
+      return false;
+    });
+  }
+
+  /* Envía una acción de TV. Si sale bien, actualiza el panel y vuelve a leer la TV; si no, muestra el motivo.
+   * alOk (opcional) recibe la respuesta cuando sale bien: sirve para el enlace y para borrar las contraseñas. */
+  function tvEnviar(datos, btn, etiqueta, okTxt, alOk) {
+    if (state.ocupado) { toast('Espera, hay una operación en curso.', 'info'); return Promise.resolve(false); }
+    state.ocupado = true;
+    tvMsg('', 'ok');
+    tvPintar();
+    botonCargando(btn, true, etiqueta);
+
+    function terminar() { state.ocupado = false; botonCargando(btn, false); }
+    function fallar(m) {
+      terminar();
+      tvMsg('✕ ' + m, 'err');
+      toast(m, 'err');
+      tvPintar();
+      return false;
+    }
+
+    return api(datos).then(function (res) {
+      if (!res || !res.ok) {
+        if (res && res.auth) { terminar(); sesionExpirada(res.error); return false; }
+        return fallar((res && res.error) || 'No se pudo completar la acción.');
+      }
+      terminar();
+      if (alOk) alOk(res);
+      aplicar(res);
+      pintar();
+      setSub('Actualizado ' + hora(state.ultima));
+      tvMsg('✓ ' + okTxt, 'ok');
+      toast(okTxt, 'ok');
+      tvCargar(datos.red);
+      return true;
+    }).catch(function (err) {
+      return fallar(mensajeError(err));
+    });
+  }
+
+  $('tvRef').onclick = function () { tvCargar($('red').value); };
+
+  $('tvCrear').onclick = function () {
+    var red = $('red').value, btn = $('tvCrear'), paq = $('tvNuevoPaquete').value;
+    var c1 = $('tvNuevaClave').value, c2 = $('tvNuevaClave2').value;
+    if (!red || tv.datos) return;
+    if (c1.length < MIN_CLAVE_TV) return tvMsg('La contraseña debe tener al menos ' + MIN_CLAVE_TV + ' caracteres.', 'err');
+    if (c1 !== c2) return tvMsg('Las dos contraseñas no coinciden.', 'err');
+    var op = tvOperador();
+    if (!op) return;
+    tvEnviar({ accion: 'tv_crear', red: red, operador: op, paquete: paq, password: c1, nombre: $('tvNuevoNombre').value.trim() },
+      btn, 'Creando…',
+      'Cuenta de TV ' + red.toLowerCase() + '@vga creada en ' + PAQUETES_TV[paq] + '. Comunícale la contraseña al cliente.',
+      function () { limpiarClavesTv(['tvNuevaClave', 'tvNuevaClave2', 'tvNuevoNombre']); });
+  };
+
+  $('tvGuardar').onclick = function () {
+    var red = $('red').value, paq = $('tvPaquete').value, btn = $('tvGuardar');
+    if (!red || !tv.datos) return;
+    if (paq === tv.datos.paquete) { tvMsg('Sin cambios: ' + red + ' ya tiene ' + PAQUETES_TV[paq] + '.', 'ok'); return; }
+    var op = tvOperador();
+    if (!op) return;
+    confirmar('Cambiar paquete de TV',
+      'La TV de ' + red + ' (' + tv.datos.usuario + ') cambiará a ' + PAQUETES_TV[paq] + '.',
+      false, 'Cambiar', null).then(function (si) {
+      if (!si) return;
+      tvEnviar({ accion: 'tv_paquete', red: red, paquete: paq, operador: op }, btn, 'Guardando…',
+        'Paquete de TV de ' + red + ' cambiado a ' + PAQUETES_TV[paq] + '.');
+    });
+  };
+
+  $('tvEstado').onclick = function () {
+    var red = $('red').value, d = tv.datos, btn = $('tvEstado');
+    if (!red || !d) return;
+    var op = tvOperador();
+    if (!op) return;
+    var activar = d.activa === false;
+    confirmar(activar ? 'Activar TV' : 'Suspender TV',
+      'La TV de ' + red + ' (' + d.usuario + ') ' + (activar ? 'quedará activa.' : 'quedará suspendida.'),
+      !activar, activar ? 'Activar' : 'Suspender', null).then(function (si) {
+      if (!si) return;
+      tvEnviar({ accion: 'tv_estado', red: red, activo: activar, operador: op }, btn, activar ? 'Activando…' : 'Suspendiendo…',
+        'TV de ' + red + (activar ? ' activada.' : ' suspendida.'));
+    });
+  };
+
+  $('tvGuardarClave').onclick = function () {
+    var red = $('red').value, btn = $('tvGuardarClave');
+    var c1 = $('tvClave').value, c2 = $('tvClave2').value;
+    if (!red || !tv.datos) return;
+    if (c1.length < MIN_CLAVE_TV) return tvMsg('La contraseña debe tener al menos ' + MIN_CLAVE_TV + ' caracteres.', 'err');
+    if (c1 !== c2) return tvMsg('Las dos contraseñas no coinciden.', 'err');
+    var op = tvOperador();
+    if (!op) return;
+    tvEnviar({ accion: 'tv_clave', red: red, operador: op, password: c1 }, btn, 'Guardando…',
+      'Contraseña de TV de ' + red + ' guardada. Comunícasela al cliente; aquí no se vuelve a mostrar.',
+      function () { limpiarClavesTv(['tvClave', 'tvClave2']); });
+  };
+
+  $('tvEnlaceBtn').onclick = function () {
+    var red = $('red').value, btn = $('tvEnlaceBtn');
+    if (!red || !tv.datos) return;
+    var op = tvOperador();
+    if (!op) return;
+    confirmar('Generar enlace de activación',
+      'Se creará un enlace nuevo para la TV de ' + red + ' (' + tv.datos.usuario + '). Los enlaces anteriores de esa cuenta dejarán de servir. Vence en 72 horas.',
+      false, 'Generar', null).then(function (si) {
+      if (!si) return;
+      tvEnviar({ accion: 'tv_enlace', red: red, operador: op }, btn, 'Generando…',
+        'Enlace de activación generado para ' + red + '.',
+        function (res) {
+          if (!res || !res.enlace) return;
+          tv.enlace = { red: red, url: PORTAL_ACTIVAR + '#t=' + res.enlace.token, vence: res.enlace.expira };
+        });
+    });
+  };
+
+  $('tvCopiar').onclick = function () {
+    var campo = $('tvEnlaceTexto');
+    function listo() { tvMsg('Enlace copiado.', 'ok'); }
+    function falla() { campo.focus(); campo.select(); tvMsg('No se pudo copiar solo. Selecciona el enlace y cópialo a mano.', 'err'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(campo.value).then(listo, falla);
+    else falla();
+  };
+
+  $('tvSuspTodo').onclick = function () {
+    var red = $('red').value, sinTv = !tv.datos, btn = $('tvSuspTodo');
+    if (!red) return;
+    var op = tvOperador();
+    if (!op) return;
+    confirmar('Suspender internet y TV',
+      'Se suspenderá el internet' + (sinTv ? '' : ' y la TV') + ' de ' + red + '. Para confirmar, escribe ' + red + '.',
+      true, 'Suspender todo', red).then(function (si) {
+      if (!si) return;
+      tvEnviar({ accion: 'suspender_todo', red: red, operador: op }, btn, 'Suspendiendo…',
+        sinTv ? 'Internet de ' + red + ' suspendido.' : 'Internet y TV de ' + red + ' suspendidos.');
+    });
+  };
+
+  $('tvRestTodo').onclick = function () {
+    var red = $('red').value, sinTv = !tv.datos, btn = $('tvRestTodo');
+    if (!red) return;
+    var op = tvOperador();
+    if (!op) return;
+    confirmar('Restaurar internet y TV',
+      'Se restaurará el internet' + (sinTv ? '' : ' y la TV') + ' de ' + red + '.',
+      false, 'Restaurar todo', null).then(function (si) {
+      if (!si) return;
+      tvEnviar({ accion: 'restaurar_todo', red: red, operador: op }, btn, 'Restaurando…',
+        sinTv ? 'Internet de ' + red + ' restaurado.' : 'Internet y TV de ' + red + ' restaurados.');
+    });
+  };
+
   var TEXTOS = {
     pago:      { t: 'Registrar pago', txt: 'Se registrará el pago y se reactivará la red {R}.', ok: 'Pago registrado para {R}.', btn: 'Registrar', peligro: false },
     reducir:   { t: 'Reducir velocidad', txt: 'La red {R} quedará limitada a 1 Mbps.', ok: 'Reducción enviada a {R}.', btn: 'Reducir', peligro: true },
@@ -1649,7 +2027,7 @@ textarea.inp{
   };
 
   $('ref').onclick = function () { listar(false); };
-  $('red').onchange = function () { ponerPerfil(); pintarFicha(); };
+  $('red').onchange = function () { ponerPerfil(); pintarFicha(); tvCargar($('red').value); };
   $('cobBuscar').addEventListener('input', pintarCobranza);
   $('ficha').addEventListener('click', function (e) {
     if (e.target && e.target.id === 'btnVivo') vivoIniciar($('red').value);
