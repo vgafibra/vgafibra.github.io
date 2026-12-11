@@ -618,8 +618,8 @@ textarea.inp{
           <option value="PLAN 50 mbps">Doble Play 50 · 50 Mbps</option>
         </select>
         <button class="btn b-in" data-acc="perfil" type="button">📦 Cambiar plan</button>
-        <div id="boosterBloque" class="hidden">
-          <label for="booster">Booster de velocidad (solo casas de nodo)</label>
+        <div id="boosterBloque">
+          <label for="booster">Booster de velocidad</label>
           <select id="booster">
             <option value="BOOSTER 60 mbps">Booster 60 Mbps</option>
             <option value="BOOSTER 80 mbps">Booster 80 Mbps</option>
@@ -853,13 +853,12 @@ textarea.inp{
   /* Pega aquí la URL /exec de tu "VGA Router API" (no es secreta). */
   var API = "https://script.google.com/macros/s/AKfycbxNM_1zgX9L_erkDksznUhppuwjl1OFuf1XA1NjQMyEk4TVac5ng4haCQbAeyM5aVqo/exec";
 
-  var PANEL_VERSION = 'v16';
+  var PANEL_VERSION = 'v17';
   var API_ESPERADA  = 'VGA-API v13-TV';
 
   /* Planes comerciales (v16): el plan de internet y el paquete de TV cambian juntos. */
   var PAQUETE_DE_PLAN = { 'PLAN 30 mbps': 'doble_play', 'PLAN 50 mbps': 'doble_plus' };
   var ETIQUETA_PLAN = { 'PLAN 30 mbps': 'Doble Play 30 (30 Mbps + TV)', 'PLAN 50 mbps': 'Doble Play 50 (50 Mbps + TV)' };
-  var BOOSTER_NODOS = { VGA07: 1, VGA21: 1 };   // casas que prestan espacio para nodo: solo ellas ven el booster
 
   function etiquetaPlan(v) {
     if (ETIQUETA_PLAN[v]) return ETIQUETA_PLAN[v];
@@ -958,9 +957,14 @@ textarea.inp{
 
   /* Bitácora: cada versión del panel y lo que cambió */
   var BITACORA = [
+    { v: '17', fecha: '10/12/2026', api: 'v13-TV', cambios: [
+      'El booster lo pueden contratar todos los clientes, no solo las casas de nodo.',
+      'Mismos escalones: 60, 80, 100, 120 y 150 Mbps.',
+      'Usa el mismo Apps Script v15 que la v16.'
+    ] },
     { v: '16', fecha: '10/12/2026', api: 'v13-TV', cambios: [
       'Plan de internet y TV en un solo cambio: Doble Play 30 (30 Mbps + TV) y Doble Play 50 (50 Mbps + TV). Si la TV no cambia, el internet tampoco.',
-      'Boosters de velocidad escalonados de 60 a 150 Mbps, solo para las casas que prestan espacio para nodo.',
+      'Boosters de velocidad escalonados de 60 a 150 Mbps.',
       'Se quitó el selector anterior de velocidad (PLAN 20, 40, 60, 80 y MAX).',
       'Requiere el Apps Script v15 y que el router tenga los perfiles PLAN 30 mbps, PLAN 50 mbps y BOOSTER 60 a 150 mbps.'
     ] },
@@ -1246,7 +1250,6 @@ textarea.inp{
     for (var i = 0; i < sel.options.length; i++) {
       if (sel.options[i].value === c.perfil) { sel.selectedIndex = i; break; }
     }
-    $('boosterBloque').classList.toggle('hidden', !BOOSTER_NODOS[red]);
   }
 
   function pintarFicha() {
