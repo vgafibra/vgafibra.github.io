@@ -643,33 +643,8 @@ textarea.inp{
         <input class="inp" id="tvOperador" type="text" maxlength="40" autocomplete="name" placeholder="Tu nombre">
       </div>
 
-      <div class="tv-bloque hidden" id="tvBloqueCrear">
-        <div class="acts">
-          <label>Crear cuenta de TV</label>
-          <p class="nota">Usuario: <b id="tvUsuarioNuevo">—</b></p>
-          <label for="tvNuevoPaquete">Paquete</label>
-          <select id="tvNuevoPaquete" disabled>
-            <option value="doble_play">Doble Play 30</option>
-            <option value="doble_plus">Doble Play 50</option>
-          </select>
-          <label for="tvNuevaClave">Contraseña (mínimo 8 caracteres)</label>
-          <input class="inp" id="tvNuevaClave" type="password" maxlength="256" autocomplete="new-password" disabled>
-          <label for="tvNuevaClave2">Repite la contraseña</label>
-          <input class="inp" id="tvNuevaClave2" type="password" maxlength="256" autocomplete="new-password" disabled>
-          <label for="tvNuevoNombre">Nombre (opcional)</label>
-          <input class="inp" id="tvNuevoNombre" type="text" maxlength="80" disabled>
-          <button class="btn b-in" id="tvCrear" type="button" disabled>➕ Crear cuenta de TV</button>
-        </div>
-      </div>
-
       <div class="tv-bloque hidden" id="tvBloqueCuenta">
         <div class="acts">
-          <label for="tvPaquete">Paquete de TV</label>
-          <select id="tvPaquete" disabled>
-            <option value="doble_play">Doble Play 30</option>
-            <option value="doble_plus">Doble Play 50</option>
-          </select>
-          <button class="btn b-in" id="tvGuardar" type="button" disabled>💾 Guardar paquete</button>
           <button class="btn b-sus" id="tvEstado" type="button" disabled>⛔ Suspender TV</button>
         </div>
       </div>
@@ -853,7 +828,7 @@ textarea.inp{
   /* Pega aquí la URL /exec de tu "VGA Router API" (no es secreta). */
   var API = "https://script.google.com/macros/s/AKfycbxNM_1zgX9L_erkDksznUhppuwjl1OFuf1XA1NjQMyEk4TVac5ng4haCQbAeyM5aVqo/exec";
 
-  var PANEL_VERSION = 'v17';
+  var PANEL_VERSION = 'v18';
   var API_ESPERADA  = 'VGA-API v13-TV';
 
   /* Planes comerciales (v16): el plan de internet y el paquete de TV cambian juntos. */
@@ -866,15 +841,39 @@ textarea.inp{
     return v;
   }
 
-  /* Plan comercial: primero cambia la TV. Si la TV falla o la red no tiene cuenta, el internet no se toca. */
+  /* Contraseña al azar para la cuenta nueva de TV: nadie la ve; el cliente elige la suya con el enlace. */
+  function claveAleatoria() {
+    var letras = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', bytes = new Uint32Array(16), out = '';
+    crypto.getRandomValues(bytes);
+    for (var i = 0; i < 16; i++) out += letras[bytes[i] % letras.length];
+    return out;
+  }
+
+  /* Plan comercial: el internet y la TV cambian juntos.
+   * Sin cuenta de TV: la crea sola (red@vga) y genera el enlace. Con cuenta: cambia su paquete si hace falta.
+   * Si la TV falla, el internet no se toca. Si solo falla el enlace, el internet sí cambia. */
   function planCompleto(red, plan, btn, c) {
     var paq = PAQUETE_DE_PLAN[plan];
-    if (!tv.datos) { toast('Esta red no tiene cuenta de TV. Créala primero en Control de VGA TV.', 'err'); return Promise.resolve(false); }
+    if (tv.cargando || (!tv.datos && tv.error)) { toast('Espera a que cargue la TV de ' + red + ' y vuelve a intentar.', 'err'); return Promise.resolve(false); }
     var op = tvOperador();
     if (!op) return Promise.resolve(false);
-    var pasoTv = tv.datos.paquete === paq ? Promise.resolve(true)
-      : tvEnviar({ accion: 'tv_paquete', red: red, paquete: paq, operador: op }, btn, 'Cambiando TV…',
-          'TV de ' + red + ' cambiada a ' + PAQUETES_TV[paq] + '.');
+    var pasoTv;
+    if (!tv.datos) {
+      pasoTv = tvEnviar({ accion: 'tv_crear', red: red, operador: op, paquete: paq, password: claveAleatoria(), nombre: '' }, btn, 'Creando TV…',
+        'Cuenta de TV ' + red.toLowerCase() + '@vga creada en ' + PAQUETES_TV[paq] + '.')
+        .then(function (ok) {
+          if (!ok) return false;
+          return tvEnviar({ accion: 'tv_enlace', red: red, operador: op }, btn, 'Generando enlace…',
+            'Enlace de activación generado para ' + red + '.',
+            function (res) { if (res && res.enlace) tv.enlace = { red: red, url: PORTAL_ACTIVAR + '#t=' + res.enlace.token, vence: res.enlace.expira }; })
+            .then(function () { return true; });
+        });
+    } else if (tv.datos.paquete === paq) {
+      pasoTv = Promise.resolve(true);
+    } else {
+      pasoTv = tvEnviar({ accion: 'tv_paquete', red: red, paquete: paq, operador: op }, btn, 'Cambiando TV…',
+        'TV de ' + red + ' cambiada a ' + PAQUETES_TV[paq] + '.');
+    }
     return pasoTv.then(function (ok) {
       if (!ok) return false;
       return enviar({ accion: 'crear', red: red, tipo: 'perfil', plan: plan }, btn, 'Enviando…')
@@ -957,6 +956,11 @@ textarea.inp{
 
   /* Bitácora: cada versión del panel y lo que cambió */
   var BITACORA = [
+    { v: '18', fecha: '10/12/2026', api: 'v13-TV', cambios: [
+      'Se quitó el bloque Crear cuenta de TV y el selector de paquete de TV: la TV sigue al plan.',
+      'Si la red no tiene cuenta de TV, al cambiarla a Doble Play el panel la crea sola y genera el enlace de activación.',
+      'Usa el mismo Apps Script v15 que la v16 y la v17.'
+    ] },
     { v: '17', fecha: '10/12/2026', api: 'v13-TV', cambios: [
       'El booster lo pueden contratar todos los clientes, no solo las casas de nodo.',
       'Mismos escalones: 60, 80, 100, 120 y 150 Mbps.',
@@ -1630,7 +1634,7 @@ textarea.inp{
     if (!red) el.innerHTML = '<div class="f-nota">Elige una red para ver su TV.</div>';
     else if (tv.cargando) el.innerHTML = '<div class="f-nota">Consultando la TV de ' + esc(red) + '…</div>';
     else if (tv.error) el.innerHTML = '<div class="f-nota">No pude leer la TV de ' + esc(red) + ': ' + esc(tv.error) + '</div>';
-    else if (!d) el.innerHTML = '<div class="f-nota">' + esc(red) + ' no tiene cuenta de TV. Abajo puedes crearla.</div>';
+    else if (!d) el.innerHTML = '<div class="f-nota">' + esc(red) + ' no tiene cuenta de TV. Se crea sola cuando la cambias a Doble Play.</div>';
     else el.innerHTML =
       '<div class="f-cel"><span>Usuario TV</span><b>' + esc(d.usuario) + '</b></div>' +
       '<div class="f-cel"><span>Paquete</span><b>' + esc(PAQUETES_TV[d.paquete] || d.paquete || '—') + '</b></div>' +
@@ -1638,19 +1642,10 @@ textarea.inp{
       '<div class="f-cel"><span>Contraseña</span><b>' + (d.tiene_contrasena ? 'Sí' : 'No') + '</b></div>';
 
     /* Qué bloques se ven: crear si no hay cuenta; paquete, contraseña y enlace si la hay */
-    $('tvBloqueCrear').classList.toggle('hidden', !sinCuenta);
     $('tvBloqueCuenta').classList.toggle('hidden', !conCuenta);
     $('tvBloqueClave').classList.toggle('hidden', !conCuenta);
     $('tvBloqueEnlace').classList.toggle('hidden', !conCuenta);
 
-    $('tvUsuarioNuevo').textContent = red ? red.toLowerCase() + '@vga' : '—';
-    ['tvNuevoPaquete', 'tvNuevaClave', 'tvNuevaClave2', 'tvNuevoNombre', 'tvCrear'].forEach(function (id) {
-      $(id).disabled = ocupado || !sinCuenta;
-    });
-
-    if (d && PAQUETES_TV[d.paquete]) $('tvPaquete').value = d.paquete;
-    $('tvPaquete').disabled = ocupado || sinDatos;
-    $('tvGuardar').disabled = ocupado || sinDatos;
     $('tvEstado').disabled  = ocupado || sinDatos || bloq;
     if (!$('tvEstado').dataset.orig) {   // no tocar el botón mientras muestra su “cargando”
       $('tvEstado').className   = 'btn ' + (d && d.activa === false ? 'b-pago' : 'b-sus');
@@ -1671,7 +1666,7 @@ textarea.inp{
     $('tvRestTodo').disabled = todoOff;
 
     var nota = '';
-    if (bloq) nota = red + ' solo admite cambio de paquete de TV: no se suspende ni restaura.';
+    if (bloq) nota = red + ' solo admite cambio de plan: no se suspende ni restaura.';
     else if (sinCuenta) nota = 'Sin cuenta de TV: suspender o restaurar todo afecta solo internet.';
     $('tvNota').textContent = nota;
   }
@@ -1681,7 +1676,8 @@ textarea.inp{
     red = red || '';
     if (red !== tv.red) {   // otra red: se borran el enlace y las contraseñas escritas
       tv.enlace = null;
-      limpiarClavesTv(['tvClave', 'tvClave2', 'tvNuevaClave', 'tvNuevaClave2', 'tvNuevoNombre']);
+      tvMsg('', 'ok');
+      limpiarClavesTv(['tvClave', 'tvClave2']);
     }
     tv.red = red; tv.datos = null; tv.error = ''; tv.cargando = !!red;
     tvPintar();
@@ -1746,35 +1742,6 @@ textarea.inp{
   }
 
   $('tvRef').onclick = function () { tvCargar($('red').value); };
-
-  $('tvCrear').onclick = function () {
-    var red = $('red').value, btn = $('tvCrear'), paq = $('tvNuevoPaquete').value;
-    var c1 = $('tvNuevaClave').value, c2 = $('tvNuevaClave2').value;
-    if (!red || tv.datos) return;
-    if (c1.length < MIN_CLAVE_TV) return tvMsg('La contraseña debe tener al menos ' + MIN_CLAVE_TV + ' caracteres.', 'err');
-    if (c1 !== c2) return tvMsg('Las dos contraseñas no coinciden.', 'err');
-    var op = tvOperador();
-    if (!op) return;
-    tvEnviar({ accion: 'tv_crear', red: red, operador: op, paquete: paq, password: c1, nombre: $('tvNuevoNombre').value.trim() },
-      btn, 'Creando…',
-      'Cuenta de TV ' + red.toLowerCase() + '@vga creada en ' + PAQUETES_TV[paq] + '. Comunícale la contraseña al cliente.',
-      function () { limpiarClavesTv(['tvNuevaClave', 'tvNuevaClave2', 'tvNuevoNombre']); });
-  };
-
-  $('tvGuardar').onclick = function () {
-    var red = $('red').value, paq = $('tvPaquete').value, btn = $('tvGuardar');
-    if (!red || !tv.datos) return;
-    if (paq === tv.datos.paquete) { tvMsg('Sin cambios: ' + red + ' ya tiene ' + PAQUETES_TV[paq] + '.', 'ok'); return; }
-    var op = tvOperador();
-    if (!op) return;
-    confirmar('Cambiar paquete de TV',
-      'La TV de ' + red + ' (' + tv.datos.usuario + ') cambiará a ' + PAQUETES_TV[paq] + '.',
-      false, 'Cambiar', null).then(function (si) {
-      if (!si) return;
-      tvEnviar({ accion: 'tv_paquete', red: red, paquete: paq, operador: op }, btn, 'Guardando…',
-        'Paquete de TV de ' + red + ' cambiado a ' + PAQUETES_TV[paq] + '.');
-    });
-  };
 
   $('tvEstado').onclick = function () {
     var red = $('red').value, d = tv.datos, btn = $('tvEstado');
@@ -1879,7 +1846,7 @@ textarea.inp{
       var plan = tipo === 'perfil' ? $('perfil').value : tipo === 'booster' ? $('booster').value : '';
       var exigir = tipo === 'suspender' ? red : null;
       var txt = c.txt.replace('{R}', red).replace('{P}', etiquetaPlan(plan));
-      if (tipo === 'perfil' && PAQUETE_DE_PLAN[plan]) txt += ' Su TV también cambiará a ' + PAQUETES_TV[PAQUETE_DE_PLAN[plan]] + '.';
+      if (tipo === 'perfil' && PAQUETE_DE_PLAN[plan]) txt += tv.datos ? ' Su TV también cambiará a ' + PAQUETES_TV[PAQUETE_DE_PLAN[plan]] + '.' : ' Como no tiene TV, se le creará su cuenta y un enlace de activación.';
       txt += extra + (exigir ? ' Para confirmar, escribe ' + red + '.' : '');
       confirmar(c.t, txt, c.peligro, c.btn, exigir).then(function (si) {
         if (!si) return;
