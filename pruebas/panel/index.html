@@ -1537,7 +1537,7 @@ textarea.inp{
   var PAQUETES_TV = { doble_play: 'Doble Play 30', doble_plus: 'Doble Play 50' };
   var MIN_CLAVE_TV = 8;
   var OPERADOR_KEY = 'vgaPanelOperador';
-  var PORTAL_ACTIVAR = new URL('../activar/', location.href).href;
+  var PORTAL_ACTIVAR = 'https://vgafibra.github.io/activar/';   // página real de activación: fija, no depende de la carpeta del panel
   var tv = { red: '', datos: null, error: '', cargando: false, enlace: null };
 
   try { $('tvOperador').value = localStorage.getItem(OPERADOR_KEY) || ''; } catch (e) {}
