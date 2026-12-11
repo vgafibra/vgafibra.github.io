@@ -612,16 +612,22 @@ textarea.inp{
           <button class="btn b-sus" data-acc="suspender" type="button" title="Suspender y mostrar portal de pago">⛔ Suspender</button>
         </div>
         <button class="btn b-pago" data-acc="restaurar" type="button" title="Quita la reducción y regresa al plan anterior">🔄 Restaurar plan</button>
-        <label for="perfil">Cambiar velocidad</label>
-        <div class="acts-row">
-          <select id="perfil">
-            <option>PLAN 20 mbps</option>
-            <option>PLAN 40 mbps</option>
-            <option>PLAN 60 mbps</option>
-            <option>PLAN 80 mbps</option>
-            <option>PLAN MAX</option>
+        <label for="perfil">Plan de internet y TV</label>
+        <select id="perfil">
+          <option value="PLAN 30 mbps">Doble Play 30 · 30 Mbps</option>
+          <option value="PLAN 50 mbps">Doble Play 50 · 50 Mbps</option>
+        </select>
+        <button class="btn b-in" data-acc="perfil" type="button">📦 Cambiar plan</button>
+        <div id="boosterBloque" class="hidden">
+          <label for="booster">Booster de velocidad (solo casas de nodo)</label>
+          <select id="booster">
+            <option value="BOOSTER 60 mbps">Booster 60 Mbps</option>
+            <option value="BOOSTER 80 mbps">Booster 80 Mbps</option>
+            <option value="BOOSTER 100 mbps">Booster 100 Mbps</option>
+            <option value="BOOSTER 120 mbps">Booster 120 Mbps</option>
+            <option value="BOOSTER 150 mbps">Booster 150 Mbps</option>
           </select>
-          <button class="btn b-in" data-acc="perfil" type="button">⚡ Cambiar plan</button>
+          <button class="btn b-in" data-acc="booster" type="button">⚡ Aplicar booster</button>
         </div>
         <p class="nota" id="accNota"></p>
       </div>
@@ -847,8 +853,35 @@ textarea.inp{
   /* Pega aquí la URL /exec de tu "VGA Router API" (no es secreta). */
   var API = "https://script.google.com/macros/s/AKfycbxNM_1zgX9L_erkDksznUhppuwjl1OFuf1XA1NjQMyEk4TVac5ng4haCQbAeyM5aVqo/exec";
 
-  var PANEL_VERSION = 'v15';
+  var PANEL_VERSION = 'v16';
   var API_ESPERADA  = 'VGA-API v13-TV';
+
+  /* Planes comerciales (v16): el plan de internet y el paquete de TV cambian juntos. */
+  var PAQUETE_DE_PLAN = { 'PLAN 30 mbps': 'doble_play', 'PLAN 50 mbps': 'doble_plus' };
+  var ETIQUETA_PLAN = { 'PLAN 30 mbps': 'Doble Play 30 (30 Mbps + TV)', 'PLAN 50 mbps': 'Doble Play 50 (50 Mbps + TV)' };
+  var BOOSTER_NODOS = { VGA07: 1, VGA21: 1 };   // casas que prestan espacio para nodo: solo ellas ven el booster
+
+  function etiquetaPlan(v) {
+    if (ETIQUETA_PLAN[v]) return ETIQUETA_PLAN[v];
+    if (/^BOOSTER /.test(v)) return 'Booster ' + v.replace('BOOSTER ', '').replace(' mbps', ' Mbps');
+    return v;
+  }
+
+  /* Plan comercial: primero cambia la TV. Si la TV falla o la red no tiene cuenta, el internet no se toca. */
+  function planCompleto(red, plan, btn, c) {
+    var paq = PAQUETE_DE_PLAN[plan];
+    if (!tv.datos) { toast('Esta red no tiene cuenta de TV. Créala primero en Control de VGA TV.', 'err'); return Promise.resolve(false); }
+    var op = tvOperador();
+    if (!op) return Promise.resolve(false);
+    var pasoTv = tv.datos.paquete === paq ? Promise.resolve(true)
+      : tvEnviar({ accion: 'tv_paquete', red: red, paquete: paq, operador: op }, btn, 'Cambiando TV…',
+          'TV de ' + red + ' cambiada a ' + PAQUETES_TV[paq] + '.');
+    return pasoTv.then(function (ok) {
+      if (!ok) return false;
+      return enviar({ accion: 'crear', red: red, tipo: 'perfil', plan: plan }, btn, 'Enviando…')
+        .then(function (ok2) { if (ok2) toast(c.ok.replace('{R}', red), 'ok'); return ok2; });
+    });
+  }
   var LATIDO_MIN    = 3;   // el router pide órdenes cada minuto: más de 3 min sin pedirlas = nodo sin respuesta
   var DESC_MIN      = 5;   // desconexiones de menos de 5 min no se muestran
 
@@ -925,6 +958,12 @@ textarea.inp{
 
   /* Bitácora: cada versión del panel y lo que cambió */
   var BITACORA = [
+    { v: '16', fecha: '10/12/2026', api: 'v13-TV', cambios: [
+      'Plan de internet y TV en un solo cambio: Doble Play 30 (30 Mbps + TV) y Doble Play 50 (50 Mbps + TV). Si la TV no cambia, el internet tampoco.',
+      'Boosters de velocidad escalonados de 60 a 150 Mbps, solo para las casas que prestan espacio para nodo.',
+      'Se quitó el selector anterior de velocidad (PLAN 20, 40, 60, 80 y MAX).',
+      'Requiere el Apps Script v15 y que el router tenga los perfiles PLAN 30 mbps, PLAN 50 mbps y BOOSTER 60 a 150 mbps.'
+    ] },
     { v: '15', fecha: '10/12/2026', api: 'v13-TV', cambios: [
       'Cuentas de VGA TV desde el panel: crear cuenta, cambiar contraseña y generar enlace de activación (lo que antes hacía el CRM).',
       'Campo “Quién opera” en la tarjeta de TV: queda en la bitácora de cada cambio de TV.',
@@ -1200,11 +1239,14 @@ textarea.inp{
 
   /* Muestra en el selector el perfil que la red tiene ahora */
   function ponerPerfil() {
-    var c = state.clientes[$('red').value] || {};
+    var red = $('red').value;
+    var c = state.clientes[red] || {};
     var sel = $('perfil');
+    sel.selectedIndex = 0;
     for (var i = 0; i < sel.options.length; i++) {
-      if (sel.options[i].value === c.perfil) { sel.selectedIndex = i; return; }
+      if (sel.options[i].value === c.perfil) { sel.selectedIndex = i; break; }
     }
+    $('boosterBloque').classList.toggle('hidden', !BOOSTER_NODOS[red]);
   }
 
   function pintarFicha() {
@@ -1818,7 +1860,8 @@ textarea.inp{
     reducir:   { t: 'Reducir velocidad', txt: 'La red {R} quedará limitada a 1 Mbps.', ok: 'Reducción enviada a {R}.', btn: 'Reducir', peligro: true },
     suspender: { t: 'Suspender red', txt: 'La red {R} se suspenderá y mostrará el portal de pago.', ok: 'Suspensión enviada a {R}.', btn: 'Suspender', peligro: true },
     restaurar: { t: 'Restaurar plan', txt: 'La red {R} quitará la reducción y regresará a su plan anterior. Se cortará su sesión para que aplique ya.', ok: 'Restauración enviada a {R}.', btn: 'Restaurar', peligro: false },
-    perfil:    { t: 'Cambiar plan', txt: 'La red {R} cambiará a {P}. Se cortará su sesión para que aplique ya.', ok: 'Cambio de plan enviado a {R}.', btn: 'Cambiar', peligro: false }
+    perfil:    { t: 'Cambiar plan', txt: 'La red {R} cambiará a {P}. Se cortará su sesión para que aplique ya.', ok: 'Cambio de plan enviado a {R}.', btn: 'Cambiar', peligro: false },
+    booster:   { t: 'Booster de velocidad', txt: 'La red {R} tendrá {P}. Se cortará su sesión para que aplique ya.', ok: 'Booster enviado a {R}.', btn: 'Aplicar', peligro: false }
   };
 
   $$('[data-acc]').forEach(function (btn) {
@@ -1830,12 +1873,15 @@ textarea.inp{
 
       var cli = state.clientes[red];
       var extra = cli ? ' ' + cli.plan + ' · ' + cli.estatus + '.' : '';
-      var plan = tipo === 'perfil' ? $('perfil').value : '';
+      var plan = tipo === 'perfil' ? $('perfil').value : tipo === 'booster' ? $('booster').value : '';
       var exigir = tipo === 'suspender' ? red : null;
-      var txt = c.txt.replace('{R}', red).replace('{P}', plan) + extra + (exigir ? ' Para confirmar, escribe ' + red + '.' : '');
+      var txt = c.txt.replace('{R}', red).replace('{P}', etiquetaPlan(plan));
+      if (tipo === 'perfil' && PAQUETE_DE_PLAN[plan]) txt += ' Su TV también cambiará a ' + PAQUETES_TV[PAQUETE_DE_PLAN[plan]] + '.';
+      txt += extra + (exigir ? ' Para confirmar, escribe ' + red + '.' : '');
       confirmar(c.t, txt, c.peligro, c.btn, exigir).then(function (si) {
         if (!si) return;
-        enviar({ accion: 'crear', red: red, tipo: tipo, plan: plan }, btn, 'Enviando…')
+        if (tipo === 'perfil' && PAQUETE_DE_PLAN[plan]) return planCompleto(red, plan, btn, c);
+        return enviar({ accion: 'crear', red: red, tipo: tipo === 'booster' ? 'perfil' : tipo, plan: plan }, btn, 'Enviando…')
           .then(function (ok) { if (ok) toast(c.ok.replace('{R}', red), 'ok'); });
       });
     };
