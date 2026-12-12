@@ -1,1 +1,36 @@
-
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d1c">
+<title>Mi VGA · Super App 3.0</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;font-family:system-ui,sans-serif;color:#eef6ff;background:#080d1c} body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden} header{display:flex;align-items:center;gap:12px;padding:12px 18px;padding-top:max(12px,env(safe-area-inset-top));background:linear-gradient(115deg,#101e38,#17132e);border-bottom:1px solid #ffffff16} .logo{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#00d9ef,#7355ef);color:#071322;font-weight:950;letter-spacing:-1px} .brand{flex:1;min-width:0} .brand strong{display:block;font-size:19px;letter-spacing:-.5px}.brand small{color:#a9bbd3;font-size:11px} button,a{font:inherit;color:inherit} button{cursor:pointer} .action{border:1px solid #ffffff24;background:#ffffff0a;border-radius:12px;padding:9px 12px;font-size:13px} main{position:relative;flex:1;min-height:0;background:#060912} iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#060912} [hidden]{display:none!important} nav{display:flex;gap:8px;padding:8px 12px max(8px,env(safe-area-inset-bottom));background:#101728;border-top:1px solid #ffffff16} .tab{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;border:1px solid transparent;border-radius:15px;background:transparent;color:#a6b4ce;font-weight:650;font-size:14px} .tab[aria-selected=true]{background:linear-gradient(120deg,#00d2ff20,#9d4edd25);border-color:#00d2ff50;color:#6eeaff} svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round} button:focus-visible,a:focus-visible{outline:2px solid #6eeaff;outline-offset:2px} .external{display:grid;place-items:center;text-decoration:none} @media(min-width:800px){nav{justify-content:center}.tab{max-width:300px}header{padding-inline:28px}} @media(max-width:380px){.brand small{display:none}.action{padding:8px}.tab{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="logo" aria-hidden="true">VGA</div><div class="brand"><strong>Mi VGA</strong><small>Con el poder de la Fibra Óptica</small></div><a class="action external" id="external" href="../app.html" target="_blank" rel="noopener noreferrer" aria-label="Abrir portal en otra pestaña" title="Abrir portal"><svg viewBox="0 0 24 24"><path d="M13 5h6v6M19 5l-9 9M19 13v6H5V5h6"/></svg></a><button class="action" id="fullscreen" aria-label="Pantalla completa" title="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg></button></header>
+<main>
+<iframe id="internet" title="Mi VGA · Internet" src="../app.html" allow="fullscreen" allowfullscreen></iframe>
+<iframe id="tv" title="VGA TV" data-src="../vga-tv/" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen hidden></iframe>
+</main>
+<nav role="tablist" aria-label="Servicios VGA">
+<button class="tab" role="tab" id="tab-internet" aria-controls="internet" aria-selected="true" data-panel="internet"><svg viewBox="0 0 24 24"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0m-11 4a6 6 0 0 1 8 0"/><circle cx="12" cy="20" r=".8"/></svg>Mi Internet</button>
+<button class="tab" role="tab" id="tab-tv" aria-controls="tv" aria-selected="false" data-panel="tv"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="3"/><path d="M8 22h8m-4-4v4m-2-13 5 3-5 3z"/></svg>VGA TV</button>
+</nav>
+<script>
+const tabs=[...document.querySelectorAll('.tab')];
+const external=document.getElementById('external');
+function activate(id){
+  for(const tab of tabs){const active=tab.dataset.panel===id;const frame=document.getElementById(tab.dataset.panel);tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;frame.hidden=!active;if(active){if(!frame.hasAttribute('src'))frame.src=frame.dataset.src;external.href=frame.src;}}
+}
+for(const tab of tabs){tab.addEventListener('click',()=>activate(tab.dataset.panel));tab.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?tabs[0]:e.key==='End'?tabs[tabs.length-1]:tabs[(tabs.indexOf(tab)+1)%tabs.length];activate(next.dataset.panel);next.focus();}});}
+const full=document.getElementById('fullscreen');
+if(!document.fullscreenEnabled||!document.documentElement.requestFullscreen)full.hidden=true;
+full.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch{}});
+document.addEventListener('fullscreenchange',()=>{full.setAttribute('aria-label',document.fullscreenElement?'Salir de pantalla completa':'Pantalla completa');});
+activate('internet');
+</script>
+</body>
+</html>
