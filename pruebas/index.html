@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Corrección mínima ORDEN #015 (12/12/2026): el proxy HTTPS envía la sesión del Worker VGA (?token=);
+       un 401 del Worker se separa del proveedor; un JSON de error no se toma como ruta; los reportes ocultan tokens. -->
   <title>VGA TV · Probador Automático Multi-Región M3U8</title>
   <!-- Versión fija de hls.js para evitar rupturas por cambios en @latest -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
@@ -417,6 +419,14 @@
       <span class="sub-tag">hls.js v1.5.18 · 12 estados · Multi-Región</span>
     </h1>
 
+    <!-- Sesión del Worker VGA: el proxy HTTPS la exige. Mismo mecanismo que el panel (POST /login y ?token=). -->
+    <div class="proxy-row" id="sesionRow">
+      <span id="sesionEstado" style="font-size:0.84rem;color:#fcd34d;">—</span>
+      <input id="sesionUsuario" type="text" autocomplete="username" placeholder="Usuario VGA" style="flex:0 1 170px;padding:7px 10px;font-size:0.84rem;" />
+      <input id="sesionPassword" type="password" autocomplete="current-password" placeholder="Contraseña" style="flex:0 1 170px;padding:7px 10px;font-size:0.84rem;" />
+      <button type="button" class="btn-mini primario" onclick="iniciarSesionProbador()">Iniciar sesión</button>
+    </div>
+
     <!-- Selector de Región + Proxy CORS configurable -->
     <div class="proxy-row">
       <label for="regionSelect">Región:</label>
@@ -628,6 +638,29 @@
     let filtroEstado = "TODOS";
     let debounceSaveTimer = null;
 
+    // Sesión del Worker VGA para el proxy (mecanismo existente). El token vive solo en memoria;
+    // si no hay, se usa la sesión que VGA TV guarda en este mismo origen (misma clave que el panel).
+    const CLAVE_SESION_VGA_TV = "vga_tv_auth_token_v1";
+    let tokenProbador = "";
+    let usuarioProbador = "";
+    let ignorarSesionVga = false;
+
+    function obtenerTokenProbador() {
+      if (tokenProbador) return tokenProbador;
+      if (ignorarSesionVga) return "";
+      try {
+        const d = JSON.parse(localStorage.getItem(CLAVE_SESION_VGA_TV) || "null");
+        return d && typeof d.token === "string" ? d.token : "";
+      } catch (_) {
+        return "";
+      }
+    }
+
+    // Oculta valores de token en cualquier texto que se muestre o se copie (la URL completa sigue en tu archivo).
+    function redactar(s) {
+      return String(s || "").replace(/([?&](?:token|access_token)=|token%3D)[^&\s"'<]*/gi, "$1***");
+    }
+
     let diagState = {
       estado: "IDLE",
       accion: "—",
@@ -681,7 +714,10 @@
 
     function conProxy(u, proxyOverride = null) {
       const base = (proxyOverride || proxyEfectivo()).replace(/\/+$/, "");
-      return `${base}/?url=${encodeURIComponent(u)}`;
+      // El token de sesión solo se envía al Worker de VGA, nunca a un proxy de otra región.
+      const token = base === PROXY_URL_DEFAULT ? obtenerTokenProbador() : "";
+      const extra = token ? `&token=${encodeURIComponent(token)}` : "";
+      return `${base}/?url=${encodeURIComponent(u)}${extra}`;
     }
 
     function obtenerOtrasRegionesConfiguradas(proxyExcluido) {
@@ -723,6 +759,7 @@
     const PATRON_JWT = /eyJ[A-Za-z0-9_-]{10,}/;
     // Cuerpo típico de un proveedor con sesión caducada (aunque el código HTTP sea 200, 401 o 403)
     const PATRON_SESION_CADUCADA = /SESION_INVALIDA|sesi[oó]n\s+expir|vuelve\s+a\s+ingresar|session\s+expired|invalid\s+session/i;
+    const DETALLE_SESION_WORKER = "Worker VGA: SESION_INVALIDA. El probador no tiene una sesión válida (token ausente o vencido). No es respuesta del proveedor.";
     const DETALLE_SESION_CADUCADA = "Sesión expirada en el proveedor (SESION_INVALIDA): no se arregla con región ni token; vuelve a ingresar o pide una URL nueva";
 
     // Devuelve { tieneToken, tipo, pistas } a partir del query string y la ruta
@@ -767,6 +804,7 @@
     // Etiqueta corta del submotivo ("" si el estado no lo tiene)
     function etiquetaSubEstado(estado, url, error = "") {
       if (estado === "AUTH") {
+        if ((error || "").includes(DETALLE_SESION_WORKER)) return "Sesión del probador";
         return (error || "").includes(DETALLE_SESION_CADUCADA) ? "Sesión expirada" : subdiagnosticoAuth(url).corto;
       }
       if (estado === "DRM") return "JWT/HMAC no aplica";
@@ -779,6 +817,9 @@
     }
 
     function sugerirAccion(estado, url = "", error = "") {
+      if (estado === "AUTH" && (error || "").includes(DETALLE_SESION_WORKER)) {
+        return "🔐 Inicia sesión en el probador (Worker VGA); cambiar de región no lo arregla";
+      }
       if (estado === "AUTH" && (error || "").includes(DETALLE_SESION_CADUCADA)) {
         return "🔁 Vuelve a ingresar en el proveedor o pide una URL nueva; cambiar de región no lo arregla";
       }
@@ -813,7 +854,7 @@
     }
 
     function addLog(linea) {
-      diagState.logs.push(`[${horaCorta()}] ${linea}`);
+      diagState.logs.push(`[${horaCorta()}] ${redactar(linea)}`);
       renderRaw();
     }
 
@@ -984,18 +1025,29 @@
         }
 
         const evalHttp = clasificarHttp(res.status, texto, ct);
+        const esM3u = /#EXTM3U|#EXTINF|#EXT-X-/.test(texto);
         const infoM3u = analizarManifiesto(texto, urlOriginal);
 
-        if (infoM3u.destinoResuelto && infoM3u.destinoResuelto !== urlOriginal) {
-          infoHacia.push(infoM3u.destinoResuelto);
+        // Solo un cuerpo M3U tiene destino: un JSON de error no se toma como ruta relativa
+        if (esM3u && infoM3u.destinoResuelto && infoM3u.destinoResuelto !== urlOriginal) {
+          infoHacia.push(redactar(infoM3u.destinoResuelto));
         }
 
         let estadoFinal = evalHttp.estado;
         let errorFinal = evalHttp.motivo;
         let claseFinal = evalHttp.clase;
 
+        // 401 del Worker VGA (no del proveedor): el probador no tiene una sesión válida
+        const sesionWorker = usarProxy && res.status === 401 && /"codigo"\s*:\s*"SESION_INVALIDA"/.test(texto);
+        if (sesionWorker) {
+          estadoFinal = "AUTH";
+          errorFinal = DETALLE_SESION_WORKER;
+          claseFinal = "warn";
+          ignorarSesionVga = true;
+          tokenProbador = "";
+          pintarSesionProbador();
         // Sesión caducada en el proveedor: el cuerpo lo dice aunque el código sea 401/403, o 200 con JSON en vez de M3U
-        if (PATRON_SESION_CADUCADA.test(texto) && (estadoFinal === "AUTH" || estadoFinal === "MANIFEST_ERR")) {
+        } else if (PATRON_SESION_CADUCADA.test(texto) && (estadoFinal === "AUTH" || estadoFinal === "MANIFEST_ERR")) {
           estadoFinal = "AUTH";
           errorFinal = `HTTP ${res.status}: ${DETALLE_SESION_CADUCADA}`;
           claseFinal = "warn";
@@ -1030,11 +1082,12 @@
           latenciaMs: ms,
           contentType: ct,
           manifiestoInfo: ["VIVO", "DRM", "MANIFEST_ERR"].includes(estadoFinal) ? infoM3u.resumen : "—",
-          hacia: infoHacia.join(" → "),
+          hacia: redactar(infoHacia.join(" → ")),
           streamInfo,
           error: errorFinal,
           clase: claseFinal,
-          preview: infoM3u.preview
+          preview: redactar(infoM3u.preview),
+          sinReintento: sesionWorker
         };
       } catch (err) {
         clearTimeout(timer);
@@ -1362,7 +1415,7 @@
         if (idActual !== pruebaId) return;
 
         // Si hubo geobloqueo (AUTH/WAF), intentamos automáticamente otras regiones configuradas
-        if ((res.estado === "AUTH" || res.estado === "WAF") && autoRegionChk && autoRegionChk.checked) {
+        if ((res.estado === "AUTH" || res.estado === "WAF") && autoRegionChk && autoRegionChk.checked && !res.sinReintento) {
           const desbloqueado = await intentarOtrasRegiones(url, usarProxy ? proxyUsado : "", 10000, addLog);
           if (idActual !== pruebaId) return;
           if (desbloqueado) {
@@ -1432,7 +1485,7 @@
     }
 
     function copiarAlPortapapeles(texto, mensajeOk) {
-      navigator.clipboard.writeText(texto).then(() => {
+      navigator.clipboard.writeText(redactar(texto)).then(() => {
         msg.textContent = mensajeOk;
       }).catch(() => {
         msg.textContent = "No se pudo copiar automáticamente (revisa permisos del navegador).";
@@ -1797,7 +1850,7 @@
           let estadoFinal = combinarVeredicto(directo, viaProxy);
 
           // Auto-salto de región si hay AUTH o WAF
-          if ((estadoFinal === "AUTH" || estadoFinal === "WAF") && autoRegionChk && autoRegionChk.checked && !cancelarEscaneo) {
+          if ((estadoFinal === "AUTH" || estadoFinal === "WAF") && autoRegionChk && autoRegionChk.checked && !cancelarEscaneo && !(viaProxy && viaProxy.sinReintento)) {
             saltoRegional = await intentarOtrasRegiones(canal.url, tieneProxy ? proxyEfectivo() : "", 8000);
             if (saltoRegional) {
               estadoFinal = "VIVO";
@@ -2001,6 +2054,53 @@
       });
       copiarAlPortapapeles(m3u.join("\n"), `Copiados ${vivos.length} canales VIVOS en formato .m3u.`);
     }
+
+    // --- Sesión del Worker VGA (mecanismo existente: POST /login y ?token=) ---
+    const sesionEstado = document.getElementById("sesionEstado");
+    const sesionUsuario = document.getElementById("sesionUsuario");
+    const sesionPassword = document.getElementById("sesionPassword");
+
+    function pintarSesionProbador() {
+      if (tokenProbador) {
+        sesionEstado.textContent = `✅ Sesión: ${usuarioProbador}`;
+        sesionEstado.style.color = "#86efac";
+      } else if (obtenerTokenProbador()) {
+        sesionEstado.textContent = "✅ Sesión de VGA TV en este navegador";
+        sesionEstado.style.color = "#86efac";
+      } else {
+        sesionEstado.textContent = "⚠️ Sin sesión: inicia sesión para probar por Proxy HTTPS";
+        sesionEstado.style.color = "#fcd34d";
+      }
+    }
+
+    async function iniciarSesionProbador() {
+      const usuario = sesionUsuario.value.trim();
+      const password = sesionPassword.value;
+      if (!usuario || !password) {
+        msg.textContent = "Escribe usuario y contraseña del Worker VGA.";
+        return;
+      }
+      msg.textContent = "Iniciando sesión en el Worker VGA...";
+      try {
+        const r = await fetch(`${PROXY_URL_DEFAULT}/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ usuario, password })
+        });
+        const d = await r.json();
+        if (!r.ok || !d.ok || !d.token) throw new Error(d.mensaje || "No se pudo iniciar sesión.");
+        tokenProbador = d.token;
+        usuarioProbador = d.usuario || usuario;
+        ignorarSesionVga = false;
+        sesionPassword.value = "";
+        msg.textContent = "Sesión iniciada. Vuelve a pulsar Probar.";
+      } catch (e) {
+        msg.textContent = e.message || "Error de conexión con el Worker VGA.";
+      }
+      pintarSesionProbador();
+    }
+
+    pintarSesionProbador();
 
     // Restaurar último reporte automáticamente al abrir la página
     cargarEstadoLocal();
