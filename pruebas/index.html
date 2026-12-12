@@ -420,7 +420,7 @@
 <body>
   <div class="wrap">
     <h1>
-      <span>Probador Automático · VGA TV · v4</span>
+      <span>Probador Automático · VGA TV · v5</span>
       <span class="sub-tag">hls.js v1.5.18 · 12 estados · Multi-Región</span>
     </h1>
 
@@ -538,6 +538,10 @@
         </div>
 
         <div class="fila" style="margin-bottom:0;">
+          <label class="chk-region" title="Escanea solo canales del catálogo Principal cuyo origen está en las fuentes que el Worker VGA admite. Los demás no cambian de estado.">
+            <input id="soloPrincipalChk" type="checkbox" />
+            Solo Principal y fuentes autorizadas
+          </label>
           <button id="btnScanStart" type="button" class="primario btn-mini" onclick="iniciarAutoEscaneo()">▶ Auto-escaneo</button>
           <button id="btnScanStop" type="button" class="peligro btn-mini" onclick="detenerAutoEscaneo()" disabled>■ Detener</button>
           <button type="button" class="claudia btn-mini" onclick="copiarParaClaudiaLista()">Copiar para Claudia</button>
@@ -621,6 +625,7 @@
     const scanPanel = document.getElementById("scanPanel");
     const scanMetaTxt = document.getElementById("scanMetaTxt");
     const btnScanStart = document.getElementById("btnScanStart");
+    const soloPrincipalChk = document.getElementById("soloPrincipalChk");
     const btnScanStop = document.getElementById("btnScanStop");
     const scanProgresoTxt = document.getElementById("scanProgresoTxt");
     const progressBar = document.getElementById("progressBar");
@@ -671,9 +676,38 @@
       }
     }
 
-    // Oculta valores de token en cualquier texto que se muestre o se copie (la URL completa sigue en tu archivo).
+    // Oculta tokens, firmas y credenciales en cualquier texto que se muestre o se copie.
+    // Cubre URL dentro de URL (codificadas en porcentaje), Base64 que contiene una URL o un token,
+    // y el token de sesión actual en cualquier forma.
+    function esBase64Sensible(m) {
+      try {
+        let b = m.replace(/-/g, "+").replace(/_/g, "/");
+        while (b.length % 4) b += "=";
+        return /https?:\/\/|token=|[?&]s=|[?&]sig=|firma=|password=|clave=/i.test(atob(b));
+      } catch (_) {
+        return false;
+      }
+    }
+
     function redactar(s) {
-      return String(s || "").replace(/([?&](?:token|access_token|s)=|token%3D|s%3D)[^&\s"'<]*/gi, "$1***");
+      let t = String(s || "");
+      const tokenActual = obtenerTokenProbador();
+      for (let i = 0; i < 4; i++) {
+        const antes = t;
+        t = t.replace(/((?:^|[?&#;\s"'(])(?:token|access_token|s|sig|firma|apikey|password|clave)=)[^&\s"'<>]*/gi, "$1***");
+        t = t.replace(/[A-Za-z0-9+\/_-]{16,}={0,2}/g, (m) => (esBase64Sensible(m) ? "***" : m));
+        try {
+          const d = decodeURIComponent(t);
+          if (d !== t) t = d;
+        } catch (_) {
+          // cadena con % no válido: se deja como está
+        }
+        if (t === antes) break;
+      }
+      if (tokenActual && tokenActual.length >= 8) {
+        t = t.split(tokenActual).join("***").split(encodeURIComponent(tokenActual)).join("***");
+      }
+      return t;
     }
 
     let diagState = {
@@ -729,12 +763,51 @@
       return proxyActual() || PROXY_URL_DEFAULT;
     }
 
+    // Bases de Workers VGA: una URL que empieza por una de ellas ya viene procesada por el Worker.
+    function basesWorkerConocidas() {
+      const bases = [PROXY_URL_DEFAULT, ...Object.values(regionesProxy)]
+        .map((b) => String(b || "").trim().replace(/\/+$/, ""))
+        .filter(Boolean);
+      return [...new Set(bases)];
+    }
+
+    function esUrlDeWorker(u) {
+      const s = String(u || "");
+      return basesWorkerConocidas().some((b) => s.startsWith(`${b}/?url=`));
+    }
+
+    // URL ya firmada por el Worker: se usa tal cual. Solo se añade el token de sesión si falta.
+    function asegurarTokenWorker(u) {
+      if (!u.startsWith(`${PROXY_URL_DEFAULT}/?url=`) || /[?&]token=/.test(u)) return u;
+      const token = obtenerTokenProbador();
+      return token ? `${u}&token=${encodeURIComponent(token)}` : u;
+    }
+
     function conProxy(u, proxyOverride = null) {
+      // Una URL ya procesada por el Worker no se vuelve a envolver (la doble envoltura da FUENTE_NO_PERMITIDA).
+      if (esUrlDeWorker(u)) return asegurarTokenWorker(u);
       const base = (proxyOverride || proxyEfectivo()).replace(/\/+$/, "");
       // El token de sesión solo se envía al Worker de VGA, nunca a un proxy de otra región.
       const token = base === PROXY_URL_DEFAULT ? obtenerTokenProbador() : "";
       const extra = token ? `&token=${encodeURIComponent(token)}` : "";
       return `${base}/?url=${encodeURIComponent(u)}${extra}`;
+    }
+
+    // URL que se pide al navegador: envuelta por el Worker, firmada tal cual, o directa al origen.
+    function urlFinal(u, usarProxy, proxyOverride = null) {
+      if (usarProxy) return conProxy(u, proxyOverride);
+      return esUrlDeWorker(u) ? asegurarTokenWorker(u) : u;
+    }
+
+    // Camino que se muestra: distingue una URL firmada por el Worker de una conexión directa al origen.
+    function etiquetaCamino(u, usarProxy, region) {
+      if (esUrlDeWorker(u)) return "Worker firmado (sin envolver)";
+      return usarProxy ? `Proxy (${region})` : "Directo";
+    }
+
+    function rutaDescriptiva(u, usarProxy) {
+      if (esUrlDeWorker(u)) return "URL ya firmada por el Worker: se usa tal cual, sin volver a envolverla.";
+      return usarProxy ? "Origen envuelto por el Worker (Proxy HTTPS)." : "Conexión directa al origen, sin Worker.";
     }
 
     function obtenerOtrasRegionesConfiguradas(proxyExcluido) {
@@ -1012,7 +1085,7 @@
     // Sondeo reutilizable (soporta proxyOverride para saltos multi-región)
     async function sondearUrl(urlOriginal, usarProxy, timeoutMs = 8000, proxyOverride = null, etiquetaRegion = null) {
       const fh = fechaHoraExacta();
-      const modo = usarProxy ? `Proxy (${etiquetaRegion || etiquetaRegionActual()})` : "Directo";
+      const modo = etiquetaCamino(urlOriginal, usarProxy, etiquetaRegion || etiquetaRegionActual());
 
       if (esMixedContent(urlOriginal, usarProxy)) {
         return {
@@ -1024,7 +1097,7 @@
           latenciaMs: 0,
           contentType: "—",
           manifiestoInfo: "—",
-          hacia: urlOriginal,
+          hacia: redactar(urlOriginal),
           streamInfo: "Bloqueo navegador",
           error: "MIXED_CONTENT: URL http:// bloqueada desde https:// en modo directo.",
           clase: "warn",
@@ -1032,7 +1105,7 @@
         };
       }
 
-      const finalUrl = usarProxy ? conProxy(urlOriginal, proxyOverride) : urlOriginal;
+      const finalUrl = urlFinal(urlOriginal, usarProxy, proxyOverride);
       const inicio = performance.now();
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -1120,7 +1193,7 @@
           error: errorFinal,
           clase: claseFinal,
           preview: redactar(infoM3u.preview),
-          sinReintento: sesionWorker || Boolean(usarProxy && infoWorker && infoWorker.codigo !== "FUENTE_ERROR")
+          sinReintento: sesionWorker || esUrlDeWorker(urlOriginal) || Boolean(usarProxy && infoWorker && infoWorker.codigo !== "FUENTE_ERROR")
         };
       } catch (err) {
         clearTimeout(timer);
@@ -1135,7 +1208,7 @@
             latenciaMs: ms,
             contentType: "—",
             manifiestoInfo: "—",
-            hacia: urlOriginal,
+            hacia: redactar(urlOriginal),
             streamInfo: "Sin respuesta",
             error: `TIMEOUT (>${Math.round(timeoutMs / 1000)}s): El servidor no respondió.`,
             clase: "warn",
@@ -1152,7 +1225,7 @@
             latenciaMs: ms,
             contentType: "—",
             manifiestoInfo: "—",
-            hacia: urlOriginal,
+            hacia: redactar(urlOriginal),
             streamInfo: "Fallo en directo",
             error: `CORS/RED en modo directo (${err.message}).`,
             clase: "warn",
@@ -1168,7 +1241,7 @@
           latenciaMs: ms,
           contentType: "—",
           manifiestoInfo: "—",
-          hacia: urlOriginal,
+          hacia: redactar(urlOriginal),
           streamInfo: "Fallo de proxy/red",
           error: `NET_ERR en proxy: no se pudo conectar (${err.message}).`,
           clase: "warn",
@@ -1222,7 +1295,7 @@
       dManifiesto.textContent = diagState.manifiestoInfo || "—";
       dStream.textContent = `${diagState.contentType} · ${diagState.streamInfo}${diagState.fragsOk ? ` · Frags OK: ${diagState.fragsOk}` : ""}`;
       dCodec.textContent = diagState.codec || "—";
-      dHacia.textContent = diagState.hacia || "—";
+      dHacia.textContent = redactar(diagState.hacia || "—");
       renderRaw();
     }
 
@@ -1233,13 +1306,13 @@
         accion: sugerirAccion("PROBANDO"),
         etiqueta,
         urlOriginal: url,
-        modo: usarProxy ? `Proxy (${etiquetaRegion || etiquetaRegionActual()})` : "Directo",
+        modo: etiquetaCamino(url, usarProxy, etiquetaRegion || etiquetaRegionActual()),
         fechaHora: fh,
         http: "Consultando...",
         latencia: "—",
         contentType: "—",
         manifiestoInfo: "—",
-        hacia: url,
+        hacia: redactar(url),
         streamInfo: "Analizando...",
         error: "Analizando conexión y manifiesto...",
         codec: "",
@@ -1251,6 +1324,7 @@
       addLog(`Iniciando prueba: ${etiqueta} [${diagState.modo}]`);
       addLog(`Hora exacta: ${fh}`);
       addLog(`Origen: ${url}`);
+      addLog(`Ruta: ${rutaDescriptiva(url, usarProxy)}`);
     }
 
     function limpiar() {
@@ -1442,7 +1516,7 @@
       }
 
       const proxyUsado = proxyOverride || proxyEfectivo();
-      const finalUrl = usarProxy ? conProxy(url, proxyUsado) : url;
+      const finalUrl = urlFinal(url, usarProxy, proxyUsado);
 
       // 1) Sondeo de tripas en paralelo (con salto multi-región automático si hay AUTH/WAF)
       sondearUrl(url, usarProxy, 12000, proxyOverride, regionOverride).then(async (res) => {
@@ -1782,7 +1856,7 @@
     function textoDiagnosticoLista() {
       const d = diagLista;
       const texto = [
-        "DIAGNÓSTICO DE CARGA DE LISTA · probador v4",
+        "DIAGNÓSTICO DE CARGA DE LISTA · probador v5",
         `Estado: ${d.estado}`,
         `Hora: ${d.hora}`,
         `Camino: ${d.modo}`,
@@ -1993,6 +2067,57 @@
       renderizarLista();
     }
 
+    // Catálogo Principal del panel 5.7.1 (nombres, sin URLs). Pendiente de confirmación de Omar.
+    const PRINCIPAL_PATRONES = [
+      "sony accion", "sony cine", "sony exitos", "sony one comedy", "hbo", "claro cinema", "golden plus",
+      "canal 5", "las estrellas", "nu9ve", "azteca 7", "investigation discovery", "tudn", "aym deportes",
+      "cine premium", "cine familiar",
+      "azteca uno +1", "azteca uno -1", "azteca -1", "azteca deportes network", "azteca internacional",
+      "imagen tv", "adn 40", "adn40", "amx noticias", "canal once", "mexiquense tv", "mvs tv", "teleformula",
+      "mexico travel", "milenio", "cops en espanol", "amc en espanol", "amc thrillers", "teleritmo",
+      "multimedios cdmx", "disney channel", "bandamax", "canal 22", "cinelatino", "fox", "mtv latin america",
+      "nick jr"
+    ];
+
+    // Hosts de canales Principal que el Worker VGA admite (HOSTS_CONOCIDOS, sin VIP). Pendiente de confirmación de Omar.
+    const FUENTES_AUTORIZADAS = [
+      "tecnotv.club", "45.5.118.152", "45.171.64.30", "15.204.246.24", "168.228.44.241", "187.245.231.226",
+      "205.235.6.29", "181.78.8.199", "streaming-live-fcdn.api.prd.univisionnow.com", "aym-as.otteravision.com",
+      "channel01-onlymex.akamaized.net", "de9yx47crxs6l.cloudfront.net", "a-cdn.klowdtv.com",
+      "d1hcj42s7cseno.cloudfront.net", "d1fhd07bw4d2d6.cloudfront.net"
+    ];
+
+    function normalizarNombreCanal(s) {
+      return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+    }
+
+    function escaparRegex(s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    // Host del origen real: si la URL es del Worker, se usa el parámetro url= (el origen).
+    function hostDeFuente(u) {
+      try {
+        let url = new URL(String(u));
+        if (esUrlDeWorker(String(u))) {
+          const interna = url.searchParams.get("url");
+          if (interna) url = new URL(interna);
+        }
+        return url.hostname.toLowerCase();
+      } catch (_) {
+        return "";
+      }
+    }
+
+    // "" si el canal entra en el escaneo; si no, el motivo de omisión.
+    function clasificarParaEscaneo(canal) {
+      const nombre = normalizarNombreCanal(canal.nombre);
+      const enPrincipal = PRINCIPAL_PATRONES.some((p) => new RegExp(`(^|[^a-z0-9])${escaparRegex(p)}($|[^a-z0-9])`).test(nombre));
+      if (!enPrincipal) return "fuera de Principal";
+      if (!FUENTES_AUTORIZADAS.includes(hostDeFuente(canal.url))) return "fuente no autorizada";
+      return "";
+    }
+
     async function iniciarAutoEscaneo() {
       if (!canalesLista.length || escaneando) return;
       escaneando = true;
@@ -2002,7 +2127,16 @@
       btnScanStop.disabled = false;
 
       const pendientes = canalesLista.filter(c => c.estado === "IDLE");
-      const cola = pendientes.length ? pendientes : canalesLista;
+      let cola = pendientes.length ? pendientes : canalesLista;
+      const omitidosScan = { fueraPrincipal: 0, fuenteNoAutorizada: 0 };
+      if (soloPrincipalChk && soloPrincipalChk.checked) {
+        cola = cola.filter((c) => {
+          const motivo = clasificarParaEscaneo(c);
+          if (motivo === "fuera de Principal") omitidosScan.fueraPrincipal++;
+          if (motivo === "fuente no autorizada") omitidosScan.fuenteNoAutorizada++;
+          return !motivo;
+        });
+      }
       if (!pendientes.length) {
         canalesLista.forEach(c => {
           c.estado = "IDLE"; c.fechaHora = ""; c.modo = ""; c.http = "";
@@ -2015,7 +2149,10 @@
       const modoOrden = (usarProxyEnLista && hayProxy)
         ? `Proxy (${etiquetaRegionActual()})→Directo`
         : (hayProxy ? `Directo→Proxy (${etiquetaRegionActual()})` : "Directo");
-      msg.textContent = `Escaneando ${cola.length} canales (${modoOrden}, concurrencia 2)...`;
+      const omitidosTxt = (omitidosScan.fueraPrincipal || omitidosScan.fuenteNoAutorizada)
+        ? ` · omitidos: ${omitidosScan.fueraPrincipal} fuera de Principal, ${omitidosScan.fuenteNoAutorizada} sin fuente autorizada`
+        : "";
+      msg.textContent = `Escaneando ${cola.length} canales (${modoOrden}, concurrencia 2)${omitidosTxt}...`;
 
       ultimoEscaneoMeta = {
         fechaHora: fechaHoraExacta(),
@@ -2102,6 +2239,7 @@
             : (segundo
                 ? ((usarProxyEnLista && tieneProxy) ? "Proxy→Directo" : "Directo→Proxy")
                 : ((usarProxyEnLista && tieneProxy) ? `Proxy (${etiquetaRegionActual()})` : "Directo"));
+          if (!saltoRegional && esUrlDeWorker(canal.url)) canal.modo = "Worker firmado (sin envolver)";
           completados++;
 
           actualizarContadores();
