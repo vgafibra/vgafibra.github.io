@@ -1523,9 +1523,6 @@
   <div id="cargaInicial" class="carga-inicial oculto" role="status" aria-live="polite">
     <div class="carga-caja">
       <div class="carga-logo" role="img" aria-label="VGA Fibra"></div>
-      <div style="display:inline-block;margin-bottom:12px;padding:6px 14px;border-radius:999px;background:linear-gradient(90deg,rgba(0,245,212,0.16),rgba(0,210,255,0.18));border:1px solid rgba(0,245,212,0.45);color:#00f5d4;font-size:0.85rem;font-weight:800;letter-spacing:0.5px;">
-        🧬 Evolución Doble Play de VGA
-      </div>
       <div class="carga-spinner" aria-hidden="true"></div>
       <p class="carga-titulo" style="font-size:1.2rem; font-weight:800; background:linear-gradient(90deg, var(--cyan), var(--purple)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:4px;">Tu conexión nos mueve</p>
       <p id="cargaDetalle" class="carga-detalle">Sincronizando canales y programación...</p>
@@ -1858,7 +1855,7 @@
       }
     ];
 
-    const PROXY_URL = "https://vga-proxy.acostaenn.workers.dev";
+    const PROXY_URL = "https://vga-tv-prueba-2.acostaenn.workers.dev";
     function obtenerTokenActual() {
       try {
         const raw = localStorage.getItem("vga_tv_auth_token_v1");
@@ -1891,9 +1888,12 @@
     // Hosts https que no aceptan peticiones desde el Worker: el navegador los pide directo.
     // Solo https: un stream http desde esta página https lo bloquea el navegador (contenido mixto).
     const HOSTS_DIRECTOS = ["channel01-onlymex.akamaized.net"];
+    // Canales del catálogo que van directo: la dirección llega solo en /catalogo a sesiones válidas.
+    const URLS_DIRECTAS_CATALOGO = new Set();
 
     // URL final para el reproductor: pasa por el Worker, salvo los hosts directos.
     function urlParaReproducir(url) {
+      if (URLS_DIRECTAS_CATALOGO.has(url)) return url;
       const original = urlOriginal(url);
       let directa = false;
       try {
@@ -1917,7 +1917,10 @@
     // Espejo de los niveles del Worker para no mostrar canales que el paquete no incluye.
     // La autorización real está en el Worker; esto solo evita mostrar canales bloqueados.
     const NIVEL_PAQUETE_CLIENTE = { doble_play: 1, doble_plus: 2 };
-    const HOSTS_NIVEL_2_CLIENTE = ["tecnotv.club", "streaming.onnethn.com", "live.adultiptv.net"];
+    // A1 (ORDEN DE CONTINUIDAD): premium (nivel 1) lo ven Doble Play 30 y 50. Igual que el Worker b9 (premium = 1).
+    // VIP (nivel 2) sigue retirado del catálogo.
+    const HOSTS_PREMIUM_CLIENTE = ["tecnotv.club"];
+    const HOSTS_NIVEL_2_CLIENTE = ["streaming.onnethn.com", "live.adultiptv.net"];
     const PATRON_PREMIUM_CLIENTE = /\bhbo\b|\bstar\s*tve\b|tecnotv|\bclaro\b|\bgolden\b/i;
     let URLS_VGA_PLUS = new Set(); // URLs originales de la lista VGA PLUS; se llena al parsearla
     let URLS_PLEX_PRINCIPAL = new Set(); // canales de la lista VGA PLUS que también salen en Principal (nivel abierta)
@@ -1930,7 +1933,8 @@
       try {
         host = new URL(original).hostname;
       } catch (_) {}
-      if (PATRON_PREMIUM_CLIENTE.test(canal.nombre || "") || HOSTS_NIVEL_2_CLIENTE.includes(host)) return 2;
+      if (HOSTS_NIVEL_2_CLIENTE.includes(host)) return 2;
+      if (PATRON_PREMIUM_CLIENTE.test(canal.nombre || "") || HOSTS_PREMIUM_CLIENTE.includes(host)) return 1;
       if (URLS_PLEX_PRINCIPAL.has(original)) return 0;
       if (URLS_VGA_PLUS.has(original)) return 2;
       return 0;
@@ -1938,6 +1942,9 @@
 
     // Vitrina: el contenido de un paquete superior se muestra bloqueado, no se oculta.
     function esBloqueadoParaPaquete(canal) {
+      // A4 (ORDEN DE CONTINUIDAD): los canales del catálogo de LAB traen el candado que decide el servidor
+      // según el paquete de la sesión. El resto de canales conserva la regla por nivel de arriba.
+      if (canal && typeof canal.bloqueadoServidor === "boolean") return canal.bloqueadoServidor;
       const nivel = NIVEL_PAQUETE_CLIENTE[obtenerPaqueteActivo()] ?? 0;
       return nivelDeCanalCliente(canal) > nivel;
     }
@@ -1947,36 +1954,6 @@
     const LOGO_CANAL5 = "./canal5.png";
 
     const CANALES_RECIEN_AGREGADOS = [
-      {
-        nombre: "Sony Acción",
-        logo: "",
-        categoria: "Películas",
-        url: conProxy("https://tecnotv.club/sty6/phpcode/listamaster.php?u=aHR0cHM6Ly9kZTl5eDQ3Y3J4czZsLmNsb3VkZnJvbnQubmV0L3BsYXlsaXN0Lm0zdTg&token=tecnotv271126&f=.m3u8")
-      },
-      {
-        nombre: "Sony Cine",
-        logo: "",
-        categoria: "Películas",
-        url: conProxy("https://tecnotv.club/sty6/phpcode/listamaster.php?u=aHR0cHM6Ly9hLWNkbi5rbG93ZHR2LmNvbS9saXZlMS9jaW5lXzcyMHAvY2h1bmtzLm0zdTg&token=tecnotv271126&f=.m3u8")
-      },
-      {
-        nombre: "Sony Éxitos",
-        logo: "",
-        categoria: "Películas",
-        url: conProxy("https://tecnotv.club/sty6/phpcode/listamaster.php?u=aHR0cHM6Ly9kMWhjajQyczdjc2Vuby5jbG91ZGZyb250Lm5ldC9wbGF5bGlzdC5tM3U4&token=tecnotv271126&f=.m3u8")
-      },
-      {
-        nombre: "Sony One Comedy",
-        logo: "",
-        categoria: "Series",
-        url: conProxy("https://tecnotv.club/sty6/phpcode/listamaster.php?u=aHR0cHM6Ly9kMWZoZDA3Ync0ZDJkNi5jbG91ZGZyb250Lm5ldC9wbGF5bGlzdC5tM3U4&token=tecnotv271126&f=.m3u8")
-      },
-      {
-        nombre: "HBO",
-        logo: "",
-        categoria: "Películas",
-        url: conProxy("https://tecnotv.club/sty6/phpcode/listamaster.php?u=aHR0cHM6Ly9zdHJlYW1pbmcub25uZXRobi5jb20vSEJPL3BsYXlsaXN0Lm0zdTg&token=tecnotv271126&f=.m3u8")
-      },
       {
         nombre: "Claro Cinema",
         logo: "",
@@ -2091,7 +2068,7 @@
       errorBox.textContent = "";
 
       try {
-        const WORKER_LOGIN_URL = "https://vga-proxy.acostaenn.workers.dev/login";
+        const WORKER_LOGIN_URL = "https://vga-tv-prueba-2.acostaenn.workers.dev/login";
         const respuesta = await fetch(WORKER_LOGIN_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -2449,7 +2426,30 @@
       /hbo\s*2/i
     ];
 
+    // b12 (LAB 2): canales caídos ocultos en el portal y en la SuperApp, por nombre exacto.
+    // No se borra nada del catálogo. Para volver a mostrar uno, quítalo de esta lista.
+    const OCULTOS_CAIDOS_LAB2 = [
+      "Milenio Televisión", "Cops en Español", "Coops en Español", "TeleFórmula", "ADN 40",
+      "Azteca -1 Hora", "Azteca Internacional", "Azteca Deportes Network", "MVS TV",
+      "Sony Cine", "Sony Acción", "Sony Éxitos", "Sony One Comedy", "HBO",
+      "Teleritmo", "Teleritmo MX", "Multimedios", "Multimedios CDMX", "Nick Jr."
+    ];
+    function normalizarNombreOculto(texto) {
+      return String(texto || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+    }
+    const OCULTOS_CAIDOS_NORMALIZADOS = new Set(OCULTOS_CAIDOS_LAB2.map(normalizarNombreOculto));
+    // b13 (LAB 2): de "Canal 5" se oculta solo la señal 2. La señal del servidor 45.5.118.152 (a03i) se queda.
+    const SENAL_CANAL5_QUE_SE_QUEDA = "45.5.118.152:8000/play/a03i";
+    function esSenalCanal5Oculta(canal) {
+      const nombre = normalizarNombreOculto(canal && canal.nombre);
+      if (!/^canal 5( |\(|$)/.test(nombre)) return false;
+      let url = "";
+      try { url = decodeURIComponent(canal.url || ""); } catch { url = String(canal.url || ""); }
+      return !url.includes(SENAL_CANAL5_QUE_SE_QUEDA);
+    }
     function esCanalBloqueado(canal) {
+      if (canal && OCULTOS_CAIDOS_NORMALIZADOS.has(normalizarNombreOculto(canal.nombre))) return true;
+      if (esSenalCanal5Oculta(canal)) return true;
       const texto = `${canal && canal.nombre ? canal.nombre : ""} ${canal && canal.url ? canal.url : ""}`;
       return BLOQUEADOS_PATRONES.some((rx) => rx.test(texto));
     }
@@ -3525,7 +3525,8 @@
             ...bloqueImagen,
             ...bloqueSeleccionMx,
             ...bloqueResto,
-            ...bloqueRecienAgregados
+            ...bloqueRecienAgregados,
+            ...CANALES_NUEVOS
           ]), [...poolPromovidos, ...listaEnt, ...listaMov]).filter(
             (c) => !urlsVipSet.has(c.url) && !nombresVipSet.has((c.nombre || "").toLowerCase().trim())
           );
@@ -3746,6 +3747,7 @@
     // Mensajes para los códigos que devuelve el Worker: así se ve la causa exacta de un canal que no abre.
     const MENSAJES_CODIGO_WORKER = {
       PAQUETE_INSUFICIENTE: "Este contenido está en Doble Play 50",
+      CANAL_NO_DISPONIBLE: "Este canal no está disponible",
       FUENTE_NO_PERMITIDA: "La fuente de este canal no está autorizada en el servidor",
       REDIRECCION_NO_PERMITIDA: "La fuente de este canal redirige a un destino no autorizado",
       FUENTE_NO_DISPONIBLE: "La fuente de este canal no responde",
@@ -3773,7 +3775,8 @@
         const texto = MENSAJES_CODIGO_WORKER[codigoWorker];
         return codigoWorker === "PAQUETE_INSUFICIENTE" ? `${texto}.` : `${texto} (código ${codigoWorker}).`;
       }
-      if (codigoHttp === 403) return "Este contenido está en Doble Play 50.";
+      // Un 403 sin código conocido no es necesariamente de paquete: no se atribuye a Doble Play 50.
+      if (codigoHttp === 403) return "Este canal no está disponible.";
       if (codigoWorker) return `No se pudo abrir este canal (código ${codigoWorker}).`;
       if (!data || !data.fatal) return null;
       if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
@@ -3974,6 +3977,32 @@
       CANALES_VIP.forEach((item) => { if (item.url) item.url = fixUrl(item.url); });
     }
 
+    // ORDEN #036 · copia de LAB: canales publicados del catálogo de LAB (los agrega Omar con el agregador).
+    // La página no recibe URLs de origen: reproduce por identificador (?canal=) a través del Worker de LAB.
+    let CANALES_NUEVOS = [];
+    async function cargarNuevosAgregados() {
+      const token = obtenerTokenActual();
+      CANALES_NUEVOS = [];
+      if (!token) return;
+      try {
+        const r = await fetch(`${PROXY_URL}/catalogo`, { headers: { Authorization: `Bearer ${token}` } });
+        const datos = await r.json();
+        if (!r.ok || !datos || datos.ok !== true || !Array.isArray(datos.canales)) return;
+        URLS_DIRECTAS_CATALOGO.clear();
+        datos.canales.forEach((c) => { if (c.urlDirecta) URLS_DIRECTAS_CATALOGO.add(c.urlDirecta); });
+        CANALES_NUEVOS = datos.canales.map((c) => ({
+          nombre: c.nombre,
+          logo: c.logo || "",
+          categoria: "Nuevos agregados",
+          url: c.urlDirecta || `${PROXY_URL}/?canal=${encodeURIComponent(c.id)}`,
+          // A4: candado según el paquete contratado (lo calcula el Worker; sin URLs de origen).
+          bloqueadoServidor: c.locked === true,
+        }));
+      } catch (_) {
+        CANALES_NUEVOS = [];
+      }
+    }
+
     function manejarSesionExpirada() {
       if (!obtenerSesionActual()) return;
       cerrarSesion();
@@ -4049,12 +4078,12 @@
 
     async function iniciarPanel() {
       mostrarCargaInicial("Preparando tu panel...");
-      iniciarPromosCarga();
       cargasEnCurso++;
       arranqueEnCurso = true;
       try {
         if (!(await comprobarSesionServidor())) return;
         refrescarUrlsConToken();
+        await cargarNuevosAgregados();
         iniciarCortinaAuto();
         // La guía se descarga en paralelo con la Principal y el tope de espera cuenta desde el arranque.
         const guia = esperarGuiaConTope(asegurarEpgCargada().catch(() => false), TOPE_ESPERA_GUIA_MS);
