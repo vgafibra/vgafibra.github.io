@@ -1418,7 +1418,14 @@ body.christmas em,body.christmas .eyebrow,body.christmas .tiles button{color:#ff
 body.christmas input,body.christmas select{background:#0a1f19!important;border-color:rgba(227,189,110,.3)!important;color:#f7f1e3!important}
 body.christmas p,body.christmas small{color:#bcd0c4!important}
 body.christmas :focus-visible{outline-color:#e3bd6e!important}
-</style></head>
+</style><style id="pantalla-completa-3-0-1">
+.barra-acciones{display:flex;align-items:center;gap:8px}
+.btn-pantalla{background:rgba(0,210,255,0.08);color:#00d2ff;border:1px solid rgba(0,210,255,0.4);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;font-family:inherit;white-space:nowrap}
+.btn-pantalla:hover{background:rgba(0,210,255,0.18)}
+.wrap:fullscreen,.wrap:-webkit-full-screen{aspect-ratio:auto;width:100%!important;height:100%!important;background:#000;display:flex;align-items:center;justify-content:center}
+.wrap:fullscreen video,.wrap:-webkit-full-screen video{width:100%;height:100%;object-fit:contain;background:#000}
+</style>
+</head>
 <body class="christmas">
   <dialog id="selectorSenal" style="background:#10152e;color:white;border:1px solid #00d2ff;border-radius:18px;width:min(90vw,420px);max-height:80vh;overflow:auto;padding:20px">
     <h2 id="tituloSenal"></h2><p>Elige una señal. La programación puede variar.</p>
@@ -1555,7 +1562,10 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
     <div class="box">
       <div class="barra">
         <span id="titulo">Canal</span>
-        <button type="button" class="cerrar" onclick="cerrar()">✕ Cerrar</button>
+        <div class="barra-acciones">
+          <button type="button" id="btnPantallaCompleta" class="btn-pantalla" onclick="alternarPantallaCompleta()" aria-label="Pantalla completa">⛶ Pantalla completa</button>
+          <button type="button" class="cerrar" onclick="cerrar()">✕ Cerrar</button>
+        </div>
       </div>
       <div class="wrap" style="position:relative;">
         <video id="videoEl" controls autoplay playsinline></video>
@@ -4122,5 +4132,83 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
       iniciarPanel();
     }
   </script>
+<script id="pantalla-completa-3-0-1">
+(function () {
+  var video = document.getElementById("videoEl");
+  function elementoEnPantalla() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+  function pintarBoton() {
+    var btn = document.getElementById("btnPantallaCompleta");
+    if (!btn) return;
+    var dentro = !!elementoEnPantalla() || !!(video && video.webkitDisplayingFullscreen);
+    btn.textContent = dentro ? "✕ Salir de pantalla completa" : "⛶ Pantalla completa";
+  }
+  function bloquearHorizontal() {
+    try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function () {}); } catch (e) {}
+  }
+  function liberarOrientacion() {
+    try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+  }
+  function salirPantallaCompleta() {
+    try {
+      var p = document.exitFullscreen ? document.exitFullscreen() : (document.webkitExitFullscreen ? document.webkitExitFullscreen() : null);
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+  function pedirPantallaCompleta(el) {
+    return new Promise(function (resolve) {
+      try {
+        if (el && el.requestFullscreen) {
+          var p = el.requestFullscreen();
+          if (p && p.then) p.then(function () { resolve(true); }, function () { resolve(false); });
+          else resolve(true);
+        } else if (el && el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+          resolve(true);
+        } else {
+          resolve(false);
+        }
+      } catch (e) { resolve(false); }
+    });
+  }
+  // iPhone solo permite pantalla completa nativa sobre el <video>.
+  function entrarPantallaNativaVideo() {
+    if (video && typeof video.webkitEnterFullscreen === "function") {
+      try { video.webkitEnterFullscreen(); } catch (e) {}
+    }
+  }
+  window.alternarPantallaCompleta = function () {
+    if (elementoEnPantalla()) { salirPantallaCompleta(); return; }
+    if (video && video.webkitDisplayingFullscreen) {
+      if (typeof video.webkitExitFullscreen === "function") video.webkitExitFullscreen();
+      return;
+    }
+    var wrap = document.querySelector(".wrap");
+    pedirPantallaCompleta(wrap).then(function (ok) {
+      if (!ok) { entrarPantallaNativaVideo(); return; }
+      setTimeout(function () { if (!elementoEnPantalla()) entrarPantallaNativaVideo(); }, 400);
+    });
+  };
+  function alCambiarPantalla() {
+    pintarBoton();
+    if (elementoEnPantalla()) bloquearHorizontal(); else liberarOrientacion();
+  }
+  document.addEventListener("fullscreenchange", alCambiarPantalla);
+  document.addEventListener("webkitfullscreenchange", alCambiarPantalla);
+  if (video) {
+    video.addEventListener("webkitbeginfullscreen", function () { pintarBoton(); bloquearHorizontal(); });
+    video.addEventListener("webkitendfullscreen", function () { pintarBoton(); liberarOrientacion(); });
+  }
+  // Cerrar el modal también sale de pantalla completa.
+  var cerrarOriginal = window.cerrar;
+  window.cerrar = function () {
+    if (elementoEnPantalla()) salirPantallaCompleta();
+    if (video && video.webkitDisplayingFullscreen && typeof video.webkitExitFullscreen === "function") video.webkitExitFullscreen();
+    if (typeof cerrarOriginal === "function") return cerrarOriginal.apply(this, arguments);
+  };
+  pintarBoton();
+})();
+</script>
 </body>
 </html>
