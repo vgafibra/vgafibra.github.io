@@ -1358,6 +1358,7 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
       /* -------------------- CONFIGURACIÓN v2.3.0 -------------------- */
       // LAB 2 (ORDEN DE CONTINUIDAD): este login apunta al Worker de LAB, nunca a producción.
       var LOGIN_WORKER_URL = "https://vga-proxy.acostaenn.workers.dev/login";
+      var CLIENTE_WORKER_URL = "https://vga-proxy.acostaenn.workers.dev/cliente";
       var API_URL = "https://script.google.com/macros/s/AKfycbzhQa3-rTnsdn-SKKOkVDJlLDkPiAcUz7REKhlYhTX9HypuSKy6f-RMnfGqLBHba4sY_w/exec";
       var WA_NUMBER = "527218891530";
       var URL_MICROGO = "https://drive.google.com/file/d/1RZGf2JN6FpnTxlG3IBrRkkejc_MJbkP2/view?usp=drivesdk";
@@ -2053,11 +2054,12 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
         btnSubmit.textContent = state ? "Verificando..." : "Ingresar";
       }
 
-      /* Consulta el estado PPPoE y datos del cliente en la API / Google Apps Script (MikroTik) */
-      function fetchMikrotikClientStatusOriginal(session, mode) {
+      /* Mi Internet: consulta privada al Worker (/cliente). El token viaja solo en la cabecera Authorization. */
+      function fetchMikrotikClientStatus(session, mode) {
         mode = mode || "refresh";
+        var token = (session && session.token) || "";
         var redCode = (session && session.redCode) || extractNetCode(session && session.usuario);
-        if (!redCode) return Promise.resolve();
+        if (!token || !redCode) return Promise.resolve();
 
         if (mode === "refresh") {
           if (refreshing || (Date.now() - lastRefreshAt < REFRESH_COOLDOWN_MS)) return Promise.resolve();
@@ -2067,16 +2069,10 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
           refreshing = true;
         }
 
-        var url = API_URL + "?action=consulta&id=" + encodeURIComponent(redCode) +
-                  "&usuario=" + encodeURIComponent((session && session.usuario) || "") +
-                  "&token=" + encodeURIComponent((session && session.token) || "") +
-                  "&_=" + Date.now();
-
-        return fetchJSON(url)
+        return fetchJSON(CLIENTE_WORKER_URL, { headers: { "Authorization": "Bearer " + token } })
           .then(function (res) {
-            if (!res || !res.ok || (!res.cliente && !res.datos)) {
-              /* El servidor respondió, pero sin datos utilizables: lo mostramos como "Sin datos". */
-              var reason = res && (res.error || res.mensaje || res.message);
+            if (!res || !res.ok || !res.cliente) {
+              var reason = res && (res.mensaje || res.codigo);
               if (mode === "refresh") showToast(reason ? String(reason) : "No se pudo consultar MikroTik", "err");
               renderClient(null, { resetTab: false, showWelcome: false, fromServer: true });
               return;
@@ -2090,7 +2086,7 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
           })
           .catch(function (err) {
             var cached = safeParse(storageGet(STORAGE_CACHE));
-            if (cached && cached.ok && (cached.cliente || cached.datos)) {
+            if (cached && cached.ok && cached.cliente) {
               renderClient(cached, { resetTab: false, showWelcome: false });
             } else {
               renderClient(null, { resetTab: false, showWelcome: false, fromServer: true });
@@ -2102,8 +2098,6 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
             else if (mode === "auto") refreshing = false;
           });
       }
-
-      function fetchMikrotikClientStatus(session, mode) { if(mode === "refresh") showToast("Consulta privada pendiente de validación", "info"); return Promise.resolve(); }
       function loginWithWorkerOriginal(usuario, password, opts) {
         opts = opts || {};
         var isAuto = Boolean(opts.silent);
@@ -2516,7 +2510,6 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
         if (!saved) { document.body.textContent = "Abre Mi VGA Super App desde su inicio."; return; }
         currentSession = {usuario:saved.usuario, paquete:normalizePackage(saved.paquete), redCode:extractNetCode(saved.usuario), token:saved.token};
         renderClient(null,{resetTab:true,fromServer:true});
-        setAlert("info",[{text:"Alpha: estado de internet y pagos reales pendientes de validación del backend."}]);
         window.VGASelectTab = switchTab;
         parent.VGACore.moduleReady(window);
       })();
