@@ -931,6 +931,10 @@ body.christmas em,body.christmas .eyebrow,body.christmas .tiles button{color:#ff
 body.christmas input,body.christmas select{background:#0a1f19!important;border-color:rgba(227,189,110,.3)!important;color:#f7f1e3!important}
 body.christmas p,body.christmas small{color:#bcd0c4!important}
 body.christmas :focus-visible{outline-color:#e3bd6e!important}
+/* Sin doble cabecera: la franja de luces y el logo ya los pone la pantalla principal. Se quedan el botón de actualizar y el usuario. */
+body.christmas::before{display:none!important}
+body.christmas .app-header .brand-row{display:none!important}
+body.christmas .app-header-inner{justify-content:flex-end!important}
 </style></head>
 <body class="is-login-only christmas">
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
