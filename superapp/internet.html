@@ -2510,6 +2510,7 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
         if (!saved) { document.body.textContent = "Abre Mi VGA Super App desde su inicio."; return; }
         currentSession = {usuario:saved.usuario, paquete:normalizePackage(saved.paquete), redCode:extractNetCode(saved.usuario), token:saved.token};
         renderClient(null,{resetTab:true,fromServer:true});
+        doSilentRefresh();
         window.VGASelectTab = switchTab;
         parent.VGACore.moduleReady(window);
       })();
