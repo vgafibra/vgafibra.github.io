@@ -1,0 +1,21 @@
+MI VGA SUPER APP 3.0 ALPHA
+Instalación: subir la carpeta superapp completa a la raíz del repositorio vgafibra.github.io. No reemplazar otros archivos. Abrir https://vgafibra.github.io/superapp/.
+Estado: versión lista para publicación. La publica Omar.
+
+Esta compilación experimental usa un shell con módulos HTML en iframes del mismo origen para aislar CSS y JavaScript originales.
+
+Sesión: se guarda en sessionStorage, con la clave vga_superapp_session_v1. Se conserva al recargar (F5) y se borra al cerrar la pestaña o al salir. Al cargar, la sesión se valida con /sesion: 401 o 403 la borran y piden iniciar sesión; un error de red o del servidor la conserva y muestra "No se pudo verificar la sesión. Intenta de nuevo.". Solo auth.js escribe o borra la clave. El token vence a las 12 horas. El cierre local no revoca el token en servidor.
+
+Login y validación por el Worker existente. El módulo TV usa el catálogo de /catalogo y la reproducción por ?canal= del Worker b13. Al salir de TV se elimina el iframe. El PIN VIP original no constituye control parental seguro. Los recursos gráficos de TV apuntan a /vga-tv/; el icono del shell es provisional. Solo utilizar señales autorizadas.
+
+Las consultas status y consulta del Apps Script están deshabilitadas en la Alpha; no se muestran datos privados reales. No habilitar hasta verificar autorización del backend. No hay service worker todavía; manifest preliminar.
+
+Token en la URL de reproducción: el token de sesión viaja en la URL de reproducción de TV (función conProxy de tv.html). Pendiente de hardening para b14, después del lanzamiento.
+
+Validación:
+- Pruebas automáticas (Node, sin navegador): 57 de 57 pasan. Cubren login, restauración, 401 y 403, error de red, token alterado, logout, clave dañada, sessionStorage no disponible y que el token no aparezca en consola.
+- Navegador (Firefox, Linux Mint, LAB 2): login, F5, salir, cerrar pestaña y abrir una nueva, token alterado, sin red al recargar, TV, Mi Internet y consola sin errores.
+- No ejecutado en navegador: dos pestañas (cubierto solo por la prueba automática de aislamiento por pestaña) y móvil (sin prueba). Aceptado por el dueño el 20 de diciembre.
+- Pendiente tras la publicación: CORS desde el origen vgafibra.github.io y catálogo dinámico con cuentas reales.
+
+Cambios respecto a la versión anterior: auth.js, app.js e index.html (persistencia de sesión). Ningún cambio en el backend. Las pruebas se hicieron contra el Worker de LAB 2. La copia de producción solo cambia el host a vga-proxy.
