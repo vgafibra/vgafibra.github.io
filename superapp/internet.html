@@ -914,8 +914,25 @@
       body::after, .welcome-card.app-welcome-card, .welcome-logo-halo::before { animation: none; }
     }
   </style>
-<style>#bottom-nav,#btn-logout-top,#install-card,#btn-install-top,#btn-install-big{display:none!important} </style></head>
-<body class="is-login-only">
+<style>#bottom-nav,#btn-logout-top,#install-card,#btn-install-top,#btn-install-big{display:none!important} </style><style id="navidad-2026">
+/* Diseño navideño 2026: solo visual. Para volver al diseño normal, quita la clase christmas del body. */
+body.christmas{background:radial-gradient(ellipse at 50% -10%,rgba(227,189,110,.16),transparent 55%),radial-gradient(ellipse at 100% 100%,rgba(184,50,63,.14),transparent 50%),#07130f!important;color:#f7f1e3!important}
+body.christmas::before{content:"";position:fixed;top:0;left:0;right:0;height:12px;z-index:999;pointer-events:none;background:radial-gradient(circle,#ffe3a3 2.5px,transparent 3.5px) 0 2px/26px 10px repeat-x,radial-gradient(circle,#b8323f 2.5px,transparent 3.5px) 13px 2px/26px 10px repeat-x}
+body.christmas header{background:linear-gradient(115deg,#0f2b23,#132c25)!important;border-bottom:1px solid rgba(227,189,110,.3)!important}
+body.christmas .brand img{border-radius:12px;box-shadow:0 0 0 2px #e3bd6e,0 6px 18px rgba(227,189,110,.3)}
+body.christmas .brand strong{color:#f7f1e3!important}
+body.christmas .brand small{color:#e3bd6e!important}
+body.christmas nav{background:#0c2019!important;border-top:1px solid rgba(227,189,110,.3)!important}
+body.christmas nav button.active{color:#ffe3a3!important;background:#1d3b2f!important}
+body.christmas .card,body.christmas form,body.christmas .tiles button,body.christmas .tab-panel{background:linear-gradient(160deg,rgba(19,46,38,.94),rgba(9,26,21,.96))!important;border-color:rgba(227,189,110,.35)!important}
+body.christmas button,body.christmas .btn{background:#0f2b23!important;border-color:rgba(227,189,110,.4)!important;color:#f7f1e3!important}
+body.christmas .primary,body.christmas .btn-primary{background:linear-gradient(110deg,#ffe9b0,#d6a347)!important;color:#1d1606!important;border:0!important}
+body.christmas em,body.christmas .eyebrow,body.christmas .tiles button{color:#ffe3a3!important}
+body.christmas input,body.christmas select{background:#0a1f19!important;border-color:rgba(227,189,110,.3)!important;color:#f7f1e3!important}
+body.christmas p,body.christmas small{color:#bcd0c4!important}
+body.christmas :focus-visible{outline-color:#e3bd6e!important}
+</style></head>
+<body class="is-login-only christmas">
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
   <div class="fiber-bar" aria-hidden="true"></div>
 
@@ -1341,7 +1358,6 @@
       /* -------------------- CONFIGURACIÓN v2.3.0 -------------------- */
       // LAB 2 (ORDEN DE CONTINUIDAD): este login apunta al Worker de LAB, nunca a producción.
       var LOGIN_WORKER_URL = "https://vga-proxy.acostaenn.workers.dev/login";
-      var CLIENTE_WORKER_URL = "https://vga-proxy.acostaenn.workers.dev/cliente";
       var API_URL = "https://script.google.com/macros/s/AKfycbzhQa3-rTnsdn-SKKOkVDJlLDkPiAcUz7REKhlYhTX9HypuSKy6f-RMnfGqLBHba4sY_w/exec";
       var WA_NUMBER = "527218891530";
       var URL_MICROGO = "https://drive.google.com/file/d/1RZGf2JN6FpnTxlG3IBrRkkejc_MJbkP2/view?usp=drivesdk";
@@ -2037,12 +2053,11 @@
         btnSubmit.textContent = state ? "Verificando..." : "Ingresar";
       }
 
-      /* Mi Internet: consulta privada al Worker (/cliente). El token viaja solo en la cabecera Authorization. */
-      function fetchMikrotikClientStatus(session, mode) {
+      /* Consulta el estado PPPoE y datos del cliente en la API / Google Apps Script (MikroTik) */
+      function fetchMikrotikClientStatusOriginal(session, mode) {
         mode = mode || "refresh";
-        var token = (session && session.token) || "";
         var redCode = (session && session.redCode) || extractNetCode(session && session.usuario);
-        if (!token || !redCode) return Promise.resolve();
+        if (!redCode) return Promise.resolve();
 
         if (mode === "refresh") {
           if (refreshing || (Date.now() - lastRefreshAt < REFRESH_COOLDOWN_MS)) return Promise.resolve();
@@ -2052,10 +2067,16 @@
           refreshing = true;
         }
 
-        return fetchJSON(CLIENTE_WORKER_URL, { headers: { "Authorization": "Bearer " + token } })
+        var url = API_URL + "?action=consulta&id=" + encodeURIComponent(redCode) +
+                  "&usuario=" + encodeURIComponent((session && session.usuario) || "") +
+                  "&token=" + encodeURIComponent((session && session.token) || "") +
+                  "&_=" + Date.now();
+
+        return fetchJSON(url)
           .then(function (res) {
-            if (!res || !res.ok || !res.cliente) {
-              var reason = res && (res.mensaje || res.codigo);
+            if (!res || !res.ok || (!res.cliente && !res.datos)) {
+              /* El servidor respondió, pero sin datos utilizables: lo mostramos como "Sin datos". */
+              var reason = res && (res.error || res.mensaje || res.message);
               if (mode === "refresh") showToast(reason ? String(reason) : "No se pudo consultar MikroTik", "err");
               renderClient(null, { resetTab: false, showWelcome: false, fromServer: true });
               return;
@@ -2069,7 +2090,7 @@
           })
           .catch(function (err) {
             var cached = safeParse(storageGet(STORAGE_CACHE));
-            if (cached && cached.ok && cached.cliente) {
+            if (cached && cached.ok && (cached.cliente || cached.datos)) {
               renderClient(cached, { resetTab: false, showWelcome: false });
             } else {
               renderClient(null, { resetTab: false, showWelcome: false, fromServer: true });
@@ -2081,6 +2102,8 @@
             else if (mode === "auto") refreshing = false;
           });
       }
+
+      function fetchMikrotikClientStatus(session, mode) { if(mode === "refresh") showToast("Consulta privada pendiente de validación", "info"); return Promise.resolve(); }
       function loginWithWorkerOriginal(usuario, password, opts) {
         opts = opts || {};
         var isAuto = Boolean(opts.silent);
@@ -2493,6 +2516,7 @@
         if (!saved) { document.body.textContent = "Abre Mi VGA Super App desde su inicio."; return; }
         currentSession = {usuario:saved.usuario, paquete:normalizePackage(saved.paquete), redCode:extractNetCode(saved.usuario), token:saved.token};
         renderClient(null,{resetTab:true,fromServer:true});
+        setAlert("info",[{text:"Alpha: estado de internet y pagos reales pendientes de validación del backend."}]);
         window.VGASelectTab = switchTab;
         parent.VGACore.moduleReady(window);
       })();
