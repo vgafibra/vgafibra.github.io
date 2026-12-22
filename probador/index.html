@@ -410,7 +410,8 @@
       color: #93c5fd;
       font-size: 0.82rem;
     }
-  </style>
+  .paginacion-lista{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0;font-size:0.9rem}
+</style>
 </head>
 <body>
   <div class="wrap">
@@ -573,6 +574,7 @@
       </div>
 
       <div id="listaGrid" class="lista-grid"></div>
+        <div id="paginacionLista" class="paginacion-lista"></div>
     </div>
   </div>
 
@@ -1612,7 +1614,7 @@
             logs: diagState.logs.slice(-30),
             manifiestoPreview: diagState.manifiestoPreview
           },
-          canalesLista: canalesLista.slice(0, 1000)
+          canalesLista: canalesLista.slice(0, 2000)
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         actualizarBarraMeta();
@@ -1755,6 +1757,7 @@
       detenerAutoEscaneo();
       usarProxyEnLista = conProxyPorDefecto;
       msg.textContent = "Descargando y leyendo lista M3U...";
+      paginaLista = 1;
       listaGrid.innerHTML = "";
       scanPanel.style.display = "none";
 
@@ -2013,16 +2016,30 @@
       el.innerHTML = htmlTarjeta(c);
     }
 
+    let paginaLista = 1;
+    let clavePaginaLista = "";
+    const TAM_PAGINA_LISTA = 100;
+
     function renderizarLista() {
       const q = filtroInput.value.trim().toLowerCase();
+      const clave = q + "|" + filtroEstado;
+      if (clave !== clavePaginaLista) {
+        paginaLista = 1;
+        clavePaginaLista = clave;
+      }
       const filtrados = canalesLista.filter(c => {
         const coincideTexto = !q || c.nombre.toLowerCase().includes(q) || c.grupo.toLowerCase().includes(q);
         const coincideEstado = filtroEstado === "TODOS" || c.estado === filtroEstado;
         return coincideTexto && coincideEstado;
       });
 
+      const totalPaginas = Math.max(1, Math.ceil(filtrados.length / TAM_PAGINA_LISTA));
+      if (paginaLista > totalPaginas) paginaLista = totalPaginas;
+      if (paginaLista < 1) paginaLista = 1;
+      const inicio = (paginaLista - 1) * TAM_PAGINA_LISTA;
+
       listaGrid.innerHTML = "";
-      filtrados.slice(0, 1000).forEach((c) => {
+      filtrados.slice(inicio, inicio + TAM_PAGINA_LISTA).forEach((c) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.id = `canal-card-${c.id}`;
@@ -2033,12 +2050,27 @@
         listaGrid.appendChild(btn);
       });
 
-      if (filtrados.length > 250) {
-        const aviso = document.createElement("div");
-        aviso.className = "trunc-aviso";
-        aviso.textContent = `… y ${filtrados.length - 1000} canales más (usa el filtro para acotar).`;
-        listaGrid.appendChild(aviso);
-      }
+      renderizarPaginacion(filtrados.length, totalPaginas);
+    }
+
+    function renderizarPaginacion(total, paginas) {
+      const cont = document.getElementById("paginacionLista");
+      if (!cont) return;
+      cont.innerHTML = "";
+      if (total === 0) return;
+      const prev = document.createElement("button");
+      prev.type = "button";
+      prev.textContent = "← Anterior";
+      prev.disabled = paginaLista <= 1;
+      prev.onclick = () => { paginaLista--; renderizarLista(); listaGrid.scrollIntoView({ block: "start" }); };
+      const info = document.createElement("span");
+      info.textContent = `Página ${paginaLista} de ${paginas} · ${total} canales`;
+      const next = document.createElement("button");
+      next.type = "button";
+      next.textContent = "Siguiente →";
+      next.disabled = paginaLista >= paginas;
+      next.onclick = () => { paginaLista++; renderizarLista(); listaGrid.scrollIntoView({ block: "start" }); };
+      cont.append(prev, info, next);
     }
 
     function copiarParaClaudiaLista() {
