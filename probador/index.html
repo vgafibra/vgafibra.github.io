@@ -579,6 +579,7 @@
   <script>
     const PROXY_URL_DEFAULT = "https://vga-proxy.acostaenn.workers.dev";
     const STORAGE_KEY = "vga_tv_probador_ultimo_reporte_v9";
+    const STORAGE_REGIONES_KEY = "vga_tv_probador_regiones_v1";
     const ESTADOS_FALLO = [
       "CORS", "AUTH", "RATE", "WAF", "GONE", "SERVER",
       "CODEC", "MANIFEST_ERR", "DRM", "PROXY_DOWN", "TIMEOUT"
@@ -706,18 +707,41 @@
       return NOMBRES_REGION[regionActualKey()] || "Proxy";
     }
 
+    let regionAnterior = null;
+
+    // Las URLs de cada región se guardan en su propia clave, de inmediato.
+    function guardarRegionesInmediato() {
+      try { localStorage.setItem(STORAGE_REGIONES_KEY, JSON.stringify(regionesProxy)); } catch (_) {}
+    }
+
+    function cargarRegionesGuardadas() {
+      try {
+        const raw = localStorage.getItem(STORAGE_REGIONES_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (data && typeof data === "object") regionesProxy = { ...regionesProxy, ...data };
+      } catch (_) {}
+    }
+
     function cambiarRegion() {
+      // Guarda lo que está en el campo para la región que se deja, antes de mostrar la nueva.
+      if (regionAnterior) {
+        regionesProxy[regionAnterior] = proxyInput.value.trim().replace(/\/+$/, "");
+      }
       const k = regionActualKey();
+      regionAnterior = k;
       proxyInput.value = regionesProxy[k] || "";
       msg.textContent = proxyInput.value
         ? `Región cambiada a ${NOMBRES_REGION[k]} (${proxyInput.value}).`
         : `Región ${NOMBRES_REGION[k]} seleccionada. Pega la URL de tu proxy para esta región.`;
+      guardarRegionesInmediato();
       guardarEstadoLocalDebounced();
     }
 
     function actualizarUrlRegionActual() {
       const k = regionActualKey();
       regionesProxy[k] = proxyInput.value.trim().replace(/\/+$/, "");
+      guardarRegionesInmediato();
       guardarEstadoLocalDebounced();
     }
 
@@ -751,9 +775,11 @@
 
     function restaurarProxyDefault() {
       regionSelect.value = "mx";
+      regionAnterior = "mx";
       regionesProxy.mx = PROXY_URL_DEFAULT;
       proxyInput.value = PROXY_URL_DEFAULT;
       msg.textContent = "Proxy restaurado al valor por defecto (🇲🇽 MX · Cloudflare).";
+      guardarRegionesInmediato();
       guardarEstadoLocalDebounced();
     }
 
@@ -1586,7 +1612,7 @@
             logs: diagState.logs.slice(-30),
             manifiestoPreview: diagState.manifiestoPreview
           },
-          canalesLista: canalesLista.slice(0, 600)
+          canalesLista: canalesLista.slice(0, 1000)
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
         actualizarBarraMeta();
@@ -1996,7 +2022,7 @@
       });
 
       listaGrid.innerHTML = "";
-      filtrados.slice(0, 250).forEach((c) => {
+      filtrados.slice(0, 1000).forEach((c) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.id = `canal-card-${c.id}`;
@@ -2010,7 +2036,7 @@
       if (filtrados.length > 250) {
         const aviso = document.createElement("div");
         aviso.className = "trunc-aviso";
-        aviso.textContent = `… y ${filtrados.length - 250} canales más (usa el filtro para acotar).`;
+        aviso.textContent = `… y ${filtrados.length - 1000} canales más (usa el filtro para acotar).`;
         listaGrid.appendChild(aviso);
       }
     }
@@ -2235,6 +2261,10 @@
 
     // Restaurar último reporte automáticamente al abrir la página
     cargarEstadoLocal();
+    // Las URLs guardadas por región tienen prioridad sobre el reporte anterior.
+    cargarRegionesGuardadas();
+    if (regionesProxy[regionActualKey()] !== undefined) proxyInput.value = regionesProxy[regionActualKey()];
+    regionAnterior = regionActualKey();
   </script>
 </body>
 </html>
