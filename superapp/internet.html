@@ -1130,7 +1130,7 @@ body.christmas .app-header-inner{justify-content:flex-end!important}
             <button type="button" class="btn btn-ghost btn-sm" data-go-tab="soporte">Reportar falla</button>
           </div>
           <button type="button" class="btn btn-cyan btn-sm" id="btn-qa-vga-tv">📺 Ver VGA TV en vivo</button>
-          <button type="button" class="btn btn-purple btn-sm" data-go-tab="beneficios">🎁 Beneficios VGA: YouTube y VGA MUSIC</button>
+          <button type="button" class="btn btn-purple btn-sm" data-go-tab="beneficios">🎁 Beneficios VGA: VGA VIDEO y VGA MUSIC</button>
         </div>
 
         <div class="card" style="display:flex;flex-direction:column;gap:10px;">
@@ -1203,7 +1203,7 @@ body.christmas .app-header-inner{justify-content:flex-end!important}
         </div>
 
         <!-- Tarjeta YouTube Premium (Rojo / Blanco) -->
-        <article class="promo-card promo-yt" id="card-yt-premium" role="button" tabindex="0" aria-label="YouTube Premium">
+        <article class="promo-card promo-yt" id="card-yt-premium" role="button" tabindex="0" aria-label="VGA VIDEO">
           <div class="promo-head">
             <div class="promo-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="currentColor">
@@ -1212,11 +1212,11 @@ body.christmas .app-header-inner{justify-content:flex-end!important}
             </div>
             <div class="promo-meta">
               <span class="promo-tag">Video sin anuncios</span>
-              <h3>YouTube Premium</h3>
+              <h3>VGA VIDEO</h3>
             </div>
           </div>
-          <p class="promo-desc">Seguimos cocinando esta opción. ¡Muy pronto podrás ver videos sin comerciales!</p>
-          <button type="button" class="btn btn-yt-white btn-sm" id="btn-card-yt-premium">Ver YouTube Premium</button>
+          <p class="promo-desc">Disfruta tus videos favoritos sin comerciales y con reproducción en segundo plano.</p>
+          <button type="button" class="btn btn-yt-white btn-sm" id="btn-card-yt-premium">Ver VGA VIDEO</button>
         </article>
 
         <!-- Tarjeta YouTube Music Premium (Rojo / Negro) -->
@@ -1367,7 +1367,7 @@ body.christmas .app-header-inner{justify-content:flex-end!important}
       var WA_NUMBER = "527218891530";
       var URL_MICROGO = "https://drive.google.com/file/d/1RZGf2JN6FpnTxlG3IBrRkkejc_MJbkP2/view?usp=drivesdk";
       var URL_YT_MUSIC = "https://drive.google.com/file/d/1KJSJ0Y55hKLNe6Q_NNTEks24D8gKB7mV/view?usp=drivesdk";
-      var URL_YT_PREMIUM = "https://drive.google.com/file/d/11PC-hKkvdaT1yDmopXRPDK_kNwdvMoJT/view?usp=drivesdk";
+      var URL_YT_PREMIUM = "https://drive.google.com/file/d/1HGkHojbpHpJCpGL1KV5qnH_k4ht8tQhn/view?usp=drivesdk";
 
       var STORAGE_SESSION = "vga_super_alpha_unused_session";
       var STORAGE_CACHE = "vga_super_alpha_unused_cache";
@@ -1713,10 +1713,10 @@ body.christmas .app-header-inner{justify-content:flex-end!important}
         actionTitle.textContent = "Complemento MicroGo requerido";
         actionDesc.textContent = "Para usar YouTube, primero debes descargar e instalar el complemento MicroGo.";
         actionSteps.classList.remove("hidden");
-        actionSteps.innerHTML = "<b>Paso 1:</b> Descarga el complemento MicroGo.<br><b>Paso 2:</b> Descarga la app de YouTube o VGA MUSIC.";
+        actionSteps.innerHTML = "<b>Paso 1:</b> Descarga el complemento MicroGo.<br><b>Paso 2:</b> Descarga la app de VGA VIDEO o VGA MUSIC.";
         actionActions.innerHTML = "";
         actionActions.appendChild(createActionLink("⬇️ Descargar MicroGo (Obligatorio)", URL_MICROGO, "btn-cyan"));
-        actionActions.appendChild(createActionLink("▶️ Descargar YouTube Premium", URL_YT_PREMIUM, "btn-red"));
+        actionActions.appendChild(createActionLink("▶️ Descargar VGA VIDEO", URL_YT_PREMIUM, "btn-red"));
         actionActions.appendChild(createActionLink("🎵 Descargar VGA MUSIC", URL_YT_MUSIC, "btn-purple"));
         var btnClose = document.createElement("button");
         btnClose.type = "button";
@@ -1755,7 +1755,7 @@ body.christmas .app-header-inner{justify-content:flex-end!important}
       }
 
       bindCardTrigger($("card-yt-premium"), $("btn-card-yt-premium"), function () {
-        handleMediaCardClick("YouTube Premium");
+        handleMediaCardClick("VGA VIDEO");
       });
       bindCardTrigger($("card-yt-music"), $("btn-card-yt-music"), function () {
         handleMediaCardClick("VGA MUSIC");
@@ -1803,9 +1803,9 @@ body.christmas .app-header-inner{justify-content:flex-end!important}
         var noteEl = $("benefits-package-note");
         if (!noteEl) return;
         if (hasPremiumMedia(pkg)) {
-          noteEl.textContent = "Paquete " + formatPackageLabel(pkg) + ": toca YouTube o VGA MUSIC para abrir el complemento MicroGo y descargas, o VGA TV para ver su lanzamiento.";
+          noteEl.textContent = "Paquete " + formatPackageLabel(pkg) + ": toca VGA VIDEO o VGA MUSIC para abrir el complemento MicroGo y descargas, o VGA TV para ver su lanzamiento.";
         } else {
-          noteEl.textContent = "Paquete INTERNET: toca YouTube o VGA MUSIC para mejorar al Doble Play por $50 más al mes, o VGA TV para ver su lanzamiento.";
+          noteEl.textContent = "Paquete INTERNET: toca VGA VIDEO o VGA MUSIC para mejorar al Doble Play por $50 más al mes, o VGA TV para ver su lanzamiento.";
         }
       }
 
