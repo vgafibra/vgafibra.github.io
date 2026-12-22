@@ -1400,6 +1400,8 @@
       }
       .snowflake { display: none; }
     }
+    .letrero-tv { margin: 14px 16px 6px; padding: 18px 16px; border-radius: 14px; background: linear-gradient(135deg, #101a30, #1d2a4a); border: 1px solid rgba(0,229,255,.35); text-align: center; }
+    .letrero-tv-texto { margin: 0; font-size: 1.15rem; font-weight: 700; color: #00e5ff; letter-spacing: .3px; }
   </style>
 <style id="navidad-2026">
 /* Diseño navideño 2026: solo visual. Para volver al diseño normal, quita la clase christmas del body. */
@@ -1494,23 +1496,9 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
       </div>
     </header>
 
-    <!-- Cortina de canales destacados -->
-    <section id="curtainSection" class="curtain-section" aria-label="Canales principales en vivo">
-      <div class="curtain-header">
-        <span class="curtain-kicker">TV Abierta Nacional</span>
-        <h2 class="curtain-title">Canales principales en vivo</h2>
-      </div>
-
-      <div id="curtainPills" class="curtain-pills"></div>
-
-      <div class="curtain-stage">
-        <button type="button" class="curtain-arrow prev" aria-label="Canal anterior" onclick="moverCortina(-1)">‹</button>
-        <div id="curtainTrack" class="curtain-track"></div>
-        <button type="button" class="curtain-arrow next" aria-label="Canal siguiente" onclick="moverCortina(1)">›</button>
-      </div>
-
-      <div id="curtainDots" class="curtain-dots"></div>
-      <p class="curtain-hint">Desliza o toca una tarjeta lateral para cambiar de canal</p>
+    <!-- Letrero de TV nacional (sustituye la cortina) -->
+    <section id="curtainSection" class="letrero-tv" aria-label="Televisión nacional">
+      <p class="letrero-tv-texto">La televisión nacional está aquí</p>
     </section>
 
     <!-- Pestañas -->
@@ -1914,7 +1902,7 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
 
     // Hosts https que no aceptan peticiones desde el Worker: el navegador los pide directo.
     // Solo https: un stream http desde esta página https lo bloquea el navegador (contenido mixto).
-    const HOSTS_DIRECTOS = ["channel01-onlymex.akamaized.net"];
+    const HOSTS_DIRECTOS = [];
     // Canales del catálogo que van directo: la dirección llega solo en /catalogo a sesiones válidas.
     const URLS_DIRECTAS_CATALOGO = new Set();
 
@@ -1980,44 +1968,7 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
     const LOGO_AZTECA7 = "/vga-tv/azteca7.png";
     const LOGO_CANAL5 = "/vga-tv/canal5.png";
 
-    const CANALES_RECIEN_AGREGADOS = [
-      {
-        nombre: "Claro Cinema",
-        logo: "",
-        categoria: "Películas",
-        url: conProxy("http://45.171.64.30:6060/play/a039/index.m3u8")
-      },
-      {
-        nombre: "Golden Plus",
-        logo: "",
-        categoria: "Películas",
-        url: conProxy("http://45.5.118.152:8000/play/a03p/index.m3u8")
-      },
-      {
-        nombre: "Canal 5",
-        logo: LOGO_CANAL5,
-        categoria: "Televisa",
-        url: conProxy("http://45.5.118.152:8000/play/a03i/index.m3u8")
-      },
-      {
-        nombre: "Las Estrellas",
-        logo: "",
-        categoria: "Televisa",
-        url: "https://channel01-onlymex.akamaized.net/hls/live/2022749/event01/index.m3u8"
-      },
-      {
-        nombre: "Las Estrellas (Opción 2)",
-        logo: "",
-        categoria: "Televisa",
-        url: "https://channel01-onlymex.akamaized.net/hls/live/2022749/event01/index_1.m3u8"
-      },
-      {
-        nombre: "Las Estrellas (Opción 3)",
-        logo: "",
-        categoria: "Televisa",
-        url: "https://channel01-onlymex.akamaized.net/hls/live/2022749/event01/index_4.m3u8"
-      }
-    ];
+    const CANALES_RECIEN_AGREGADOS = []; // Sin direcciones: los canales llegan por el agregador.
 
     // PIN de Zona VIP guardado como PBKDF2-SHA256 con sal (100 000 iteraciones). El PIN no está escrito en el código.
     const PIN_ZONA_VIP_SAL_HEX = "143e0210352e964e3c457fc30512d796";
@@ -2026,11 +1977,7 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
     let zonaVipDesbloqueada = false;
     let paqueteZonaVipAnterior = null;
 
-    const CANALES_VIP = [
-      { nombre: "Playboy TV", logo: "", categoria: "VIP", url: conProxy("https://streaming.onnethn.com/PLAYBOY/playlist.m3u8") },
-      { nombre: "Gay", logo: "", categoria: "VIP", url: conProxy("https://live.adultiptv.net/gay.m3u8") },
-      { nombre: "Anal", logo: "", categoria: "VIP", url: conProxy("https://live.adultiptv.net/anal.m3u8") }
-    ];
+    const CANALES_VIP = []; // Sin direcciones: los canales llegan por el agregador.
 
     const STORAGE_TOKEN_KEY = "vga_tv_auth_token_v1";
 
@@ -2291,87 +2238,13 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
     const EPG_GZ_URL = "https://raw.githubusercontent.com/acidjesuz/EPGTalk/master/Latino_guide.xml.gz";
     const EPG_LITE_GZ_URL = "https://raw.githubusercontent.com/acidjesuz/EPGTalk/master/Latino_lite.xml.gz";
 
-    const CORTINA_CANALES = [
-      {
-        nombre: "Las Estrellas",
-        etiqueta: "CANAL 2 · TELEVISA",
-        subtitulo: "Telenovelas, espectáculos y noticias",
-        logo: "",
-        categoria: "Televisa",
-        url: "https://channel01-onlymex.akamaized.net/hls/live/2022749/event01/index.m3u8",
-        matchBuscador: "las estrellas"
-      },
-      {
-        nombre: "Canal 5",
-        etiqueta: "CANAL 5 · TELEVISA",
-        subtitulo: "Cine, series y entretenimiento",
-        logo: LOGO_CANAL5,
-        categoria: "Televisa",
-        url: conProxy("http://45.5.118.152:8000/play/a03i/index.m3u8"),
-        matchBuscador: "canal 5"
-      },
-      {
-        nombre: "NU9VE",
-        etiqueta: "CANAL 9 · GALAVISIÓN",
-        subtitulo: "Deportes, series y variedades",
-        logo: "",
-        categoria: "Televisa",
-        url: conProxy("http://168.228.44.241:9997/play/a09e/index.m3u8"),
-        matchBuscador: "nu9ve"
-      },
-      {
-        nombre: "Azteca Uno",
-        etiqueta: "CANAL 1 · TV AZTECA",
-        subtitulo: "Realities, noticias y entretenimiento",
-        logo: "",
-        categoria: "TV Azteca",
-        url: "",
-        matchBuscador: "azteca uno"
-      },
-      {
-        nombre: "Azteca 7",
-        etiqueta: "CANAL 7 · TV AZTECA",
-        subtitulo: "Cine, deportes y series",
-        logo: LOGO_AZTECA7,
-        categoria: "TV Azteca",
-        url: conProxy("http://187.245.231.226:8000/play/a0uz/index.m3u8"),
-        matchBuscador: "azteca 7"
-      },
-      {
-        nombre: "Imagen",
-        etiqueta: "CANAL 3 · IMAGEN TV",
-        subtitulo: "Noticias, series y programación nacional",
-        logo: "",
-        categoria: "Imagen",
-        url: "",
-        matchBuscador: "imagen tv"
-      },
-      {
-        nombre: "Mexiquense",
-        etiqueta: "EDOMÉX · TV PÚBLICA",
-        subtitulo: "Cultura, noticias y programación estatal",
-        logo: "",
-        categoria: "México",
-        url: "",
-        matchBuscador: "mexiquense tv"
-      }
-    ];
+    const CORTINA_CANALES = []; // Cortina retirada: los canales llegan por el agregador.
 
     let cortinaIndiceActivo = 0;
 
-    const URL_MX = "https://iptv-org.github.io/iptv/countries/mx.m3u";
-    const URL_ENTERTAINMENT = "https://iptv-org.github.io/iptv/categories/entertainment.m3u";
-    const URL_MOVIES = "https://iptv-org.github.io/iptv/categories/movies.m3u";
-    const URL_FREETV = "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_mexico.m3u8";
-    const URL_PLEX = "https://raw.githubusercontent.com/BuddyChewChew/app-m3u-generator/main/playlists/plex_mx.m3u";
-    const URL_ALPLOX_MX = "https://raw.githubusercontent.com/Alplox/json-teles/refs/heads/main/m3u-playlists/mx.m3u";
-    const URL_M3UCL_MX = "https://www.m3u.cl/lista/MX.m3u";
 
     const TAMANO_BLOQUE = 60;
 
-    const URL_ACERAY50_TV = "https://raw.githubusercontent.com/aceray50/iptv/main/tv.m3u";
-    const URL_EGHOST1_GIST = "https://gist.githubusercontent.com/Eghost1/cdae6249795e033e7d14c49d41590b26/raw";
-    const URL_KONE9_ANIME = "https://raw.githubusercontent.com/kone9/Listas-IPTV/main/IPTV%20Canales%20separados%20ANIME.txt";
 
     const TELEVISA_MX = [
       { match: "las estrellas", nombreOficial: "Las Estrellas" },
@@ -2732,6 +2605,7 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
 
     function enfocarCortina(indice, suave = true) {
       const total = CORTINA_CANALES.length;
+      if (!total || !curtainTrack) return;
       const objetivo = ((indice % total) + total) % total;
       actualizarEstadoVisualCortina(objetivo);
       const cards = curtainTrack.querySelectorAll(".curtain-card");
@@ -2795,6 +2669,7 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
     }
 
     function cortinaAvanzarAuto() {
+      if (!CORTINA_CANALES.length) return;
       if (document.hidden) return;
       if (Date.now() < cortinaPausaHasta) return;
       moverCortina(1);
@@ -3203,25 +3078,6 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
     }
 
     // Listas de respaldo: se piden una vez por sesión y se reutilizan.
-    let respaldoPromesa = null;
-
-    function pedirListasRespaldo() {
-      if (!respaldoPromesa) {
-        respaldoPromesa = Promise.allSettled([
-          descargarLista(URL_ALPLOX_MX),
-          descargarLista(URL_M3UCL_MX),
-          descargarLista(URL_ACERAY50_TV),
-          descargarLista(URL_EGHOST1_GIST),
-          descargarLista(URL_KONE9_ANIME)
-        ]).then((resultados) => {
-          // Si todas fallaron, la próxima vez se vuelve a intentar.
-          if (resultados.every((r) => r.status !== "fulfilled")) respaldoPromesa = null;
-          return resultados;
-        });
-      }
-      return respaldoPromesa;
-    }
-
     const NOMBRES_BASE_LIMPIOS = [
       ["Disney Channel Latin América México", "Disney Channel"],
       ["Canal 5 (Mexico) XET-TDT", "Canal 5"],
@@ -3388,37 +3244,17 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
         if (seccion === "recomendados") {
           const paqueteActivo = obtenerPaqueteActivo();
           actualizarProgresoCarga(25, "Cargando canales nacionales y catálogo...");
-          const [resMx, resEnt, resMov, resFree, resPlex] = await conLimite(Promise.all([
-            fetch(URL_MX),
-            fetch(URL_ENTERTAINMENT),
-            fetch(URL_MOVIES),
-            fetch(URL_FREETV),
-            fetch(URL_PLEX)
-          ]), 20000);
-          const [txtMx, txtEnt, txtMov, txtFree, txtPlex] = await conLimite(Promise.all([
-            resMx.text(),
-            resEnt.text(),
-            resMov.text(),
-            resFree.text(),
-            resPlex.text()
-          ]), 20000);
-
-          actualizarProgresoCarga(55, "Sincronizando señales nacionales...");
-          // Las listas de respaldo se esperan completas: la pestaña Principal se arma una sola vez.
-          const [resAlploxMx, resM3uclMx, resAceray, resEghost, resKone9] = await pedirListasRespaldo();
-
-          const listaMx = parsearM3U(txtMx, "MX");
-          const listaEnt = parsearM3U(txtEnt, "Entertainment");
-          const listaMov = parsearM3U(txtMov, "Movies");
-          const listaFree = parsearM3U(txtFree, "Free-TV");
-          // Etiqueta propia: Principal muestra solo algunos canales de esta lista (nivel abierta).
-          const listaPlex = parsearM3U(txtPlex, "Plex");
-
-          const listaAlploxMx = resAlploxMx.status === "fulfilled" ? parsearM3U(resAlploxMx.value, "México", true) : [];
-          const listaM3uclMx = resM3uclMx.status === "fulfilled" ? parsearM3U(resM3uclMx.value, "México", true) : [];
-          const listaAceray = resAceray.status === "fulfilled" ? parsearM3U(resAceray.value, "Latino", true) : [];
-          const listaEghost = resEghost.status === "fulfilled" ? parsearM3U(resEghost.value, "Deportes/Cine", true) : [];
-          const listaKone9 = resKone9.status === "fulfilled" ? parsearM3U(resKone9.value, "Anime", true) : [];
+          // Sin listas públicas: los canales llegan solo por el agregador (CANALES_NUEVOS).
+          const listaMx = [];
+          const listaEnt = [];
+          const listaMov = [];
+          const listaFree = [];
+          const listaPlex = [];
+          const listaAlploxMx = [];
+          const listaM3uclMx = [];
+          const listaAceray = [];
+          const listaEghost = [];
+          const listaKone9 = [];
           const poolPromovidos = [
             ...listaAlploxMx,
             ...listaM3uclMx,
@@ -3467,35 +3303,11 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
           ];
 
           const bloqueTelevisa = [
-            {
-              nombre: "Canal 5",
-              logo: LOGO_CANAL5,
-              categoria: "Televisa",
-              url: conProxy("http://45.5.118.152:8000/play/a03i/index.m3u8")
-            },
-            {
-              nombre: "Las Estrellas HD",
-              logo: (canalEstrellasMx && canalEstrellasMx.logo) || "",
-              categoria: "Televisa",
-              url: conProxy("http://15.204.246.24:8080/LasEstrellasHD/index.m3u8")
-            },
-            {
-              nombre: "Nu9ve (Galavisión)",
-              logo: "",
-              categoria: "Televisa",
-              url: conProxy("http://168.228.44.241:9997/play/a09e/index.m3u8")
-            },
             ...filtrarLista(listaMx, TELEVISA_MX, "Televisa", agregados, logosRespaldo),
             ...filtrarLista(listaFree, TELEVISA_FREETV, "Televisa", agregados, logosRespaldo)
           ];
 
           const bloqueAzteca = [
-            {
-              nombre: "Azteca 7",
-              logo: LOGO_AZTECA7,
-              categoria: "TV Azteca",
-              url: conProxy("http://187.245.231.226:8000/play/a0uz/index.m3u8")
-            },
             ...filtrarLista(listaMx, AZTECA_MX, "TV Azteca", agregados, logosRespaldo),
             ...filtrarLista(listaPlex, AZTECA_PLEX, "TV Azteca", agregados, logosRespaldo)
           ];
@@ -3505,30 +3317,6 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
           ];
 
           const bloqueResto = [
-            {
-              nombre: "TUDN (VIX)",
-              logo: "",
-              categoria: "Deportes",
-              url: conProxy("https://streaming-live-fcdn.api.prd.univisionnow.com/zona/zona.isml/hls/zona.m3u8")
-            },
-            {
-              nombre: "AyM Deportes",
-              logo: "",
-              categoria: "Deportes",
-              url: conProxy("https://aym-as.otteravision.com/aym/as/as.m3u8")
-            },
-            {
-              nombre: "Cine Premium",
-              logo: "",
-              categoria: "Películas",
-              url: conProxy("http://181.78.8.199:8000/play/a09q/index.m3u8?hls")
-            },
-            {
-              nombre: "Cine Familiar",
-              logo: "",
-              categoria: "Películas",
-              url: conProxy("http://181.78.8.199:8000/play/a09p/index.m3u8?hls")
-            },
             ...filtrarLista(poolPromovidos, PROMOVIDOS_VERIFICACION, "México", agregados, logosRespaldo),
             ...filtrarLista(listaMx, RESTO_MX, "México", agregados, logosRespaldo),
             ...filtrarLista(listaFree, RESTO_FREETV, "México", agregados, logosRespaldo),
@@ -3562,11 +3350,8 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
           const paqueteActivo = obtenerPaqueteActivo();
           const urlsVipSet = new Set(CANALES_VIP.map((v) => v.url));
           const nombresVipSet = new Set(CANALES_VIP.map((v) => (v.nombre || "").toLowerCase().trim()));
-          const res = await conLimite(fetch(URL_PLEX), 20000);
-          const texto = await conLimite(res.text(), 20000);
-          const basePlex = parsearM3U(texto, "VGA PLUS").filter(
-            (c) => !urlsVipSet.has(c.url) && !nombresVipSet.has((c.nombre || "").toLowerCase().trim())
-          );
+          // Sin lista pública: Plex solo conserva HBO del agregador.
+          const basePlex = [];
 
           const sinHboPrevio = basePlex.filter((c) => !/^hbo(\s*2)?$/i.test((c.nombre || "").toLowerCase().trim()));
           const canalesHboPremium = CANALES_RECIEN_AGREGADOS.filter((c) => /^hbo$/i.test((c.nombre || "").trim()));
