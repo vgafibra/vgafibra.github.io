@@ -2005,7 +2005,6 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
       const loginOverlay = document.getElementById("loginOverlay");
       const appProtegida = document.getElementById("appProtegida");
       const curtainSection = document.getElementById("curtainSection");
-      const btnPlexEl = document.getElementById("btnPlex");
 
       if (!sesion) {
         if (loginOverlay) loginOverlay.classList.remove("oculto");
@@ -2017,7 +2016,6 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
       if (appProtegida) appProtegida.classList.remove("bloqueada");
 
       if (curtainSection) curtainSection.style.display = "";
-      if (btnPlexEl) btnPlexEl.style.display = "";
       aplicarEstadoSesionUI(sesion);
     }
 
@@ -2109,8 +2107,6 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
         usuarioActivoBadge.textContent = partesBadge.length ? `● ${partesBadge.join(" · ")}` : "● Sesión";
       }
 
-      const btnVip = document.getElementById("btnZonaVip");
-      if (btnVip) btnVip.style.display = "none";
       if (paqueteZonaVipAnterior !== paquete) {
         // El PIN dura la sesión: solo se borra al cambiar de paquete o al salir (reiniciarEstadoPinVip).
         zonaVipDesbloqueada = false;
@@ -2138,8 +2134,6 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
       cache.vip = null;
       indiceBloque.vip = 0;
       cerrarModalPinVip();
-      const btnVip = document.getElementById("btnZonaVip");
-      if (btnVip) btnVip.classList.remove("activo");
       if (seccionActual === "vip") {
         seccionActual = "recomendados";
         if (btnRecomendados) btnRecomendados.classList.add("activo");
@@ -2338,19 +2332,9 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
       return String(texto || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
     }
     const OCULTOS_CAIDOS_NORMALIZADOS = new Set(OCULTOS_CAIDOS_LAB2.map(normalizarNombreOculto));
-    // b13 (LAB 2): de "Canal 5" se oculta solo la señal 2. La señal del servidor 45.5.118.152 (a03i) se queda.
-    const SENAL_CANAL5_QUE_SE_QUEDA = "45.5.118.152:8000/play/a03i";
-    function esSenalCanal5Oculta(canal) {
-      const nombre = normalizarNombreOculto(canal && canal.nombre);
-      if (!/^canal 5( |\(|$)/.test(nombre)) return false;
-      let url = "";
-      try { url = decodeURIComponent(canal.url || ""); } catch { url = String(canal.url || ""); }
-      return !url.includes(SENAL_CANAL5_QUE_SE_QUEDA);
-    }
     // Los canales del catálogo (con bloqueadoServidor) no se ocultan por nombre; la lista de ocultos solo aplica a las copias de las listas.
     function esCanalBloqueado(canal) {
       if (canal && typeof canal.bloqueadoServidor !== "boolean" && OCULTOS_CAIDOS_NORMALIZADOS.has(normalizarNombreOculto(canal.nombre))) return true;
-      if (esSenalCanal5Oculta(canal)) return true;
       const texto = `${canal && canal.nombre ? canal.nombre : ""} ${canal && canal.url ? canal.url : ""}`;
       return BLOQUEADOS_PATRONES.some((rx) => rx.test(texto));
     }
@@ -2378,7 +2362,6 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
     const estado = document.getElementById("estado");
     const buscar = document.getElementById("buscar");
     const btnRecomendados = document.getElementById("btnRecomendados");
-    const btnPlex = document.getElementById("btnPlex");
     const paginacion = document.getElementById("paginacion");
     const paginaInfo = document.getElementById("paginaInfo");
     const modal = document.getElementById("modal");
@@ -3189,7 +3172,7 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
     }
 
     // Textos de la capa de carga por pestaña.
-    const NOMBRE_SECCION_CARGA = { recomendados: "Principal", plex: "VGA PLUS" };
+    const NOMBRE_SECCION_CARGA = { recomendados: "Principal" };
     let cargasEnCurso = 0;
     let arranqueEnCurso = false;
 
@@ -3346,22 +3329,6 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
 
           actualizarProgresoCarga(75, "Aplicando logotipos y cortina principal...");
           sincronizarLogosCortina(cache.recomendados);
-        } else if (seccion === "plex") {
-          const paqueteActivo = obtenerPaqueteActivo();
-          const urlsVipSet = new Set(CANALES_VIP.map((v) => v.url));
-          const nombresVipSet = new Set(CANALES_VIP.map((v) => (v.nombre || "").toLowerCase().trim()));
-          // Sin lista pública: Plex solo conserva HBO del agregador.
-          const basePlex = [];
-
-          const sinHboPrevio = basePlex.filter((c) => !/^hbo(\s*2)?$/i.test((c.nombre || "").toLowerCase().trim()));
-          const canalesHboPremium = CANALES_RECIEN_AGREGADOS.filter((c) => /^hbo$/i.test((c.nombre || "").trim()));
-          const listaPlexFinal = [...canalesHboPremium, ...sinHboPrevio];
-
-          const catalogoPlex = completarLogos(limpiarCatalogo(listaPlexFinal), cache.recomendados || []).filter(
-            (c) => !urlsVipSet.has(c.url) && !nombresVipSet.has((c.nombre || "").toLowerCase().trim())
-          );
-
-          cache.plex = filtrarCanalesPorPaquete(catalogoPlex, paqueteActivo);
         }
 
         actualizarProgresoCarga(arranqueEnCurso ? 80 : 100, arranqueEnCurso ? "Pestaña Principal lista." : "Listo para disfrutar.");
@@ -3376,10 +3343,7 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
       if (seccion !== "recomendados") return;
       seccionActual = seccion;
       indiceBloque[seccion] = 0;
-      const btnVip = document.getElementById("btnZonaVip");
       btnRecomendados.classList.toggle("activo", seccion === "recomendados");
-      if (btnPlex) btnPlex.classList.toggle("activo", false);
-      if (btnVip) btnVip.classList.toggle("activo", seccion === "vip");
       cargarSeccion(seccion);
     }
 
@@ -3434,17 +3398,6 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
     }
 
     function renderizar() {
-      if (seccionActual === "vip" && obtenerPaqueteActivo() !== "doble_plus") {
-        grid.innerHTML = "";
-        const tarjeta = document.createElement("div");
-        tarjeta.className = "vip-generica";
-        tarjeta.style.cssText = "grid-column:1 / -1;width:100%;box-sizing:border-box;padding:28px;border-radius:14px;border:1px solid rgba(255,255,255,0.18);text-align:center;max-width:560px;margin:24px auto;font-size:1.05rem;line-height:1.5;";
-        tarjeta.textContent = "Zona VIP - Contenido Adulto - Requiere Plan 50 y PIN";
-        grid.appendChild(tarjeta);
-        paginacion.classList.remove("visible");
-        estado.textContent = "Zona VIP";
-        return;
-      }
       const filtro = buscar.value.trim().toLowerCase();
       const origen = cache[seccionActual] || [];
 
@@ -3514,9 +3467,7 @@ body.christmas :focus-visible{outline-color:#e3bd6e!important}
       });
 
       const etiquetas = {
-        plex: "VGA PLUS",
-        recomendados: "Principal",
-        vip: "🔞 Zona VIP"
+        recomendados: "Principal"
       };
       const etiquetaSeccion = etiquetas[seccionActual] || "Principal";
 
