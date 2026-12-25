@@ -6,8 +6,8 @@
   <!-- Corrección mínima ORDEN #015 (12/12/2026): el proxy HTTPS envía la sesión del Worker VGA (?token=);
        un 401 del Worker se separa del proveedor; un JSON de error no se toma como ruta; los reportes ocultan tokens. -->
   <title>VGA TV · Probador Automático Multi-Región M3U8</title>
-  <!-- Producción: misma versión de hls.js que la SuperApp (@latest), para que el Probador pruebe con el mismo reproductor que usan los clientes. Para volver a fijar, usar una versión concreta igual a la de la SuperApp. -->
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <!-- Versión fija de hls.js para evitar rupturas por cambios en @latest -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js"></script>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -186,6 +186,7 @@
     .badge.gone { background: #450a0a; color: #f87171; border: 1px solid #dc2626; }
     .badge.server { background: #4c0519; color: #fb7185; border: 1px solid #f43f5e; }
     .badge.codec { background: #500724; color: #f9a8d4; border: 1px solid #db2777; }
+    .badge.media { background: #3f1d2e; color: #f5d0fe; border: 1px dashed #c026d3; }
     .badge.manifest_err { background: #4a1d00; color: #fdba74; border: 1px solid #c2410c; }
     .badge.drm { background: #2e1065; color: #c4b5fd; border: 1px solid #7c3aed; }
     .badge.proxy_down { background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
@@ -362,6 +363,7 @@
     .item-canal.st-gone { border-left: 4px solid #dc2626; }
     .item-canal.st-server { border-left: 4px solid #f43f5e; }
     .item-canal.st-codec { border-left: 4px solid #db2777; }
+    .item-canal.st-media { border-left: 4px dashed #c026d3; }
     .item-canal.st-manifest_err { border-left: 4px solid #c2410c; }
     .item-canal.st-drm { border-left: 4px solid #7c3aed; }
     .item-canal.st-proxy_down { border-left: 4px solid #475569; }
@@ -400,6 +402,24 @@
     .item-meta .m-ok { color: #86efac; }
     .item-meta .m-sub { color: #fdba74; font-weight: 700; }
     .item-meta .m-sub.drm { color: #c4b5fd; }
+    .diag-lista { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+    .diag-lista-titulo { font-size: 0.85rem; color: #93c5fd; font-weight: 600; margin-bottom: 4px; }
+    .diag-lista-txt { white-space: pre-wrap; word-break: break-word; font-size: 0.75rem; color: #cbd5e1; margin: 0 0 6px 0; font-family: ui-monospace, monospace; }
+    .paginacion-lista {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #101624;
+      border: 1px dashed #334155;
+      color: #93c5fd;
+      font-size: 0.82rem;
+    }
+    .paginacion-lista button:disabled { opacity: 0.4; cursor: default; }
     .trunc-aviso {
       grid-column: 1 / -1;
       text-align: center;
@@ -415,7 +435,7 @@
 <body>
   <div class="wrap">
     <h1>
-      <span>Probador Automático · VGA TV</span>
+      <span>Probador Automático · VGA TV · v5</span>
       <span class="sub-tag">hls.js v1.5.18 · 12 estados · Multi-Región</span>
     </h1>
 
@@ -450,23 +470,6 @@
       <button type="button" class="primario" onclick="probarManual(true)">Probar (Proxy HTTPS)</button>
       <button type="button" onclick="probarManual(false)">Probar (Directo)</button>
     </div>
-
-    <!-- Exportar para el agregador de canales -->
-    <section class="diag-card" aria-label="Exportar para el agregador de canales">
-      <div class="diag-head">
-        <div class="diag-title"><span>Exportar para el agregador</span></div>
-      </div>
-      <p style="font-size:0.82rem;color:#93c5fd;margin:6px 0;">Esta copia usa el Worker de VGA (vga-proxy). Descarga los dos archivos de la misma corrida y súbelos en la página del agregador.</p>
-      <div class="fila">
-        <input id="exportNombre" type="text" maxlength="80" placeholder="Nombre de la señal de 1 canal (para la prueba manual)" />
-      </div>
-      <div class="fila">
-        <button type="button" class="primario" onclick="exportarParaAgregador('reporte')">Descargar reporte.json</button>
-        <button type="button" class="primario" onclick="exportarParaAgregador('registros')">Descargar registros.json</button>
-      </div>
-      <p id="exportMsg" class="aviso" style="font-size:0.82rem;color:#fbbf24;margin:6px 0 0;">Aún no hay archivos descargados.</p>
-      <p style="font-size:0.78rem;color:#f87171;margin:6px 0 0;">registros.json contiene la URL completa de cada señal. No lo compartas ni lo subas a ningún sitio público. Las URLs con parámetros de acceso (token, firma, etc.) se exportan completas, para que el administrador pueda agregar la señal. Trata este archivo como sensible y bórralo después de usarlo.</p>
-    </section>
 
     <!-- Reproductor -->
     <video id="video" controls autoplay playsinline aria-label="Reproductor de diagnóstico HLS"></video>
@@ -534,6 +537,14 @@
         <button type="button" onclick="cargarListaM3U(false)">Cargar lista (Directo)</button>
       </div>
 
+      <div id="diagLista" class="diag-lista">
+        <div class="diag-lista-titulo">Diagnóstico de carga de lista</div>
+        <pre id="diagListaTxt" class="diag-lista-txt">Sin cargas todavía.</pre>
+        <div class="fila" style="margin-bottom:0;">
+          <button type="button" class="btn-mini" onclick="copiarDiagnosticoLista()">Copiar diagnóstico (sin credenciales)</button>
+        </div>
+      </div>
+
       <!-- Controles de auto-escaneo -->
       <div id="scanPanel" class="scan-panel">
         <div id="scanMetaBar" class="scan-meta-bar">
@@ -542,6 +553,10 @@
         </div>
 
         <div class="fila" style="margin-bottom:0;">
+          <label class="chk-region" title="Escanea solo canales del catálogo Principal cuyo origen está en las fuentes que el Worker VGA admite. Los demás no cambian de estado.">
+            <input id="soloPrincipalChk" type="checkbox" />
+            Solo Principal y fuentes autorizadas
+          </label>
           <button id="btnScanStart" type="button" class="primario btn-mini" onclick="iniciarAutoEscaneo()">▶ Auto-escaneo</button>
           <button id="btnScanStop" type="button" class="peligro btn-mini" onclick="detenerAutoEscaneo()" disabled>■ Detener</button>
           <button type="button" class="claudia btn-mini" onclick="copiarParaClaudiaLista()">Copiar para Claudia</button>
@@ -564,6 +579,7 @@
           <button type="button" class="btn-mini" data-filtro="GONE" onclick="setFiltroEstado('GONE', this)">GONE (<span id="cntGone">0</span>)</button>
           <button type="button" class="btn-mini" data-filtro="SERVER" onclick="setFiltroEstado('SERVER', this)">SERVER (<span id="cntServer">0</span>)</button>
           <button type="button" class="btn-mini" data-filtro="CODEC" onclick="setFiltroEstado('CODEC', this)">CODEC (<span id="cntCodec">0</span>)</button>
+          <button type="button" class="btn-mini" data-filtro="MEDIA" onclick="setFiltroEstado('MEDIA', this)">MEDIA (<span id="cntMedia">0</span>)</button>
           <button type="button" class="btn-mini" data-filtro="MANIFEST_ERR" onclick="setFiltroEstado('MANIFEST_ERR', this)">MANIF (<span id="cntManif">0</span>)</button>
           <button type="button" class="btn-mini" data-filtro="DRM" onclick="setFiltroEstado('DRM', this)">DRM (<span id="cntDrm">0</span>)</button>
           <button type="button" class="btn-mini" data-filtro="PROXY_DOWN" onclick="setFiltroEstado('PROXY_DOWN', this)">PROXY (<span id="cntProxyDown">0</span>)</button>
@@ -573,16 +589,16 @@
       </div>
 
       <div id="listaGrid" class="lista-grid"></div>
+      <div id="paginacionLista" class="paginacion-lista" style="display:none;"></div>
     </div>
   </div>
 
   <script>
     const PROXY_URL_DEFAULT = "https://vga-proxy.acostaenn.workers.dev";
     const STORAGE_KEY = "vga_tv_probador_ultimo_reporte_v9";
-    const STORAGE_REGIONES_KEY = "vga_tv_probador_regiones_v1";
     const ESTADOS_FALLO = [
       "CORS", "AUTH", "RATE", "WAF", "GONE", "SERVER",
-      "CODEC", "MANIFEST_ERR", "DRM", "PROXY_DOWN", "TIMEOUT"
+      "CODEC", "MEDIA", "MANIFEST_ERR", "DRM", "PROXY_DOWN", "TIMEOUT"
     ];
 
     const NOMBRES_REGION = {
@@ -625,6 +641,7 @@
     const scanPanel = document.getElementById("scanPanel");
     const scanMetaTxt = document.getElementById("scanMetaTxt");
     const btnScanStart = document.getElementById("btnScanStart");
+    const soloPrincipalChk = document.getElementById("soloPrincipalChk");
     const btnScanStop = document.getElementById("btnScanStop");
     const scanProgresoTxt = document.getElementById("scanProgresoTxt");
     const progressBar = document.getElementById("progressBar");
@@ -639,6 +656,7 @@
       GONE: document.getElementById("cntGone"),
       SERVER: document.getElementById("cntServer"),
       CODEC: document.getElementById("cntCodec"),
+      MEDIA: document.getElementById("cntMedia"),
       MANIFEST_ERR: document.getElementById("cntManif"),
       DRM: document.getElementById("cntDrm"),
       PROXY_DOWN: document.getElementById("cntProxyDown"),
@@ -654,6 +672,9 @@
     let escaneando = false;
     let cancelarEscaneo = false;
     let filtroEstado = "TODOS";
+    const TAMANO_PAGINA_LISTA = 250; // canales por página en la lista del Probador
+    let paginaLista = 1;
+    let claveFiltroLista = "";
     let debounceSaveTimer = null;
 
     // Sesión del Worker VGA para el proxy (mecanismo existente). El token vive solo en memoria;
@@ -674,9 +695,38 @@
       }
     }
 
-    // Oculta valores de token en cualquier texto que se muestre o se copie (la URL completa sigue en tu archivo).
+    // Oculta tokens, firmas y credenciales en cualquier texto que se muestre o se copie.
+    // Cubre URL dentro de URL (codificadas en porcentaje), Base64 que contiene una URL o un token,
+    // y el token de sesión actual en cualquier forma.
+    function esBase64Sensible(m) {
+      try {
+        let b = m.replace(/-/g, "+").replace(/_/g, "/");
+        while (b.length % 4) b += "=";
+        return /https?:\/\/|token=|[?&]s=|[?&]sig=|firma=|password=|clave=/i.test(atob(b));
+      } catch (_) {
+        return false;
+      }
+    }
+
     function redactar(s) {
-      return String(s || "").replace(/([?&](?:token|access_token)=|token%3D)[^&\s"'<]*/gi, "$1***");
+      let t = String(s || "");
+      const tokenActual = obtenerTokenProbador();
+      for (let i = 0; i < 4; i++) {
+        const antes = t;
+        t = t.replace(/((?:^|[?&#;\s"'(])(?:token|access_token|s|sig|firma|apikey|password|clave)=)[^&\s"'<>]*/gi, "$1***");
+        t = t.replace(/[A-Za-z0-9+\/_-]{16,}={0,2}/g, (m) => (esBase64Sensible(m) ? "***" : m));
+        try {
+          const d = decodeURIComponent(t);
+          if (d !== t) t = d;
+        } catch (_) {
+          // cadena con % no válido: se deja como está
+        }
+        if (t === antes) break;
+      }
+      if (tokenActual && tokenActual.length >= 8) {
+        t = t.split(tokenActual).join("***").split(encodeURIComponent(tokenActual)).join("***");
+      }
+      return t;
     }
 
     let diagState = {
@@ -704,44 +754,23 @@
     }
 
     function etiquetaRegionActual() {
-      return NOMBRES_REGION[regionActualKey()] || "Proxy";
-    }
-
-    let regionAnterior = null;
-
-    // Las URLs de cada región se guardan en su propia clave, de inmediato.
-    function guardarRegionesInmediato() {
-      try { localStorage.setItem(STORAGE_REGIONES_KEY, JSON.stringify(regionesProxy)); } catch (_) {}
-    }
-
-    function cargarRegionesGuardadas() {
-      try {
-        const raw = localStorage.getItem(STORAGE_REGIONES_KEY);
-        if (!raw) return;
-        const data = JSON.parse(raw);
-        if (data && typeof data === "object") regionesProxy = { ...regionesProxy, ...data };
-      } catch (_) {}
+      const k = regionActualKey();
+      if (k !== "mx" && !proxyActual()) return `Worker MX; ${NOMBRES_REGION[k] || k} sin proxy propio`;
+      return NOMBRES_REGION[k] || "Proxy";
     }
 
     function cambiarRegion() {
-      // Guarda lo que está en el campo para la región que se deja, antes de mostrar la nueva.
-      if (regionAnterior) {
-        regionesProxy[regionAnterior] = proxyInput.value.trim().replace(/\/+$/, "");
-      }
       const k = regionActualKey();
-      regionAnterior = k;
       proxyInput.value = regionesProxy[k] || "";
       msg.textContent = proxyInput.value
         ? `Región cambiada a ${NOMBRES_REGION[k]} (${proxyInput.value}).`
-        : `Región ${NOMBRES_REGION[k]} seleccionada. Pega la URL de tu proxy para esta región.`;
-      guardarRegionesInmediato();
+        : `Región ${NOMBRES_REGION[k]} sin proxy propio: se usará el Worker MX hasta que pegues la URL de su proxy.`;
       guardarEstadoLocalDebounced();
     }
 
     function actualizarUrlRegionActual() {
       const k = regionActualKey();
       regionesProxy[k] = proxyInput.value.trim().replace(/\/+$/, "");
-      guardarRegionesInmediato();
       guardarEstadoLocalDebounced();
     }
 
@@ -753,12 +782,51 @@
       return proxyActual() || PROXY_URL_DEFAULT;
     }
 
+    // Bases de Workers VGA: una URL que empieza por una de ellas ya viene procesada por el Worker.
+    function basesWorkerConocidas() {
+      const bases = [PROXY_URL_DEFAULT, ...Object.values(regionesProxy)]
+        .map((b) => String(b || "").trim().replace(/\/+$/, ""))
+        .filter(Boolean);
+      return [...new Set(bases)];
+    }
+
+    function esUrlDeWorker(u) {
+      const s = String(u || "");
+      return basesWorkerConocidas().some((b) => s.startsWith(`${b}/?url=`));
+    }
+
+    // URL ya firmada por el Worker: se usa tal cual. Solo se añade el token de sesión si falta.
+    function asegurarTokenWorker(u) {
+      if (!u.startsWith(`${PROXY_URL_DEFAULT}/?url=`) || /[?&]token=/.test(u)) return u;
+      const token = obtenerTokenProbador();
+      return token ? `${u}&token=${encodeURIComponent(token)}` : u;
+    }
+
     function conProxy(u, proxyOverride = null) {
+      // Una URL ya procesada por el Worker no se vuelve a envolver (la doble envoltura da FUENTE_NO_PERMITIDA).
+      if (esUrlDeWorker(u)) return asegurarTokenWorker(u);
       const base = (proxyOverride || proxyEfectivo()).replace(/\/+$/, "");
       // El token de sesión solo se envía al Worker de VGA, nunca a un proxy de otra región.
       const token = base === PROXY_URL_DEFAULT ? obtenerTokenProbador() : "";
       const extra = token ? `&token=${encodeURIComponent(token)}` : "";
       return `${base}/?url=${encodeURIComponent(u)}${extra}`;
+    }
+
+    // URL que se pide al navegador: envuelta por el Worker, firmada tal cual, o directa al origen.
+    function urlFinal(u, usarProxy, proxyOverride = null) {
+      if (usarProxy) return conProxy(u, proxyOverride);
+      return esUrlDeWorker(u) ? asegurarTokenWorker(u) : u;
+    }
+
+    // Camino que se muestra: distingue una URL firmada por el Worker de una conexión directa al origen.
+    function etiquetaCamino(u, usarProxy, region) {
+      if (esUrlDeWorker(u)) return "Worker firmado (sin envolver)";
+      return usarProxy ? `Proxy (${region})` : "Directo";
+    }
+
+    function rutaDescriptiva(u, usarProxy) {
+      if (esUrlDeWorker(u)) return "URL ya firmada por el Worker: se usa tal cual, sin volver a envolverla.";
+      return usarProxy ? "Origen envuelto por el Worker (Proxy HTTPS)." : "Conexión directa al origen, sin Worker.";
     }
 
     function obtenerOtrasRegionesConfiguradas(proxyExcluido) {
@@ -775,11 +843,9 @@
 
     function restaurarProxyDefault() {
       regionSelect.value = "mx";
-      regionAnterior = "mx";
       regionesProxy.mx = PROXY_URL_DEFAULT;
       proxyInput.value = PROXY_URL_DEFAULT;
       msg.textContent = "Proxy restaurado al valor por defecto (🇲🇽 MX · Cloudflare).";
-      guardarRegionesInmediato();
       guardarEstadoLocalDebounced();
     }
 
@@ -866,6 +932,12 @@
       if (estado === "AUTH" && (error || "").includes(DETALLE_SESION_CADUCADA)) {
         return "🔁 Vuelve a ingresar en el proveedor o pide una URL nueva; cambiar de región no lo arregla";
       }
+      if (estado === "AUTH" && (error || "").includes("(PAQUETE_INSUFICIENTE)")) {
+        return "🎟️ El paquete de la sesión no incluye este contenido; cambiar de región no lo arregla";
+      }
+      if (estado === "AUTH" && /\((PAQUETE_NO_VIGENTE|FUENTE_NO_PERMITIDA|REDIRECCION_NO_PERMITIDA)\)/.test(error || "")) {
+        return "🚫 El Worker bloquea esta petición por su propia regla (paquete, fuente o redirección); no es geobloqueo";
+      }
       if (estado === "AUTH") {
         return detectarPistasAuth(url).tieneToken
           ? "🔑 Renueva token/firma (posible JWT/HMAC vencido o inválido); si sospechas geobloqueo, prueba otra región"
@@ -879,6 +951,7 @@
         GONE: "❌ Bórralo",
         SERVER: "⚠️ Reintenta luego",
         CODEC: "❌ No sirve en este navegador",
+        MEDIA: "⚠️ Error de medios (segmento o contenedor); no prueba incompatibilidad de códec",
         MANIFEST_ERR: "❌ Manifiesto inválido",
         DRM: "🔐 Requiere licencia DRM (Widevine/FairPlay); renovar JWT/HMAC no lo desbloquea",
         PROXY_DOWN: "🔌 El proxy no respondió; revisa proxyInput o prueba directo",
@@ -891,7 +964,7 @@
 
     function claseTextoEstado(estado) {
       if (estado === "VIVO") return "";
-      if (["CORS", "AUTH", "RATE", "WAF", "CODEC", "DRM", "TIMEOUT", "PROXY_DOWN"].includes(estado)) return "warn";
+      if (["CORS", "AUTH", "RATE", "WAF", "CODEC", "MEDIA", "DRM", "TIMEOUT", "PROXY_DOWN"].includes(estado)) return "warn";
       if (["GONE", "SERVER", "MANIFEST_ERR"].includes(estado)) return "err";
       return "";
     }
@@ -925,6 +998,7 @@
         GONE: "● GONE",
         SERVER: "● SERVER",
         CODEC: "● CODEC",
+        MEDIA: "● MEDIA",
         MANIFEST_ERR: "● MANIFEST_ERR",
         DRM: "● DRM",
         PROXY_DOWN: "● PROXY_DOWN",
@@ -1030,7 +1104,7 @@
     // Sondeo reutilizable (soporta proxyOverride para saltos multi-región)
     async function sondearUrl(urlOriginal, usarProxy, timeoutMs = 8000, proxyOverride = null, etiquetaRegion = null) {
       const fh = fechaHoraExacta();
-      const modo = usarProxy ? `Proxy (${etiquetaRegion || etiquetaRegionActual()})` : "Directo";
+      const modo = etiquetaCamino(urlOriginal, usarProxy, etiquetaRegion || etiquetaRegionActual());
 
       if (esMixedContent(urlOriginal, usarProxy)) {
         return {
@@ -1042,7 +1116,7 @@
           latenciaMs: 0,
           contentType: "—",
           manifiestoInfo: "—",
-          hacia: urlOriginal,
+          hacia: redactar(urlOriginal),
           streamInfo: "Bloqueo navegador",
           error: "MIXED_CONTENT: URL http:// bloqueada desde https:// en modo directo.",
           clase: "warn",
@@ -1050,7 +1124,7 @@
         };
       }
 
-      const finalUrl = usarProxy ? conProxy(urlOriginal, proxyOverride) : urlOriginal;
+      const finalUrl = urlFinal(urlOriginal, usarProxy, proxyOverride);
       const inicio = performance.now();
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -1068,6 +1142,7 @@
         }
 
         const evalHttp = clasificarHttp(res.status, texto, ct);
+        const infoWorker = usarProxy ? leerErrorWorker(texto) : null;
         const esM3u = /#EXTM3U|#EXTINF|#EXT-X-/.test(texto);
         const infoM3u = analizarManifiesto(texto, urlOriginal);
 
@@ -1096,6 +1171,13 @@
           claseFinal = "warn";
         } else if (estadoFinal === "AUTH") {
           errorFinal += ` · ${subdiagnosticoAuth(urlOriginal).largo}`;
+        }
+
+        // Worker VGA: motivo concreto según su código JSON; el 502 sin JSON se atribuye al Worker o a Cloudflare
+        if (usarProxy && infoWorker && infoWorker.codigo !== "SESION_INVALIDA" && (res.status === 403 || res.status >= 500)) {
+          errorFinal = `HTTP ${res.status} (${infoWorker.codigo}): ${explicarCodigoWorker(infoWorker.codigo)}${infoWorker.mensaje ? ". Worker: " + infoWorker.mensaje : ""}.`;
+        } else if (usarProxy && res.status === 502) {
+          errorFinal = "HTTP 502 sin JSON del Worker: fallo del Worker o de Cloudflare, no del origen.";
         }
 
         if (estadoFinal === "VIVO") {
@@ -1130,7 +1212,7 @@
           error: errorFinal,
           clase: claseFinal,
           preview: redactar(infoM3u.preview),
-          sinReintento: sesionWorker
+          sinReintento: sesionWorker || esUrlDeWorker(urlOriginal) || Boolean(usarProxy && infoWorker && infoWorker.codigo !== "FUENTE_ERROR")
         };
       } catch (err) {
         clearTimeout(timer);
@@ -1145,7 +1227,7 @@
             latenciaMs: ms,
             contentType: "—",
             manifiestoInfo: "—",
-            hacia: urlOriginal,
+            hacia: redactar(urlOriginal),
             streamInfo: "Sin respuesta",
             error: `TIMEOUT (>${Math.round(timeoutMs / 1000)}s): El servidor no respondió.`,
             clase: "warn",
@@ -1162,7 +1244,7 @@
             latenciaMs: ms,
             contentType: "—",
             manifiestoInfo: "—",
-            hacia: urlOriginal,
+            hacia: redactar(urlOriginal),
             streamInfo: "Fallo en directo",
             error: `CORS/RED en modo directo (${err.message}).`,
             clase: "warn",
@@ -1178,7 +1260,7 @@
           latenciaMs: ms,
           contentType: "—",
           manifiestoInfo: "—",
-          hacia: urlOriginal,
+          hacia: redactar(urlOriginal),
           streamInfo: "Fallo de proxy/red",
           error: `NET_ERR en proxy: no se pudo conectar (${err.message}).`,
           clase: "warn",
@@ -1232,7 +1314,7 @@
       dManifiesto.textContent = diagState.manifiestoInfo || "—";
       dStream.textContent = `${diagState.contentType} · ${diagState.streamInfo}${diagState.fragsOk ? ` · Frags OK: ${diagState.fragsOk}` : ""}`;
       dCodec.textContent = diagState.codec || "—";
-      dHacia.textContent = diagState.hacia || "—";
+      dHacia.textContent = redactar(diagState.hacia || "—");
       renderRaw();
     }
 
@@ -1243,13 +1325,13 @@
         accion: sugerirAccion("PROBANDO"),
         etiqueta,
         urlOriginal: url,
-        modo: usarProxy ? `Proxy (${etiquetaRegion || etiquetaRegionActual()})` : "Directo",
+        modo: etiquetaCamino(url, usarProxy, etiquetaRegion || etiquetaRegionActual()),
         fechaHora: fh,
         http: "Consultando...",
         latencia: "—",
         contentType: "—",
         manifiestoInfo: "—",
-        hacia: url,
+        hacia: redactar(url),
         streamInfo: "Analizando...",
         error: "Analizando conexión y manifiesto...",
         codec: "",
@@ -1261,6 +1343,7 @@
       addLog(`Iniciando prueba: ${etiqueta} [${diagState.modo}]`);
       addLog(`Hora exacta: ${fh}`);
       addLog(`Origen: ${url}`);
+      addLog(`Ruta: ${rutaDescriptiva(url, usarProxy)}`);
     }
 
     function limpiar() {
@@ -1362,7 +1445,8 @@
 
           let nuevoEstado = "SERVER";
           if (data.type === "mediaError" || data.type === "muxError") {
-            nuevoEstado = "CODEC";
+            // CODEC solo con fallo de códec explícito; segmento, contenedor o buffer son MEDIA
+            nuevoEstado = ["bufferAddCodecError", "bufferIncompatibleCodecsError"].includes(data.details) ? "CODEC" : "MEDIA";
             diagState.codec = data.details || data.type;
           } else if (data.type === "networkError" && (code === 401 || code === 403 || code === 451)) {
             nuevoEstado = "AUTH";
@@ -1451,7 +1535,7 @@
       }
 
       const proxyUsado = proxyOverride || proxyEfectivo();
-      const finalUrl = usarProxy ? conProxy(url, proxyUsado) : url;
+      const finalUrl = urlFinal(url, usarProxy, proxyUsado);
 
       // 1) Sondeo de tripas en paralelo (con salto multi-región automático si hay AUTH/WAF)
       sondearUrl(url, usarProxy, 12000, proxyOverride, regionOverride).then(async (res) => {
@@ -1658,6 +1742,7 @@
           scanPanel.style.display = "block";
           actualizarContadores();
           actualizarBarraMeta();
+          paginaLista = 1;
           renderizarLista();
           msg.textContent = `Reporte restaurado (${ultimoEscaneoMeta.fechaHora} · no está reproduciendo).`;
         }
@@ -1727,18 +1812,168 @@
       return items;
     }
 
+    // ---------- Carga de listas y diagnóstico visible (v4) ----------
+    // Tiempo máximo de la descarga de una lista. Sin este límite, una petición pendiente dejaba la carga sin mensaje final.
+    let TIMEOUT_LISTA_MS = 30000;
+    let cargaActual = 0; // número de carga: un escaneo anterior no puede pisar el mensaje de la carga nueva
+    const diagListaTxt = document.getElementById("diagListaTxt");
+    const erroresJS = [];
+    let diagLista = {
+      estado: "Sin cargas", hora: "—", modo: "—", destino: "—", http: "—",
+      contentType: "—", tamano: "—", worker: "—", lineas: 0, extinf: 0, urls: 0, canales: 0, detalle: "—"
+    };
+
+    const EXPLICA_CODIGO_WORKER = {
+      SESION_INVALIDA: "sesión del probador ausente o vencida",
+      PAQUETE_INSUFICIENTE: "el contenido requiere un paquete superior",
+      PAQUETE_NO_VIGENTE: "el paquete no está vigente",
+      FUENTE_NO_PERMITIDA: "fuente no autorizada por el Worker",
+      REDIRECCION_NO_PERMITIDA: "redirección no autorizada por el Worker",
+      FUENTE_NO_DISPONIBLE: "el Worker no pudo alcanzar el origen",
+      FUENTE_ERROR: "el origen respondió con error o su respuesta no se pudo usar",
+      TIPO_NO_PERMITIDO: "el origen devolvió un tipo de contenido no permitido",
+      URL_INVALIDA: "URL no válida para el Worker",
+      FALTA_URL: "falta la URL en la petición"
+    };
+
+    function explicarCodigoWorker(codigo) {
+      return EXPLICA_CODIGO_WORKER[codigo] || "código no reconocido por el probador";
+    }
+
+    // Lee el JSON de error del Worker ({ok:false, codigo, mensaje}); null si el cuerpo no es ese JSON.
+    function leerErrorWorker(texto) {
+      try {
+        const d = JSON.parse(texto);
+        if (d && d.ok === false && typeof d.codigo === "string") {
+          return { codigo: d.codigo, mensaje: String(d.mensaje || "") };
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    // Solo host y ruta: el query lleva credenciales y firmas, nunca se muestra.
+    function destinoSinQuery(url) {
+      try {
+        const u = new URL(url);
+        return `${u.host}${u.pathname}`;
+      } catch (_) {
+        return "URL no válida";
+      }
+    }
+
+    function contarLineasM3U(texto) {
+      const lineas = texto.split(/\r?\n/);
+      let extinf = 0;
+      let urls = 0;
+      for (const l of lineas) {
+        const t = l.trim();
+        if (t.startsWith("#EXTINF")) extinf++;
+        else if (/^https?:\/\//i.test(t)) urls++;
+      }
+      return { lineas: lineas.length, extinf, urls };
+    }
+
+    function textoDiagnosticoLista() {
+      const d = diagLista;
+      const texto = [
+        "DIAGNÓSTICO DE CARGA DE LISTA · probador v5",
+        `Estado: ${d.estado}`,
+        `Hora: ${d.hora}`,
+        `Camino: ${d.modo}`,
+        `Destino (sin query): ${d.destino}`,
+        `HTTP: ${d.http}`,
+        `Content-Type: ${d.contentType}`,
+        `Tamaño: ${d.tamano}`,
+        `Worker: ${d.worker}`,
+        `Líneas: ${d.lineas} · #EXTINF: ${d.extinf} · URLs http: ${d.urls}`,
+        `Canales detectados: ${d.canales}`,
+        `Detalle: ${d.detalle}`,
+        `Errores JS: ${erroresJS.length ? erroresJS.join(" | ") : "ninguno"}`
+      ].join("\n");
+      return redactar(texto);
+    }
+
+    function pintarDiagLista() {
+      if (diagListaTxt) diagListaTxt.textContent = textoDiagnosticoLista();
+    }
+
+    function registrarErrorJS(origen, mensaje) {
+      erroresJS.push(`${origen}: ${redactar(String(mensaje || "error desconocido")).slice(0, 200)}`);
+      if (erroresJS.length > 5) erroresJS.shift();
+      try { pintarDiagLista(); } catch (_) {}
+    }
+
+    // Errores que antes solo iban a la consola (no visible en Android) y promesas sin capturar
+    window.addEventListener("error", (e) => registrarErrorJS("JS", `${e.message} (línea ${e.lineno || "?"})`));
+    window.addEventListener("unhandledrejection", (e) => registrarErrorJS("Promesa", (e.reason && e.reason.message) || e.reason));
+
+    async function copiarDiagnosticoLista() {
+      const texto = textoDiagnosticoLista();
+      let copiado = false;
+      try {
+        await navigator.clipboard.writeText(texto);
+        copiado = true;
+      } catch (_) {
+        const area = document.createElement("textarea");
+        area.value = texto;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        try { copiado = document.execCommand("copy"); } catch (_e) { copiado = false; }
+        area.remove();
+      }
+      msg.textContent = copiado
+        ? "Diagnóstico copiado (sin credenciales)."
+        : "No se pudo copiar. Mantén pulsado el texto del diagnóstico y copia.";
+    }
+
     async function descargarTextoLista(url, usarProxy) {
-      if (usarProxy) {
-        const resProxy = await fetch(conProxy(url));
-        if (!resProxy.ok) throw new Error(`HTTP ${resProxy.status}`);
-        return await resProxy.text();
+      if (!usarProxy && esMixedContent(url, false)) {
+        throw new Error("MIXED_CONTENT (usa Proxy HTTPS)");
       }
-      if (!esMixedContent(url, false)) {
-        const resDirecta = await fetch(url);
-        if (resDirecta.ok) return await resDirecta.text();
-        throw new Error(`HTTP ${resDirecta.status}`);
+      const destino = usarProxy ? conProxy(url) : url;
+      const ctrl = new AbortController();
+      const temporizador = setTimeout(() => ctrl.abort(), TIMEOUT_LISTA_MS);
+      diagLista.destino = destinoSinQuery(url);
+      try {
+        const res = await fetch(destino, { signal: ctrl.signal });
+        diagLista.http = `HTTP ${res.status}`;
+        diagLista.contentType = res.headers.get("content-type") || "sin Content-Type";
+        const texto = await res.text();
+        diagLista.tamano = `${(new Blob([texto]).size / 1024).toFixed(1)} KB`;
+        if (!res.ok) {
+          if (!usarProxy) {
+            diagLista.worker = "no aplica (Directo)";
+            throw new Error(`HTTP ${res.status}`);
+          }
+          const w = leerErrorWorker(texto);
+          if (w) {
+            diagLista.worker = `${w.codigo} · ${w.mensaje}`;
+            throw new Error(`HTTP ${res.status} (${w.codigo}): ${explicarCodigoWorker(w.codigo)}${w.mensaje ? ". Worker: " + w.mensaje : ""}`);
+          }
+          diagLista.worker = "sin JSON del Worker";
+          if (res.status === 502) {
+            throw new Error("HTTP 502 sin JSON del Worker: fallo del Worker o de Cloudflare, no del origen");
+          }
+          throw new Error(`HTTP ${res.status}`);
+        }
+        diagLista.worker = usarProxy ? "sin error (respuesta 200)" : "no aplica (Directo)";
+        return texto;
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          throw new Error(`sin respuesta en ${TIMEOUT_LISTA_MS / 1000} s; el Worker u origen no respondió`);
+        }
+        if (err instanceof TypeError) {
+          throw new Error(usarProxy
+            ? "no hubo conexión con el Worker (red o Worker caído)"
+            : "bloqueada o fallida en Directo (CORS o red); usa Proxy HTTPS");
+        }
+        throw err;
+      } finally {
+        clearTimeout(temporizador);
       }
-      throw new Error("MIXED_CONTENT (usa Proxy HTTPS)");
     }
 
     async function cargarListaM3U(conProxyPorDefecto) {
@@ -1753,17 +1988,40 @@
       }
 
       detenerAutoEscaneo();
+      cargaActual++;
       usarProxyEnLista = conProxyPorDefecto;
-      msg.textContent = "Descargando y leyendo lista M3U...";
+      const regionSinProxy = conProxyPorDefecto && !proxyActual() && regionActualKey() !== "mx";
+      diagLista = {
+        estado: "Descargando",
+        hora: fechaHoraExacta(),
+        modo: conProxyPorDefecto ? `Proxy HTTPS (${etiquetaRegionActual()})` : "Directo",
+        destino: destinoSinQuery(urlLista),
+        http: "—", contentType: "—", tamano: "—", worker: "—",
+        lineas: 0, extinf: 0, urls: 0, canales: 0,
+        detalle: `Esperando respuesta (máximo ${TIMEOUT_LISTA_MS / 1000} s)`
+      };
+      pintarDiagLista();
+      msg.textContent = `Descargando lista (espera máx. ${TIMEOUT_LISTA_MS / 1000} s)...`
+        + (regionSinProxy ? " La región no tiene proxy propio: se usa el Worker MX." : "");
       listaGrid.innerHTML = "";
       scanPanel.style.display = "none";
 
       try {
         const texto = await descargarTextoLista(urlLista, conProxyPorDefecto);
+        diagLista.estado = "Leyendo";
+        pintarDiagLista();
+        const conteo = contarLineasM3U(texto);
+        diagLista.lineas = conteo.lineas;
+        diagLista.extinf = conteo.extinf;
+        diagLista.urls = conteo.urls;
         canalesLista = parsearM3U(texto);
+        diagLista.canales = canalesLista.length;
 
         if (!canalesLista.length) {
-          msg.textContent = "No se encontraron canales dentro de esa lista (o no es un M3U válido).";
+          diagLista.estado = "Sin canales";
+          diagLista.detalle = "La respuesta no tiene entradas http(s) después de #EXTINF";
+          pintarDiagLista();
+          msg.textContent = `No se encontraron canales en la respuesta (líneas: ${conteo.lineas}, #EXTINF: ${conteo.extinf}, URLs: ${conteo.urls}). Revisa que sea un M3U válido.`;
           return;
         }
 
@@ -1777,9 +2035,22 @@
         scanPanel.style.display = "block";
         actualizarBarraMeta();
         actualizarContadores();
+        paginaLista = 1;
         renderizarLista();
-        iniciarAutoEscaneo();
+        diagLista.estado = "Lista cargada";
+        diagLista.detalle = canalesLista.length > 250
+          ? "Lista paginada: 250 canales por página"
+          : "OK";
+        pintarDiagLista();
+        msg.textContent = `Lista cargada: ${canalesLista.length} canales detectados.`;
+        iniciarAutoEscaneo().catch((err) => {
+          registrarErrorJS("Auto-escaneo", err && err.message);
+          msg.textContent = `Error en el auto-escaneo: ${err && err.message} (ver diagnóstico).`;
+        });
       } catch (err) {
+        diagLista.estado = "Error";
+        diagLista.detalle = err.message;
+        pintarDiagLista();
         msg.textContent = `No se pudo descargar la lista (${err.message}).`;
       }
     }
@@ -1788,7 +2059,7 @@
       const counts = {
         TODOS: canalesLista.length,
         VIVO: 0, CORS: 0, AUTH: 0, RATE: 0, WAF: 0, GONE: 0,
-        SERVER: 0, CODEC: 0, MANIFEST_ERR: 0, DRM: 0, PROXY_DOWN: 0, TIMEOUT: 0
+        SERVER: 0, CODEC: 0, MEDIA: 0, MANIFEST_ERR: 0, DRM: 0, PROXY_DOWN: 0, TIMEOUT: 0
       };
       let probados = 0;
 
@@ -1817,15 +2088,76 @@
       renderizarLista();
     }
 
+    // Catálogo Principal del panel 5.7.1 (nombres, sin URLs). Pendiente de confirmación de Omar.
+    const PRINCIPAL_PATRONES = [
+      "sony accion", "sony cine", "sony exitos", "sony one comedy", "hbo", "claro cinema", "golden plus",
+      "canal 5", "las estrellas", "nu9ve", "azteca 7", "investigation discovery", "tudn", "aym deportes",
+      "cine premium", "cine familiar",
+      "azteca uno +1", "azteca uno -1", "azteca -1", "azteca deportes network", "azteca internacional",
+      "imagen tv", "adn 40", "adn40", "amx noticias", "canal once", "mexiquense tv", "mvs tv", "teleformula",
+      "mexico travel", "milenio", "cops en espanol", "amc en espanol", "amc thrillers", "teleritmo",
+      "multimedios cdmx", "disney channel", "bandamax", "canal 22", "cinelatino", "fox", "mtv latin america",
+      "nick jr"
+    ];
+
+    // Hosts de canales Principal que el Worker VGA admite (HOSTS_CONOCIDOS, sin VIP). Pendiente de confirmación de Omar.
+    const FUENTES_AUTORIZADAS = [
+      "tecnotv.club", "45.5.118.152", "45.171.64.30", "15.204.246.24", "168.228.44.241", "187.245.231.226",
+      "205.235.6.29", "181.78.8.199", "streaming-live-fcdn.api.prd.univisionnow.com", "aym-as.otteravision.com",
+      "channel01-onlymex.akamaized.net", "de9yx47crxs6l.cloudfront.net", "a-cdn.klowdtv.com",
+      "d1hcj42s7cseno.cloudfront.net", "d1fhd07bw4d2d6.cloudfront.net"
+    ];
+
+    function normalizarNombreCanal(s) {
+      return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+    }
+
+    function escaparRegex(s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    // Host del origen real: si la URL es del Worker, se usa el parámetro url= (el origen).
+    function hostDeFuente(u) {
+      try {
+        let url = new URL(String(u));
+        if (esUrlDeWorker(String(u))) {
+          const interna = url.searchParams.get("url");
+          if (interna) url = new URL(interna);
+        }
+        return url.hostname.toLowerCase();
+      } catch (_) {
+        return "";
+      }
+    }
+
+    // "" si el canal entra en el escaneo; si no, el motivo de omisión.
+    function clasificarParaEscaneo(canal) {
+      const nombre = normalizarNombreCanal(canal.nombre);
+      const enPrincipal = PRINCIPAL_PATRONES.some((p) => new RegExp(`(^|[^a-z0-9])${escaparRegex(p)}($|[^a-z0-9])`).test(nombre));
+      if (!enPrincipal) return "fuera de Principal";
+      if (!FUENTES_AUTORIZADAS.includes(hostDeFuente(canal.url))) return "fuente no autorizada";
+      return "";
+    }
+
     async function iniciarAutoEscaneo() {
       if (!canalesLista.length || escaneando) return;
       escaneando = true;
+      const cargaDeEscaneo = cargaActual;
       cancelarEscaneo = false;
       btnScanStart.disabled = true;
       btnScanStop.disabled = false;
 
       const pendientes = canalesLista.filter(c => c.estado === "IDLE");
-      const cola = pendientes.length ? pendientes : canalesLista;
+      let cola = pendientes.length ? pendientes : canalesLista;
+      const omitidosScan = { fueraPrincipal: 0, fuenteNoAutorizada: 0 };
+      if (soloPrincipalChk && soloPrincipalChk.checked) {
+        cola = cola.filter((c) => {
+          const motivo = clasificarParaEscaneo(c);
+          if (motivo === "fuera de Principal") omitidosScan.fueraPrincipal++;
+          if (motivo === "fuente no autorizada") omitidosScan.fuenteNoAutorizada++;
+          return !motivo;
+        });
+      }
       if (!pendientes.length) {
         canalesLista.forEach(c => {
           c.estado = "IDLE"; c.fechaHora = ""; c.modo = ""; c.http = "";
@@ -1838,7 +2170,10 @@
       const modoOrden = (usarProxyEnLista && hayProxy)
         ? `Proxy (${etiquetaRegionActual()})→Directo`
         : (hayProxy ? `Directo→Proxy (${etiquetaRegionActual()})` : "Directo");
-      msg.textContent = `Escaneando ${cola.length} canales (${modoOrden}, concurrencia 2)...`;
+      const omitidosTxt = (omitidosScan.fueraPrincipal || omitidosScan.fuenteNoAutorizada)
+        ? ` · omitidos: ${omitidosScan.fueraPrincipal} fuera de Principal, ${omitidosScan.fuenteNoAutorizada} sin fuente autorizada`
+        : "";
+      msg.textContent = `Escaneando ${cola.length} canales (${modoOrden}, concurrencia 2)${omitidosTxt}...`;
 
       ultimoEscaneoMeta = {
         fechaHora: fechaHoraExacta(),
@@ -1925,6 +2260,7 @@
             : (segundo
                 ? ((usarProxyEnLista && tieneProxy) ? "Proxy→Directo" : "Directo→Proxy")
                 : ((usarProxyEnLista && tieneProxy) ? `Proxy (${etiquetaRegionActual()})` : "Directo"));
+          if (!saltoRegional && esUrlDeWorker(canal.url)) canal.modo = "Worker firmado (sin envolver)";
           completados++;
 
           actualizarContadores();
@@ -1950,7 +2286,7 @@
       renderizarLista();
 
       const resumen = ESTADOS_FALLO.filter(e => cnt[e] > 0).map(e => `${cnt[e]} ${e}`).join(", ");
-      msg.textContent = cancelarEscaneo
+      if (cargaDeEscaneo === cargaActual) msg.textContent = cancelarEscaneo
         ? "Auto-escaneo detenido (avance guardado)."
         : `Escaneo terminado: ${cnt.VIVO} vivos${resumen ? " · Fallos: " + resumen : " (sin fallos)"}.`;
     }
@@ -1975,7 +2311,7 @@
       const textoBadge = c.estado === "IDLE" ? "PENDIENTE" : c.estado;
       const claseMsg = c.estado === "VIVO"
         ? "m-ok"
-        : (["CORS", "AUTH", "RATE", "WAF", "CODEC", "DRM", "PROXY_DOWN", "TIMEOUT"].includes(c.estado) ? "m-warn" : "m-err");
+        : (["CORS", "AUTH", "RATE", "WAF", "CODEC", "MEDIA", "DRM", "PROXY_DOWN", "TIMEOUT"].includes(c.estado) ? "m-warn" : "m-err");
       const metaTop = c.http
         ? `${c.modo || "Directo"} · ${c.http}${c.latenciaMs !== null ? ` · ${c.latenciaMs}ms` : ""}${c.fechaHora ? ` · ${c.fechaHora.slice(11)}` : ""}`
         : "Sin probar";
@@ -2021,8 +2357,18 @@
         return coincideTexto && coincideEstado;
       });
 
+      // Si cambió el filtro (texto o estado), la lista vuelve a la página 1.
+      const claveFiltro = `${q}|${filtroEstado}`;
+      if (claveFiltro !== claveFiltroLista) {
+        claveFiltroLista = claveFiltro;
+        paginaLista = 1;
+      }
+      const totalPaginas = Math.max(1, Math.ceil(filtrados.length / TAMANO_PAGINA_LISTA));
+      paginaLista = Math.min(Math.max(paginaLista, 1), totalPaginas);
+      const inicio = (paginaLista - 1) * TAMANO_PAGINA_LISTA;
+
       listaGrid.innerHTML = "";
-      filtrados.slice(0, 250).forEach((c) => {
+      filtrados.slice(inicio, inicio + TAMANO_PAGINA_LISTA).forEach((c) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.id = `canal-card-${c.id}`;
@@ -2033,12 +2379,45 @@
         listaGrid.appendChild(btn);
       });
 
-      if (filtrados.length > 250) {
-        const aviso = document.createElement("div");
-        aviso.className = "trunc-aviso";
-        aviso.textContent = `… y ${filtrados.length - 250} canales más (usa el filtro para acotar).`;
-        listaGrid.appendChild(aviso);
+      pintarPaginacionLista(filtrados.length, totalPaginas);
+    }
+
+    function pintarPaginacionLista(total, totalPaginas) {
+      const cont = document.getElementById("paginacionLista");
+      if (!cont) return;
+      cont.innerHTML = "";
+      if (total <= TAMANO_PAGINA_LISTA) {
+        cont.style.display = "none";
+        return;
       }
+      const desde = (paginaLista - 1) * TAMANO_PAGINA_LISTA + 1;
+      const hasta = Math.min(paginaLista * TAMANO_PAGINA_LISTA, total);
+
+      const anterior = document.createElement("button");
+      anterior.type = "button";
+      anterior.className = "btn-mini";
+      anterior.textContent = "◀ Anterior";
+      anterior.disabled = paginaLista <= 1;
+      anterior.onclick = () => irPaginaLista(paginaLista - 1);
+
+      const info = document.createElement("span");
+      info.textContent = `Página ${paginaLista} de ${totalPaginas} · canales ${desde}–${hasta} de ${total}`;
+
+      const siguiente = document.createElement("button");
+      siguiente.type = "button";
+      siguiente.className = "btn-mini";
+      siguiente.textContent = "Siguiente ▶";
+      siguiente.disabled = paginaLista >= totalPaginas;
+      siguiente.onclick = () => irPaginaLista(paginaLista + 1);
+
+      cont.append(anterior, info, siguiente);
+      cont.style.display = "flex";
+    }
+
+    function irPaginaLista(n) {
+      paginaLista = n;
+      renderizarLista();
+      listaGrid.scrollIntoView({ block: "start" });
     }
 
     function copiarParaClaudiaLista() {
@@ -2103,120 +2482,6 @@
     const sesionUsuario = document.getElementById("sesionUsuario");
     const sesionPassword = document.getElementById("sesionPassword");
 
-    // ---- EXPORT AGREGADOR INICIO ----
-    // Exporta reporte.json y registros.json en el formato que lee el agregador de canales.
-    // Solo lectura de los resultados que ya tiene el probador. No cambia diagnósticos ni peticiones.
-    const AGREGADOR_MAPA = {
-      VIVO: "apta_con_observaciones",
-      CODEC: "no_apta_reproduccion",
-      MANIFEST_ERR: "no_apta_reproduccion",
-      DRM: "no_apta_reproduccion",
-      AUTH: "no_apta_restriccion_acceso",
-      GONE: "no_apta_origen",
-      SERVER: "no_apta_origen",
-      RATE: "no_apta_origen"
-    };
-    const AGREGADOR_NO_EXPORTA = ["IDLE", "PROBANDO", "PENDIENTE", "SESION_INVALIDA"];
-    // ORDEN DE CONTINUIDAD (A6): las URLs con parámetros de acceso se exportan completas.
-    // Ya no se omiten: si el probador reproduce la señal, el agregador la puede seleccionar.
-
-    function diagnosticoAgregador(estado) {
-      return AGREGADOR_MAPA[estado] || "no_concluyente";
-    }
-
-    function disponibilidadAgregador(diagnostico) {
-      if (diagnostico === "lista_apta") return "ok";
-      if (diagnostico === "apta_con_observaciones") return "degradada";
-      return "caida";
-    }
-
-    // Igual que slugNombre del agregador y del probador de la CLI.
-    function slugAgregador(nombre) {
-      const base = String(nombre || "")
-        .normalize("NFD").replace(/[̀-ͯ]/g, "")
-        .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
-        .slice(0, 40).replace(/-+$/g, "");
-      return base.length >= 3 ? base : `canal-${base || "sin-nombre"}`.slice(0, 40);
-    }
-
-    // Recibe los resultados del probador y devuelve los dos archivos y la lista de omitidos.
-    function construirExportAgregador(canales, manual, nombreManual, hoy) {
-      const candidatas = [];
-      const omitidas = [];
-      for (const c of canales || []) {
-        if (c && c.url) candidatas.push({ nombre: String(c.nombre || "Canal sin nombre").trim(), url: c.url, estado: c.estado, origen: "lista" });
-      }
-      if (manual && manual.urlOriginal) {
-        if (!nombreManual) omitidas.push("prueba de 1 canal (falta escribir su nombre)");
-        else candidatas.push({ nombre: nombreManual, url: manual.urlOriginal, estado: manual.estado, origen: "manual" });
-      }
-      const senales = [];
-      for (const s of candidatas) {
-        if (AGREGADOR_NO_EXPORTA.includes(s.estado)) continue;
-        senales.push(s);
-      }
-      const reporte = {
-        version: "probador-web-lab2-v1",
-        fecha: hoy,
-        resumen: {},
-        fuentes: senales.map((s) => {
-          const diagnostico = diagnosticoAgregador(s.estado);
-          return { nombre: s.nombre, diagnostico, estado_web: s.estado, origen: s.origen };
-        })
-      };
-      for (const f of reporte.fuentes) reporte.resumen[f.diagnostico] = (reporte.resumen[f.diagnostico] || 0) + 1;
-      const registros = senales.map((s) => {
-        const diagnostico = diagnosticoAgregador(s.estado);
-        const activa = diagnostico === "lista_apta" || diagnostico === "apta_con_observaciones";
-        return {
-          id: slugAgregador(s.nombre),
-          nombre: s.nombre.slice(0, 80),
-          logo: "",
-          categoria: "general",
-          orden: 0,
-          paquetes: [],
-          disponibilidad: disponibilidadAgregador(diagnostico),
-          publicacion: "borrador",
-          referencia_autorizacion: "",
-          fecha_validacion: hoy,
-          fuentes: [{ url: s.url, rol: "principal", estado: activa ? "activa" : "caida" }]
-        };
-      });
-      return { reporte, registros, omitidas };
-    }
-
-    function descargarArchivoAgregador(nombreArchivo, datos) {
-      const blob = new Blob([JSON.stringify(datos, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const enlace = document.createElement("a");
-      enlace.href = url;
-      enlace.download = nombreArchivo;
-      document.body.appendChild(enlace);
-      enlace.click();
-      enlace.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-    }
-
-    function exportarParaAgregador(cual) {
-      const msg = document.getElementById("exportMsg");
-      const nombreManual = (document.getElementById("exportNombre").value || "").trim();
-      const hoy = new Date().toISOString().slice(0, 10);
-      const { reporte, registros, omitidas } = construirExportAgregador(canalesLista, diagState, nombreManual, hoy);
-      const avisoOmitidas = omitidas.length ? ` Omitido: ${omitidas.join("; ")}.` : "";
-      const avisoSensible = registros.some((r) => r.fuentes[0].url.includes("?")) ? " El archivo incluye URLs con parámetros de acceso: trátalo como sensible." : "";
-      if (registros.length === 0) {
-        msg.textContent = "No hay señales con resultado para exportar. Prueba un canal o escanea una lista." + avisoOmitidas;
-        return;
-      }
-      if (cual === "reporte") {
-        descargarArchivoAgregador("reporte.json", reporte);
-        msg.textContent = `Descargado reporte.json con ${registros.length} señal(es). Descarga también registros.json de esta misma corrida.` + avisoOmitidas + avisoSensible;
-      } else {
-        descargarArchivoAgregador("registros.json", registros);
-        msg.textContent = `Descargado registros.json con ${registros.length} señal(es). Descarga también reporte.json de esta misma corrida.` + avisoOmitidas + avisoSensible;
-      }
-    }
-    // ---- EXPORT AGREGADOR FIN ----
     function pintarSesionProbador() {
       if (tokenProbador) {
         sesionEstado.textContent = `✅ Sesión: ${usuarioProbador}`;
@@ -2261,10 +2526,6 @@
 
     // Restaurar último reporte automáticamente al abrir la página
     cargarEstadoLocal();
-    // Las URLs guardadas por región tienen prioridad sobre el reporte anterior.
-    cargarRegionesGuardadas();
-    if (regionesProxy[regionActualKey()] !== undefined) proxyInput.value = regionesProxy[regionActualKey()];
-    regionAnterior = regionActualKey();
   </script>
 </body>
 </html>
