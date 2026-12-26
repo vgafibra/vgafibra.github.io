@@ -481,6 +481,23 @@
       <button type="button" onclick="probarManual(false)">Probar (Directo)</button>
     </div>
 
+    <!-- Exportar para el agregador de canales -->
+    <section class="diag-card" aria-label="Exportar para el agregador de canales">
+      <div class="diag-head">
+        <div class="diag-title"><span>Exportar para el agregador</span></div>
+      </div>
+      <p style="font-size:0.82rem;color:#93c5fd;margin:6px 0;">Descarga los dos archivos de la misma corrida y súbelos en la página del agregador.</p>
+      <div class="fila">
+        <input id="exportNombre" type="text" maxlength="80" placeholder="Nombre de la señal de 1 canal (para la prueba manual)" />
+      </div>
+      <div class="fila">
+        <button type="button" class="primario" onclick="exportarParaAgregador('reporte')">Descargar reporte.json</button>
+        <button type="button" class="primario" onclick="exportarParaAgregador('registros')">Descargar registros.json</button>
+      </div>
+      <p id="exportMsg" class="aviso" style="font-size:0.82rem;color:#fbbf24;margin:6px 0 0;">Aún no hay archivos descargados.</p>
+      <p style="font-size:0.78rem;color:#f87171;margin:6px 0 0;">registros.json contiene la URL completa de cada señal. No lo compartas ni lo subas a ningún sitio público. Las URLs con parámetros de acceso (token, firma, etc.) se exportan completas, para que el administrador pueda agregar la señal. Trata este archivo como sensible y bórralo después de usarlo.</p>
+    </section>
+
     <!-- Reproductor -->
     <video id="video" controls autoplay playsinline aria-label="Reproductor de diagnóstico HLS"></video>
     <p id="msg">Listo. Pega una URL o carga una lista M3U para analizar automáticamente.</p>
@@ -1834,6 +1851,121 @@
       descargarArchivo(`vga-tv-diagnostico-${nombreFechaArchivo()}.json`, JSON.stringify(salida, null, 2), "application/json");
       msg.textContent = `Diagnóstico exportado: ${filas.length} canales, sin query strings.`;
     }
+
+        // ---- EXPORT AGREGADOR INICIO ----
+        // Exporta reporte.json y registros.json en el formato que lee el agregador de canales.
+        // Solo lectura de los resultados que ya tiene el probador. No cambia diagnósticos ni peticiones.
+        const AGREGADOR_MAPA = {
+          VIVO: "apta_con_observaciones",
+          CODEC: "no_apta_reproduccion",
+          MANIFEST_ERR: "no_apta_reproduccion",
+          DRM: "no_apta_reproduccion",
+          AUTH: "no_apta_restriccion_acceso",
+          GONE: "no_apta_origen",
+          SERVER: "no_apta_origen",
+          RATE: "no_apta_origen"
+        };
+        const AGREGADOR_NO_EXPORTA = ["IDLE", "PROBANDO", "PENDIENTE", "SESION_INVALIDA"];
+        // ORDEN DE CONTINUIDAD (A6): las URLs con parámetros de acceso se exportan completas.
+        // Ya no se omiten: si el probador reproduce la señal, el agregador la puede seleccionar.
+
+        function diagnosticoAgregador(estado) {
+          return AGREGADOR_MAPA[estado] || "no_concluyente";
+        }
+
+        function disponibilidadAgregador(diagnostico) {
+          if (diagnostico === "lista_apta") return "ok";
+          if (diagnostico === "apta_con_observaciones") return "degradada";
+          return "caida";
+        }
+
+        // Igual que slugNombre del agregador y del probador de la CLI.
+        function slugAgregador(nombre) {
+          const base = String(nombre || "")
+            .normalize("NFD").replace(/[̀-ͯ]/g, "")
+            .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
+            .slice(0, 40).replace(/-+$/g, "");
+          return base.length >= 3 ? base : `canal-${base || "sin-nombre"}`.slice(0, 40);
+        }
+
+        // Recibe los resultados del probador y devuelve los dos archivos y la lista de omitidos.
+        function construirExportAgregador(canales, manual, nombreManual, hoy) {
+          const candidatas = [];
+          const omitidas = [];
+          for (const c of canales || []) {
+            if (c && c.url) candidatas.push({ nombre: String(c.nombre || "Canal sin nombre").trim(), url: c.url, estado: c.estado, origen: "lista" });
+          }
+          if (manual && manual.urlOriginal) {
+            if (!nombreManual) omitidas.push("prueba de 1 canal (falta escribir su nombre)");
+            else candidatas.push({ nombre: nombreManual, url: manual.urlOriginal, estado: manual.estado, origen: "manual" });
+          }
+          const senales = [];
+          for (const s of candidatas) {
+            if (AGREGADOR_NO_EXPORTA.includes(s.estado)) continue;
+            senales.push(s);
+          }
+          const reporte = {
+            version: "probador-web-lab2-v1",
+            fecha: hoy,
+            resumen: {},
+            fuentes: senales.map((s) => {
+              const diagnostico = diagnosticoAgregador(s.estado);
+              return { nombre: s.nombre, diagnostico, estado_web: s.estado, origen: s.origen };
+            })
+          };
+          for (const f of reporte.fuentes) reporte.resumen[f.diagnostico] = (reporte.resumen[f.diagnostico] || 0) + 1;
+          const registros = senales.map((s) => {
+            const diagnostico = diagnosticoAgregador(s.estado);
+            const activa = diagnostico === "lista_apta" || diagnostico === "apta_con_observaciones";
+            return {
+              id: slugAgregador(s.nombre),
+              nombre: s.nombre.slice(0, 80),
+              logo: "",
+              categoria: "general",
+              orden: 0,
+              paquetes: [],
+              disponibilidad: disponibilidadAgregador(diagnostico),
+              publicacion: "borrador",
+              referencia_autorizacion: "",
+              fecha_validacion: hoy,
+              fuentes: [{ url: s.url, rol: "principal", estado: activa ? "activa" : "caida" }]
+            };
+          });
+          return { reporte, registros, omitidas };
+        }
+
+        function descargarArchivoAgregador(nombreArchivo, datos) {
+          const blob = new Blob([JSON.stringify(datos, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const enlace = document.createElement("a");
+          enlace.href = url;
+          enlace.download = nombreArchivo;
+          document.body.appendChild(enlace);
+          enlace.click();
+          enlace.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }
+
+        function exportarParaAgregador(cual) {
+          const msg = document.getElementById("exportMsg");
+          const nombreManual = (document.getElementById("exportNombre").value || "").trim();
+          const hoy = new Date().toISOString().slice(0, 10);
+          const { reporte, registros, omitidas } = construirExportAgregador(canalesLista, diagState, nombreManual, hoy);
+          const avisoOmitidas = omitidas.length ? ` Omitido: ${omitidas.join("; ")}.` : "";
+          const avisoSensible = registros.some((r) => r.fuentes[0].url.includes("?")) ? " El archivo incluye URLs con parámetros de acceso: trátalo como sensible." : "";
+          if (registros.length === 0) {
+            msg.textContent = "No hay señales con resultado para exportar. Prueba un canal o escanea una lista." + avisoOmitidas;
+            return;
+          }
+          if (cual === "reporte") {
+            descargarArchivoAgregador("reporte.json", reporte);
+            msg.textContent = `Descargado reporte.json con ${registros.length} señal(es). Descarga también registros.json de esta misma corrida.` + avisoOmitidas + avisoSensible;
+          } else {
+            descargarArchivoAgregador("registros.json", registros);
+            msg.textContent = `Descargado registros.json con ${registros.length} señal(es). Descarga también reporte.json de esta misma corrida.` + avisoOmitidas + avisoSensible;
+          }
+        }
+        // ---- EXPORT AGREGADOR FIN ----
 
     const IDB_NOMBRE_V6 = "vga_tv_probador_v6";
     const CLAVE_CONFIG_V6 = "vga_tv_probador_v6_config";
