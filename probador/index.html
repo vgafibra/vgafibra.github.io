@@ -1888,6 +1888,38 @@
           return base.length >= 3 ? base : `canal-${base || "sin-nombre"}`.slice(0, 40);
         }
 
+        // Nombres repetidos: el agregador une cada señal con su resultado por el nombre (su slug).
+        // Si un nombre se repite, el segundo y los siguientes llevan " (2)", " (3)"… para que cada fila conserve su diagnóstico.
+        function nombresUnicosAgregador(senales) {
+          const usados = new Set();
+          const renombradas = [];
+          const unicas = senales.map((s) => {
+            const slug = slugAgregador(s.nombre);
+            if (!usados.has(slug)) {
+              usados.add(slug);
+              return s;
+            }
+            let nuevo = null;
+            for (let n = 2; nuevo === null; n++) {
+              const completo = `${s.nombre} (${n})`;
+              const slugCompleto = slugAgregador(completo);
+              if (!usados.has(slugCompleto)) {
+                nuevo = completo;
+              } else if (slugCompleto === slug) {
+                // El sufijo queda fuera de los 40 caracteres del slug: se acorta el nombre hasta que quepa.
+                for (let k = s.nombre.length - 1; k >= 1 && nuevo === null; k--) {
+                  const candidato = `${s.nombre.slice(0, k).trimEnd()} (${n})`;
+                  if (!usados.has(slugAgregador(candidato))) nuevo = candidato;
+                }
+              }
+            }
+            usados.add(slugAgregador(nuevo));
+            renombradas.push({ original: s.nombre, nuevo });
+            return { ...s, nombre: nuevo };
+          });
+          return { senales: unicas, renombradas };
+        }
+
         // Recibe los resultados del probador y devuelve los dos archivos y la lista de omitidos.
         function construirExportAgregador(canales, manual, nombreManual, hoy) {
           const candidatas = [];
@@ -1904,17 +1936,18 @@
             if (AGREGADOR_NO_EXPORTA.includes(s.estado)) continue;
             senales.push(s);
           }
+          const { senales: unicas, renombradas } = nombresUnicosAgregador(senales);
           const reporte = {
             version: "probador-web-lab2-v1",
             fecha: hoy,
             resumen: {},
-            fuentes: senales.map((s) => {
+            fuentes: unicas.map((s) => {
               const diagnostico = diagnosticoAgregador(s.estado);
               return { nombre: s.nombre, diagnostico, estado_web: s.estado, origen: s.origen };
             })
           };
           for (const f of reporte.fuentes) reporte.resumen[f.diagnostico] = (reporte.resumen[f.diagnostico] || 0) + 1;
-          const registros = senales.map((s) => {
+          const registros = unicas.map((s) => {
             const diagnostico = diagnosticoAgregador(s.estado);
             const activa = diagnostico === "lista_apta" || diagnostico === "apta_con_observaciones";
             return {
@@ -1931,7 +1964,7 @@
               fuentes: [{ url: s.url, rol: "principal", estado: activa ? "activa" : "caida" }]
             };
           });
-          return { reporte, registros, omitidas };
+          return { reporte, registros, omitidas, renombradas };
         }
 
         function descargarArchivoAgregador(nombreArchivo, datos) {
@@ -1950,8 +1983,9 @@
           const msg = document.getElementById("exportMsg");
           const nombreManual = (document.getElementById("exportNombre").value || "").trim();
           const hoy = new Date().toISOString().slice(0, 10);
-          const { reporte, registros, omitidas } = construirExportAgregador(canalesLista, diagState, nombreManual, hoy);
+          const { reporte, registros, omitidas, renombradas } = construirExportAgregador(canalesLista, diagState, nombreManual, hoy);
           const avisoOmitidas = omitidas.length ? ` Omitido: ${omitidas.join("; ")}.` : "";
+          const avisoRenombradas = renombradas.length ? ` Nombre repetido: ${renombradas.map((r) => `"${r.original}" → "${r.nuevo}"`).join("; ")}. Revisa el nombre antes de agregar la señal.` : "";
           const avisoSensible = registros.some((r) => r.fuentes[0].url.includes("?")) ? " El archivo incluye URLs con parámetros de acceso: trátalo como sensible." : "";
           if (registros.length === 0) {
             msg.textContent = "No hay señales con resultado para exportar. Prueba un canal o escanea una lista." + avisoOmitidas;
@@ -1959,10 +1993,10 @@
           }
           if (cual === "reporte") {
             descargarArchivoAgregador("reporte.json", reporte);
-            msg.textContent = `Descargado reporte.json con ${registros.length} señal(es). Descarga también registros.json de esta misma corrida.` + avisoOmitidas + avisoSensible;
+            msg.textContent = `Descargado reporte.json con ${registros.length} señal(es). Descarga también registros.json de esta misma corrida.` + avisoOmitidas + avisoRenombradas + avisoSensible;
           } else {
             descargarArchivoAgregador("registros.json", registros);
-            msg.textContent = `Descargado registros.json con ${registros.length} señal(es). Descarga también reporte.json de esta misma corrida.` + avisoOmitidas + avisoSensible;
+            msg.textContent = `Descargado registros.json con ${registros.length} señal(es). Descarga también reporte.json de esta misma corrida.` + avisoOmitidas + avisoRenombradas + avisoSensible;
           }
         }
         // ---- EXPORT AGREGADOR FIN ----
