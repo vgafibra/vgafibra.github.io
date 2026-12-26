@@ -83,6 +83,10 @@ export function leerProbador(reporte, registros) {
         host: hostDe(r.fuentes[0].url),
         diagnostico: coincidencias[0]?.diagnostico ?? 'sin_diagnostico',
         ambiguo: coincidencias.length > 1,
+        diagnosticoAutomatico: coincidencias[0]?.diagnostico_automatico ?? null,
+        validadoManualmente: coincidencias[0]?.validacion === 'manual' || Boolean(r.validacion_manual?.diagnostico),
+        destino: coincidencias[0]?.destino ?? r.validacion_manual?.destino ?? null,
+        fechaValidacionManual: r.validacion_manual?.fecha ?? null,
       };
     });
 }

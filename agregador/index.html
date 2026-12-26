@@ -25,6 +25,8 @@
   .etiqueta { font-size: 12px; padding: 2px 7px; border-radius: 10px; background: #e6eaf0; }
   .etiqueta.existe { background: #fff1d6; }
   .etiqueta.editando { background: #d9ecd9; }
+  .leyenda-manual { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: #ede9fe; color: #5b21b6; border: 1px solid #a78bfa; }
+  .automatico-ref { font-size: 12px; color: #6b7280; margin-top: 3px; }
   .aviso-señal { font-size: 13px; background: #f0f5fd; border-radius: 6px; padding: 8px 10px; margin: 10px 0; }
   .aviso-señal.alerta { background: #fff4e5; }
   fieldset { border: 0; padding: 0; margin: 0; }
@@ -169,6 +171,12 @@
     b.addEventListener('click', alClic);
     return b;
   }
+  function etiquetaDestino(d) {
+    if (!d) return '';
+    const nombres = { superapp: 'SuperApp', tvbox: 'TV BOX', ambos: 'SuperApp y TV BOX' };
+    return ` · funciona en: ${nombres[d] || d}`;
+  }
+
   function celda(contenido) {
     const td = document.createElement('td');
     if (contenido instanceof Node) td.appendChild(contenido);
@@ -249,7 +257,20 @@
       tr.appendChild(celda(String(s.numero)));
       tr.appendChild(celda(s.nombre));
       tr.appendChild(celda(s.host));
-      tr.appendChild(celda(s.diagnostico));
+      const tdDiagnostico = document.createElement('td');
+      tdDiagnostico.textContent = s.diagnostico;
+      if (s.validadoManualmente) {
+        const leyenda = document.createElement('span');
+        leyenda.className = 'leyenda-manual';
+        leyenda.textContent = 'Validado manualmente';
+        tdDiagnostico.appendChild(document.createTextNode(' '));
+        tdDiagnostico.appendChild(leyenda);
+        const referencia = document.createElement('div');
+        referencia.className = 'automatico-ref';
+        referencia.textContent = `automático: ${s.diagnosticoAutomatico || '—'}${etiquetaDestino(s.destino)}`;
+        tdDiagnostico.appendChild(referencia);
+      }
+      tr.appendChild(tdDiagnostico);
       tr.appendChild(celda(s.disponibilidad));
       tr.appendChild(celda(L.LECTURAS[s.diagnostico] || 'revisar en el reporte'));
       const acc = document.createElement('td');
@@ -375,7 +396,8 @@
     const aviso = $('aviso-señal');
     aviso.className = puede ? 'aviso-señal' : 'aviso-señal alerta';
     aviso.textContent = `${s.nombre} · ${s.diagnostico} · ${L.LECTURAS[s.diagnostico] || 'revisar en el reporte'}`
-      + (s.ambiguo ? ' · el nombre se repite en el probador' : '');
+      + (s.ambiguo ? ' · el nombre se repite en el probador' : '')
+      + (s.validadoManualmente ? ` · Validado manualmente (automático: ${s.diagnosticoAutomatico || '—'})${etiquetaDestino(s.destino)}` : '');
     $('btn-proponer').textContent = 'Proponer';
     actualizarModo();
     renderCatalogo();
