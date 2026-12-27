@@ -463,6 +463,8 @@
       <input id="sesionUsuario" type="text" autocomplete="username" placeholder="Usuario VGA" style="flex:0 1 170px;padding:7px 10px;font-size:0.84rem;" />
       <input id="sesionPassword" type="password" autocomplete="current-password" placeholder="Contraseña" style="flex:0 1 170px;padding:7px 10px;font-size:0.84rem;" />
       <button type="button" class="btn-mini primario" onclick="iniciarSesionProbador()">Iniciar sesión</button>
+      <input id="tokenPruebaInput" type="password" autocomplete="off" placeholder="Token de prueba (administración)" style="flex:0 1 200px;padding:7px 10px;font-size:0.84rem;" />
+      <button type="button" class="btn-mini" onclick="usarTokenPrueba()">Usar token de prueba</button>
     </div>
 
     <!-- Selector de Región + Proxy CORS configurable -->
@@ -1421,6 +1423,34 @@
     }
 
     // Muestra el Worker que recibirá el login y las pruebas, y si es el configurado o el por defecto.
+    // ORDEN #014: token administrativo de prueba. Solo sirve para analizar URLs (?url=) y vence a las 2 h.
+    // Se guarda en memoria, por Worker, igual que el token de sesión. No se escribe en almacenamiento ni se muestra.
+    const tokenPruebaInput = document.getElementById("tokenPruebaInput");
+    function vencimientoTokenPrueba(token) {
+      try {
+        const payload = String(token).split(".")[0];
+        const b64 = payload.replace(/-/g, "+").replace(/_/g, "/");
+        const datos = JSON.parse(atob(b64.padEnd(Math.ceil(b64.length / 4) * 4, "=")));
+        if (datos && datos.p === "prueba" && typeof datos.exp === "number") return datos.exp;
+      } catch (_) {}
+      return 0;
+    }
+    function usarTokenPrueba() {
+      const token = tokenPruebaInput.value.trim();
+      tokenPruebaInput.value = "";
+      const base = normalizarBase(proxyEfectivo());
+      const vence = vencimientoTokenPrueba(token);
+      if (!vence || vence <= Date.now()) {
+        sesionEstado.textContent = "⚠️ El token de prueba no es válido o ya venció.";
+        sesionEstado.style.color = "#fca5a5";
+        return;
+      }
+      const hora = new Date(vence).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+      tokensProbadorPorBase.set(base, { token, usuario: `Prueba administrativa, vence ${hora}`, prueba: true });
+      ignorarSesionVga = false;
+      pintarSesionProbador();
+    }
+
     function pintarSesionProbador() {
       const base = proxyEfectivo();
       const host = hostDeBase(base);
@@ -2517,7 +2547,10 @@
         const lectura = await leerInicioCuerpo(res, LIMITE_LECTURA_MANIFIESTO_BYTES);
         clearTimeout(timer);
 
-        const det = detectarFormato(lectura.bytes, ct);
+        // ORDEN #016: en un error de prueba el Worker entrega text/plain y el tipo real del origen viaja en X-Origen-Tipo.
+        // Sin ese encabezado se usa el Content-Type normal, como antes.
+        const ctDeteccion = res.headers.get("x-origen-tipo") || ct;
+        const det = detectarFormato(lectura.bytes, ctDeteccion);
         const texto = det.texto || "";
         const infoWorker = usarProxy && res.status >= 400 ? leerErrorWorker(texto) : null;
         const codigoWorker = infoWorker ? infoWorker.codigo : "";
