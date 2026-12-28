@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#05070d">
 <meta name="referrer" content="no-referrer">
-<title>Panel VGA Fibra</title>
+<title>LAB · Panel VGA Fibra v20</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -306,6 +306,7 @@ select{
 .f-cel.debe{border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.07)}.f-cel.debe b{color:#fca5a5}
 .f-cel.ok b{color:#6ee7b7}
 .f-cel.pend{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.07)}.f-cel.pend b{color:#fde68a}
+.f-cel.sin{border-color:rgba(148,163,184,.4)}.f-cel.sin b{color:#cbd5e1}
 .f-nota{grid-column:1/-1;font-size:12.5px;color:var(--text-2)}
 .f-ult{grid-column:1/-1;font-size:12px;color:var(--muted);font-family:var(--mono)}
 
@@ -547,6 +548,7 @@ textarea.inp{
 </style>
 </head>
 <body>
+<div style="background:#b45309;color:#fff;text-align:center;padding:6px;font:600 13px system-ui,sans-serif">LABORATORIO · no es producción</div>
 <div class="bar"></div>
 
 <main class="wrap">
@@ -554,7 +556,7 @@ textarea.inp{
     <div class="brand">
       <img class="logo-img" src="logo-vga.png" alt="VGA Fibra" width="42" height="42">
       <div>
-        <h1>Panel <span>Fibra</span> <em class="ver">v19</em></h1>
+        <h1>Panel <span>Fibra</span> <em class="ver">v20</em></h1>
         <p class="sub" id="sub">Uso interno · ejecución en menos de 1 min</p>
       </div>
     </div>
@@ -572,7 +574,7 @@ textarea.inp{
     <label for="clave">Clave de administrador</label>
     <input class="inp" id="clave" type="password" autocomplete="current-password"
            spellcheck="false" autocapitalize="off" autocorrect="off">
-    <label class="chk"><input type="checkbox" id="recordar" checked> Recordar en este teléfono</label>
+    <p class="nota">Entras una sola vez: la sesión dura hasta 4 horas o hasta que cierres la pestaña. La clave no se guarda en este teléfono.</p>
     <button class="btn b-in" id="entrar" type="button">Entrar</button>
     <p class="msg" id="msgLogin"></p>
   </section>
@@ -781,7 +783,7 @@ textarea.inp{
     <section class="card acc" id="secBitacora">
       <button type="button" class="acc-head" data-acc-toggle="secBitacora" aria-expanded="false">
         <span class="acc-title">Bitácora</span>
-        <span class="acc-res">v19</span>
+        <span class="acc-res">v20</span>
         <span class="acc-chev" aria-hidden="true">▾</span>
       </button>
       <div class="acc-body hidden">
@@ -790,7 +792,24 @@ textarea.inp{
       </div>
     </section>
 
-    <p class="nota">VGA00 y VGA24 solo admiten cambio de plan: no entran a cobranza, no se reducen, suspenden ni marcan.</p>
+    <section class="card acc" id="secHerramientas">
+      <button type="button" class="acc-head" data-acc-toggle="secHerramientas" aria-expanded="false">
+        <span class="acc-title">Herramientas de TV</span>
+        <span class="acc-res">Agregador y Probador</span>
+        <span class="acc-chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="acc-body hidden">
+        <p class="nota" style="text-align:left">Se abren dentro de este panel con la misma sesión: no vuelves a escribir la clave.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn b-in" id="btnAgregador" type="button">Agregador de canales</button>
+          <button class="btn b-in" id="btnProbador" type="button">Probador</button>
+        </div>
+        <iframe id="marcoAgregador" class="hidden" title="Agregador de canales" style="width:100%;height:760px;border:0;margin-top:10px"></iframe>
+        <iframe id="marcoProbador" class="hidden" title="Probador de canales" style="width:100%;height:760px;border:0;margin-top:10px"></iframe>
+      </div>
+    </section>
+
+    <p class="nota">Sin redes con exclusiones especiales (ORDEN #024).</p>
   </div>
 </main>
 
@@ -827,9 +846,10 @@ textarea.inp{
 
   /* Pega aquí la URL /exec de tu "VGA Router API" (no es secreta). */
   var API = "https://script.google.com/macros/s/AKfycbwV_UOnBhlZ2fwap9at7k0pevGSrzj5p6L2c3bl1LOJFPTkkG9CPwsm91mZYmfCK9KS/exec";
+  if (API.indexOf('PEGAR_') === 0) { document.body.insertAdjacentHTML('afterbegin', '<p style="background:#b91c1c;color:#fff;padding:12px">Falta pegar la URL /exec del Router LAB en la línea 830.</p>'); throw new Error('API sin configurar'); }
 
-  var PANEL_VERSION = 'v19';
-  var API_ESPERADA  = 'VGA-API v13-TV';
+  var PANEL_VERSION = 'v20';
+  var API_ESPERADA  = 'VGA-API v15-SESION';
 
   /* Planes comerciales (v16): el plan de internet y el paquete de TV cambian juntos. */
   var PAQUETE_DE_PLAN = { 'PLAN 30 mbps': 'doble_play', 'PLAN 50 mbps': 'doble_plus' };
@@ -885,15 +905,15 @@ textarea.inp{
 
   var REFRESCO  = 20000;
   var TIMEOUT   = 25000;
-  var CLAVE_KEY = 'vgaPanelClave';
+  var SESION_KEY = 'vgaPanelSesion';   // solo el token de sesión, en sessionStorage; la clave no se guarda
   var NOMBRES   = { pago: 'Pago / reactivar', reducir: 'Reducir a 1 Mbps', suspender: 'Suspender', restaurar: 'Restaurar plan', perfil: 'Cambiar plan', aviso: 'Aviso de red', vivo: 'Medición en vivo' };
-  var EXCLUIR   = { VGA00: 1, VGA24: 1 };        // fuera de cobranza
-  var SOLO_PERFIL = { VGA00: 1, VGA24: 1 };      // solo admiten cambio de plan (no se marcan ni reducen)
+  var EXCLUIR   = {};        // ORDEN #024: sin exclusiones
+  var SOLO_PERFIL = {};      // ORDEN #024: sin redes limitadas a cambio de plan
 
   var $  = function (id) { return document.getElementById(id); };
   var $$ = function (sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); };
 
-  var state = { clave: '', ordenes: [], clientes: {}, aviso: null, filtro: 'todas', ocupado: false, ultima: null, timer: null,
+  var state = { sesion: '', ordenes: [], clientes: {}, aviso: null, filtro: 'todas', ocupado: false, ultima: null, timer: null,
                 periodo: '', morosos: [], cobFiltro: 'todos' };
 
   function esc(s) {
@@ -905,9 +925,12 @@ textarea.inp{
     var p = function (n) { return (n < 10 ? '0' : '') + n; };
     return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
   }
-  function guardarClave(k) { try { localStorage.setItem(CLAVE_KEY, k); } catch (e) {} }
-  function leerClave()     { try { return localStorage.getItem(CLAVE_KEY) || ''; } catch (e) { return ''; } }
-  function borrarClave()   { try { localStorage.removeItem(CLAVE_KEY); } catch (e) {} }
+  /* Solo el token de sesión se guarda, y solo en sessionStorage (se borra al cerrar la pestaña). La clave nunca se guarda. */
+  function guardarSesion(t) { try { sessionStorage.setItem(SESION_KEY, t); } catch (e) {} }
+  function leerSesion()     { try { return sessionStorage.getItem(SESION_KEY) || ''; } catch (e) { return ''; } }
+  function borrarSesion()   { try { sessionStorage.removeItem(SESION_KEY); } catch (e) {} }
+  /* Quita la clave que guardaban versiones anteriores de este panel en el teléfono. */
+  try { localStorage.removeItem('vgaPanelClave'); } catch (e) {}
 
   /* Mensaje según la causa: teléfono sin internet, servidor que no responde o error de red */
   function mensajeError(err) {
@@ -1112,13 +1135,13 @@ textarea.inp{
   }
 
   function api(datos) {
-    var params = { clave: state.clave };
+    var params = { sesion: state.sesion };
     for (var k in datos) if (Object.prototype.hasOwnProperty.call(datos, k)) params[k] = datos[k];
 
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
     var t = setTimeout(function () { if (ctrl) ctrl.abort(); }, TIMEOUT);
 
-    /* POST: la clave viaja en el cuerpo, no en la URL. text/plain evita el preflight de CORS. */
+    /* POST: la sesión viaja en el cuerpo, no en la URL. text/plain evita el preflight de CORS. */
     return fetch(API, { method: 'POST', cache: 'no-store', redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(params), signal: ctrl ? ctrl.signal : undefined })
@@ -1188,6 +1211,7 @@ textarea.inp{
     e = String(e || '').toLowerCase();
     if (e.indexOf('vencido') === 0) return 'debe';
     if (e.indexOf('pendiente') === 0) return 'pend';
+    if (e.indexOf('sin informaci') === 0) return 'sin';   // ORDEN #025: sin estado de pago registrado, no es "al corriente"
     return 'ok';
   }
 
@@ -1255,9 +1279,20 @@ textarea.inp{
     var red = $('red').value;
     var c = state.clientes[red] || {};
     var sel = $('perfil');
+    for (var j = sel.options.length - 1; j >= 0; j--) {
+      if (sel.options[j].getAttribute('data-actual') === '1') sel.remove(j);
+    }
     sel.selectedIndex = -1;
     for (var i = 0; i < sel.options.length; i++) {
-      if (sel.options[i].value === c.perfil) { sel.selectedIndex = i; break; }
+      if (sel.options[i].value === c.perfil) { sel.selectedIndex = i; return; }
+    }
+    if (c.perfil) {   // plan actual no elegible desde el panel (p. ej. PLAN 20 mbps): se muestra, pero no se envía como cambio
+      var op = document.createElement('option');
+      op.value = c.perfil;
+      op.text = 'Plan actual: ' + String(c.perfil).replace('PLAN ', '').replace(' mbps', ' Mbps') + ' (elige 30 o 50 para cambiar)';
+      op.setAttribute('data-actual', '1');
+      sel.insertBefore(op, sel.firstChild);
+      sel.selectedIndex = 0;
     }
   }
 
@@ -1293,7 +1328,7 @@ textarea.inp{
       (a.actualizado ? '  (' + a.actualizado + ')' : '');
   }
 
-  var SIN_COBRO = { VGA00: 1, VGA24: 1, VGA25: 1 };
+  var SIN_COBRO = {};   // ORDEN #024: sin exclusiones de cobranza
   var RECONEXION = 50;
 
   function montoMensual(c) { return Number(String(c.mensualidad || '').replace(/[^0-9.]/g, '')) || 0; }
@@ -1497,13 +1532,84 @@ textarea.inp{
     });
   }
 
+  /* ---------------- Herramientas de TV dentro del panel: Agregador y Probador ----------------
+   * La sesión y el token de prueba llegan por mensaje (nunca en la dirección de la página ni en el almacenamiento).
+   * El token de prueba vence a las 2 horas: el panel pide uno nuevo cada 90 minutos. */
+  var URL_AGREGADOR = 'agregador/index.html';                 // misma carpeta que este panel
+  var URL_PROBADOR  = 'https://vgafibra.github.io/pruebas/';  // dirección donde se publica el Probador
+  var pruebaTok = { token: '', tiempo: 0 };
+
+  function origenDe(url) {
+    try { return new URL(url, location.href).origin; } catch (e) { return ''; }
+  }
+  function mandarAlMarco(marco, url, mensaje) {
+    var destino = origenDe(url);
+    if (!marco || !marco.contentWindow || !destino) return;
+    marco.contentWindow.postMessage(mensaje, destino);
+  }
+  function mandarSesionAgregador() {
+    mandarAlMarco($('marcoAgregador'), URL_AGREGADOR, { tipo: 'vga-sesion', sesion: state.sesion, router: API });
+  }
+  function mandarTokenProbador() {
+    var marco = $('marcoProbador');
+    if (!pruebaTok.token || !marco.dataset.listo) return;
+    mandarAlMarco(marco, URL_PROBADOR, { tipo: 'vga-token-prueba', token: pruebaTok.token });
+  }
+  function pedirTokenPrueba(despues) {
+    if (pruebaTok.token && Date.now() - pruebaTok.tiempo < 90 * 60000) { despues(true); return; }
+    api({ accion: 'prueba_token' }).then(function (res) {
+      if (res && res.auth) { sesionExpirada(res.error); return; }
+      if (!res || !res.ok || !res.prueba) {
+        toast((res && res.error) || 'No se pudo obtener el token de prueba.', 'err');
+        despues(false);
+        return;
+      }
+      pruebaTok = { token: res.prueba.token, tiempo: Date.now() };
+      despues(true);
+    }).catch(function (err) {
+      toast(mensajeError(err), 'err');
+      despues(false);
+    });
+  }
+  function abrirProbador() {
+    var marco = $('marcoProbador');
+    if (!marco.getAttribute('src')) {
+      marco.onload = function () { marco.dataset.listo = '1'; mandarTokenProbador(); };
+      marco.setAttribute('src', URL_PROBADOR);
+    }
+    pedirTokenPrueba(function (ok) { if (ok) mandarTokenProbador(); });
+  }
+  function abrirAgregador() {
+    var marco = $('marcoAgregador');
+    if (!marco.getAttribute('src')) {
+      marco.onload = mandarSesionAgregador;
+      marco.setAttribute('src', URL_AGREGADOR);
+    } else {
+      mandarSesionAgregador();
+    }
+  }
+  function mostrarMarco(id) {
+    ['marcoAgregador', 'marcoProbador'].forEach(function (x) { $(x).classList.toggle('hidden', x !== id); });
+  }
+  function cerrarHerramientas() {
+    ['marcoAgregador', 'marcoProbador'].forEach(function (id) {
+      var m = $(id);
+      if (!m) return;
+      m.onload = null;
+      delete m.dataset.listo;
+      m.removeAttribute('src');
+    });
+    pruebaTok = { token: '', tiempo: 0 };
+  }
+
   function sesionExpirada(msg) {
-    borrarClave();
-    state.clave = '';
+    borrarSesion();
+    state.sesion = '';
+    cerrarHerramientas();
     pararPoll();
     mostrarPanel(false);
     $('msgLogin').className = 'msg err';
-    $('msgLogin').textContent = msg || 'Clave incorrecta o sesión expirada.';
+    $('msgLogin').textContent = msg || 'La sesión caducó. Vuelve a entrar con la clave.';
     toast('Sesión cerrada', 'err');
   }
 
@@ -1515,13 +1621,13 @@ textarea.inp{
     pararPoll();
     state.timer = setInterval(function () {
       pintarBanner(); // el aviso de nodo caído se revisa aunque el servidor no conteste
-      if (!state.clave || document.hidden || state.ocupado) return;
+      if (!state.sesion || document.hidden || state.ocupado) return;
       listar(true);
     }, REFRESCO);
   }
 
   function listar(silencioso) {
-    if (state.ocupado || !state.clave) return Promise.resolve(false);
+    if (state.ocupado || !state.sesion) return Promise.resolve(false);
 
     state.ocupado = true;
     if (!silencioso) { $('ref').disabled = true; setSub('Actualizando…'); }
@@ -1591,7 +1697,7 @@ textarea.inp{
   var PAQUETES_TV = { doble_play: 'Doble Play 30', doble_plus: 'Doble Play 50' };
   var MIN_CLAVE_TV = 8;
   var OPERADOR_KEY = 'vgaPanelOperador';
-  var PORTAL_ACTIVAR = 'https://vgafibra.github.io/activar/';   // página real de activación: fija, no depende de la carpeta del panel
+  var PORTAL_ACTIVAR = 'https://pelonacosta70-droid.github.io/vga-lab/activar/';   // LAB: portal de activación de laboratorio (aún no publicado). Nunca el de producción.
   var tv = { red: '', datos: null, error: '', cargando: false, enlace: null };
 
   try { $('tvOperador').value = localStorage.getItem(OPERADOR_KEY) || ''; } catch (e) {}
@@ -1734,6 +1840,17 @@ textarea.inp{
       }
       terminar();
       if (alOk) alOk(res);
+      if (res.tv_ok === false) {
+        // ORDEN #024: internet ya quedó encolado; la TV no cambió. Se informa como fallo parcial, no como éxito.
+        var msgParcial = 'Internet de ' + datos.red + ' encolado para el router. La TV no cambió: ' + (res.tv_error || 'error desconocido') + '. Revisa la TV de esta red.';
+        aplicar(res);
+        pintar();
+        setSub('Actualizado ' + hora(state.ultima));
+        tvMsg('✕ ' + msgParcial, 'err');
+        toast(msgParcial, 'err');
+        tvCargar(datos.red);
+        return false;
+      }
       aplicar(res);
       pintar();
       setSub('Actualizado ' + hora(state.ultima));
@@ -1822,11 +1939,11 @@ textarea.inp{
     var op = tvOperador();
     if (!op) return;
     confirmar('Restaurar internet y TV',
-      'Se restaurará el internet' + (sinTv ? '' : ' y la TV') + ' de ' + red + '.',
+      'Se restaurará el internet de ' + red + '.' + (sinTv ? '' : ' La TV se activará solo cuando el router confirme que el internet quedó restaurado.'),
       false, 'Restaurar todo', null).then(function (si) {
       if (!si) return;
       tvEnviar({ accion: 'restaurar_todo', red: red, operador: op }, btn, 'Restaurando…',
-        sinTv ? 'Internet de ' + red + ' restaurado.' : 'Internet y TV de ' + red + ' restaurados.');
+        'Restauración de internet de ' + red + ' encolada para el router. Se confirma cuando se aplique en la red.' + (sinTv ? '' : ' La TV se activará después de esa confirmación.'));
     });
   };
 
@@ -1849,7 +1966,7 @@ textarea.inp{
       var cli = state.clientes[red];
       var extra = cli ? ' ' + cli.plan + ' · ' + cli.estatus + '.' : '';
       var plan = tipo === 'perfil' ? $('perfil').value : tipo === 'booster' ? $('booster').value : '';
-      if (tipo === 'perfil' && !plan) { toast('Elige Doble Play 30 o Doble Play 50 antes de cambiar el plan.', 'err'); return; }
+      if (tipo === 'perfil' && (!plan || $('perfil').options[$('perfil').selectedIndex].getAttribute('data-actual') === '1')) { toast('Elige Doble Play 30 o Doble Play 50 antes de cambiar el plan.', 'err'); return; }
       if (tipo === 'perfil' && PAQUETE_DE_PLAN[plan] && !tvOperador()) return;
       var exigir = tipo === 'suspender' ? red : null;
       var txt = c.txt.replace('{R}', red).replace('{P}', etiquetaPlan(plan));
@@ -1931,27 +2048,26 @@ textarea.inp{
 
   function entrar() {
     if ($('entrar').disabled) return;
-    var clave = $('clave').value.trim() || leerClave();
+    var clave = $('clave').value.trim();
     if (!clave) { $('clave').focus(); return; }
 
-    state.clave = clave;
     $('msgLogin').className = 'msg';
     $('msgLogin').textContent = '';
     botonCargando($('entrar'), true, 'Entrando…');
 
-    api({ accion: 'listar' }).then(function (res) {
+    /* Una sola vez: la clave solo se envía para abrir la sesión; después viaja únicamente el token de sesión. */
+    api({ accion: 'entrar', clave: clave }).then(function (res) {
       botonCargando($('entrar'), false);
+      $('clave').value = '';
 
-      if (!res || !res.ok) {
-        state.clave = '';
+      if (!res || !res.ok || !res.sesion) {
         $('msgLogin').className = 'msg err';
         $('msgLogin').textContent = (res && res.error) || 'No se pudo entrar.';
         return;
       }
 
-      if ($('recordar').checked) guardarClave(clave); else borrarClave();
-
-      $('clave').value = '';
+      state.sesion = res.sesion;
+      guardarSesion(res.sesion);
       aplicar(res);
       mostrarPanel(true);
       pintar();
@@ -1960,7 +2076,7 @@ textarea.inp{
 
     }).catch(function (err) {
       botonCargando($('entrar'), false);
-      state.clave = '';
+      state.sesion = '';
       $('msgLogin').className = 'msg err';
       $('msgLogin').textContent = mensajeError(err);
     });
@@ -1975,22 +2091,22 @@ textarea.inp{
   }
 
   function autoEntrar() {
-    var guardada = leerClave();
+    var guardada = leerSesion();
     if (!guardada) return;
 
-    state.clave = guardada;
+    state.sesion = guardada;
     $('vLogin').classList.add('hidden');
     $('vCargando').classList.remove('hidden');
     setSub('Conectando…');
 
     api({ accion: 'listar' }).then(function (res) {
       if (!res || !res.ok) {
-        state.clave = '';
+        state.sesion = '';
         if (res && res.auth) {
-          borrarClave();
-          mostrarLogin(res.error || 'Clave incorrecta o sesión expirada. Escríbela de nuevo.');
+          borrarSesion();
+          mostrarLogin(res.error || 'La sesión caducó. Escribe la clave de nuevo.');
         } else {
-          /* Error de red o del servidor: la clave se conserva para reintentar */
+          /* Error de red o del servidor: la sesión se conserva para reintentar */
           mostrarLogin((res && res.error || 'No se pudo conectar con el servidor.') + ' Toca Entrar para reintentar.');
         }
         return;
@@ -2002,7 +2118,7 @@ textarea.inp{
       iniciarPoll();
 
     }).catch(function (err) {
-      state.clave = '';
+      state.sesion = '';
       mostrarLogin(mensajeError(err) + ' Toca Entrar para reintentar.');
     });
   }
@@ -2039,8 +2155,10 @@ textarea.inp{
   $('clave').addEventListener('keydown', function (e) { if (e.key === 'Enter') entrar(); });
 
   $('salir').onclick = function () {
-    borrarClave();
-    state.clave = '';
+    if (state.sesion) api({ accion: 'salir' }).catch(function () {}); // cierra la sesión en el servidor
+    borrarSesion();
+    state.sesion = '';
+    cerrarHerramientas();
     pararPoll();
     mostrarPanel(false);
     $('msgLogin').className = 'msg';
@@ -2048,6 +2166,9 @@ textarea.inp{
     $('clave').value = '';
     $('lista').innerHTML = '<p class="nota">Cargando…</p>';
   };
+
+  $('btnAgregador').onclick = function () { mostrarMarco('marcoAgregador'); abrirAgregador(); };
+  $('btnProbador').onclick = function () { mostrarMarco('marcoProbador'); abrirProbador(); };
 
   $('ref').onclick = function () { listar(false); };
   $('red').onchange = function () { ponerPerfil(); pintarFicha(); tvCargar($('red').value); };
@@ -2086,10 +2207,10 @@ textarea.inp{
   });
 
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden && state.clave && !state.ocupado) listar(true);
+    if (!document.hidden && state.sesion && !state.ocupado) listar(true);
   });
   window.addEventListener('online', function () {
-    if (state.clave && !state.ocupado) listar(true);
+    if (state.sesion && !state.ocupado) listar(true);
   });
 
   /* Secciones plegables */
