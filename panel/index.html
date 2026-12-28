@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#05070d">
 <meta name="referrer" content="no-referrer">
-<title>LAB · Panel VGA Fibra v20</title>
+<title>Panel VGA Fibra</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -548,7 +548,6 @@ textarea.inp{
 </style>
 </head>
 <body>
-<div style="background:#b45309;color:#fff;text-align:center;padding:6px;font:600 13px system-ui,sans-serif">LABORATORIO · no es producción</div>
 <div class="bar"></div>
 
 <main class="wrap">
@@ -846,7 +845,7 @@ textarea.inp{
 
   /* Pega aquí la URL /exec de tu "VGA Router API" (no es secreta). */
   var API = "https://script.google.com/macros/s/AKfycbwV_UOnBhlZ2fwap9at7k0pevGSrzj5p6L2c3bl1LOJFPTkkG9CPwsm91mZYmfCK9KS/exec";
-  if (API.indexOf('PEGAR_') === 0) { document.body.insertAdjacentHTML('afterbegin', '<p style="background:#b91c1c;color:#fff;padding:12px">Falta pegar la URL /exec del Router LAB en la línea 830.</p>'); throw new Error('API sin configurar'); }
+  if (API.indexOf('PEGAR_') === 0) { document.body.insertAdjacentHTML('afterbegin', '<p style="background:#b91c1c;color:#fff;padding:12px">Falta la URL /exec del Router en la configuración del panel.</p>'); throw new Error('API sin configurar'); }
 
   var PANEL_VERSION = 'v20';
   var API_ESPERADA  = 'VGA-API v15-SESION';
@@ -1697,7 +1696,7 @@ textarea.inp{
   var PAQUETES_TV = { doble_play: 'Doble Play 30', doble_plus: 'Doble Play 50' };
   var MIN_CLAVE_TV = 8;
   var OPERADOR_KEY = 'vgaPanelOperador';
-  var PORTAL_ACTIVAR = 'https://pelonacosta70-droid.github.io/vga-lab/activar/';   // LAB: portal de activación de laboratorio (aún no publicado). Nunca el de producción.
+  var PORTAL_ACTIVAR = 'https://vgafibra.github.io/activar/';   // página real de activación de producción; fija, no depende de la carpeta del panel.
   var tv = { red: '', datos: null, error: '', cargando: false, enlace: null };
 
   try { $('tvOperador').value = localStorage.getItem(OPERADOR_KEY) || ''; } catch (e) {}
