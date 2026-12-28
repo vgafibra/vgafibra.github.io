@@ -1534,8 +1534,10 @@ textarea.inp{
   /* ---------------- Herramientas de TV dentro del panel: Agregador y Probador ----------------
    * La sesión y el token de prueba llegan por mensaje (nunca en la dirección de la página ni en el almacenamiento).
    * El token de prueba vence a las 2 horas: el panel pide uno nuevo cada 90 minutos. */
-  var URL_AGREGADOR = 'agregador/index.html';                 // misma carpeta que este panel
-  var URL_PROBADOR  = 'https://vgafibra.github.io/pruebas/';  // dirección donde se publica el Probador
+  // Carpetas independientes en el repositorio de producción: /panel/, /agregador/ y /probador/.
+  // Se resuelven desde la dirección de este panel (sube un nivel), así que no dependen de otra carpeta.
+  var URL_AGREGADOR = new URL('../agregador/index.html', location.href).href;
+  var URL_PROBADOR  = new URL('../probador/index.html', location.href).href;
   var pruebaTok = { token: '', tiempo: 0 };
 
   function origenDe(url) {
