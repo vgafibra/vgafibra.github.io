@@ -460,11 +460,16 @@
     <!-- Sesión del Worker VGA: el proxy HTTPS la exige. Mismo mecanismo que el panel (POST /login y ?token=). -->
     <div class="proxy-row" id="sesionRow">
       <span id="sesionEstado" style="font-size:0.84rem;color:#fcd34d;">—</span>
-      <input id="sesionUsuario" type="text" autocomplete="username" placeholder="Usuario VGA" style="flex:0 1 170px;padding:7px 10px;font-size:0.84rem;" />
-      <input id="sesionPassword" type="password" autocomplete="current-password" placeholder="Contraseña" style="flex:0 1 170px;padding:7px 10px;font-size:0.84rem;" />
-      <button type="button" class="btn-mini primario" onclick="iniciarSesionProbador()">Iniciar sesión</button>
-      <input id="tokenPruebaInput" type="password" autocomplete="off" placeholder="Token de prueba (administración)" style="flex:0 1 200px;padding:7px 10px;font-size:0.84rem;" />
-      <button type="button" class="btn-mini" onclick="usarTokenPrueba()">Usar token de prueba</button>
+      <button type="button" class="btn-mini" id="btnSuscriptor" style="display:none;">Prueba de suscriptor</button>
+      <span id="bloqueSuscriptor" style="display:contents;">
+        <input id="sesionUsuario" type="text" autocomplete="username" placeholder="Usuario VGA" style="flex:0 1 170px;padding:7px 10px;font-size:0.84rem;" />
+        <input id="sesionPassword" type="password" autocomplete="current-password" placeholder="Contraseña" style="flex:0 1 170px;padding:7px 10px;font-size:0.84rem;" />
+        <button type="button" class="btn-mini primario" onclick="iniciarSesionProbador()">Iniciar sesión</button>
+      </span>
+      <span id="bloqueTokenManual" style="display:contents;">
+        <input id="tokenPruebaInput" type="password" autocomplete="off" placeholder="Token de prueba (administración)" style="flex:0 1 200px;padding:7px 10px;font-size:0.84rem;" />
+        <button type="button" class="btn-mini" onclick="usarTokenPrueba()">Usar token de prueba</button>
+      </span>
     </div>
 
     <!-- Selector de Región + Proxy CORS configurable -->
@@ -709,6 +714,8 @@
   </div>
 
   <script>
+    // Dentro del panel de administración (iframe) el Probador funciona en modo administrativo: sin usuario de suscriptor.
+    const enPanel = window.parent !== window;
     const PROXY_URL_DEFAULT = "https://vga-proxy.acostaenn.workers.dev";
     const STORAGE_KEY = "vga_tv_probador_ultimo_reporte_v9";
     // Estados que cuentan como fallo o pendiente de revisión (no incluye VIVO ni MANIFIESTO)
@@ -1420,6 +1427,7 @@
       if (!base) return;
       tokensProbadorPorBase.delete(base);
       if (base === PROXY_URL_DEFAULT) ignorarSesionVga = true;
+      pedirTokenAlPanel(); // dentro del panel, el token nuevo se pide solo; nunca se pide usuario
     }
 
     // URL ya firmada por un Worker: solo recibe el token de ese mismo Worker.
@@ -1480,10 +1488,38 @@
       usarTokenPrueba();
     });
 
+    // ---- Modo administrativo (dentro del panel) ----
+    // El panel obtiene el token de prueba con la sesión que ya tiene abierta y lo envía por mensaje.
+    // Aquí no se pide ningún dato al usuario.
+    function pedirTokenAlPanel() {
+      if (!enPanel) return;
+      let origen = "*"; // la petición no lleva datos sensibles; el panel responde solo desde su propio origen
+      try { origen = new URL(document.referrer).origin; } catch (_) {}
+      window.parent.postMessage({ tipo: "vga-pide-token" }, origen);
+    }
+
+    function tokenPruebaVigente() {
+      const t = tokensProbadorPorBase.get(normalizarBase(proxyEfectivo()));
+      return !!(t && t.prueba && vencimientoTokenPrueba(t.token) - Date.now() > 15 * 60 * 1000);
+    }
+
     function pintarSesionProbador() {
       const base = proxyEfectivo();
       const host = hostDeBase(base);
       const origen = proxyActual() ? "configurado" : "por defecto: producción";
+      if (enPanel) {
+        const t = tokensProbadorPorBase.get(normalizarBase(base));
+        const vence = t && t.prueba ? vencimientoTokenPrueba(t.token) : 0;
+        if (vence > Date.now()) {
+          const hora = new Date(vence).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+          sesionEstado.textContent = `✅ Modo administrativo desde el panel · vence ${hora}`;
+          sesionEstado.style.color = "#86efac";
+        } else {
+          sesionEstado.textContent = "⏳ Pidiendo el token de prueba al panel…";
+          sesionEstado.style.color = "#fcd34d";
+        }
+        return;
+      }
       const sesionDeBase = tokensProbadorPorBase.get(normalizarBase(base));
       if (sesionDeBase) {
         sesionEstado.textContent = `✅ Sesión: ${sesionDeBase.usuario} · Worker ${host} (${origen})`;
@@ -3926,6 +3962,23 @@
       pintarSesionProbador();
     }
 
+    // Dentro del panel: usuario, contraseña y token a mano quedan ocultos.
+    // "Prueba de suscriptor" los muestra solo para las pruebas específicas de suscriptores.
+    if (enPanel) {
+      const bloqueSus = document.getElementById("bloqueSuscriptor");
+      const bloqueTok = document.getElementById("bloqueTokenManual");
+      const btnSus = document.getElementById("btnSuscriptor");
+      bloqueSus.style.display = "none";
+      bloqueTok.style.display = "none";
+      btnSus.style.display = "";
+      btnSus.onclick = () => {
+        const mostrar = bloqueSus.style.display === "none";
+        bloqueSus.style.display = mostrar ? "contents" : "none";
+        btnSus.textContent = mostrar ? "Ocultar prueba de suscriptor" : "Prueba de suscriptor";
+      };
+      pedirTokenAlPanel();
+      setInterval(() => { if (!tokenPruebaVigente()) pedirTokenAlPanel(); }, 60 * 1000);
+    }
     pintarSesionProbador();
 
     // Restaurar último reporte automáticamente al abrir la página
