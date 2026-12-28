@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="vga-base" content="https://vga-proxy.acostaenn.workers.dev">
 <title>VGA · Agregador de canales</title>
 <style>
   body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; margin: 0; padding: 20px; background: #f6f7f9; color: #1d232b; line-height: 1.4; }
@@ -39,13 +38,12 @@
 <body>
 
 <h1>Agregador de canales</h1>
-<p class="aviso">Uso administrativo. Esta página no muestra URLs de origen ni tokens. La clave de administración se escribe en cada sesión, no se guarda y se borra de la casilla al conectar.</p>
+<p class="aviso">Uso administrativo. Esta página se abre desde el panel de administración y usa su sesión: no pide clave ni guarda nada. No muestra URLs de origen ni tokens.</p>
 
 <section>
   <h2>1. Conexión</h2>
-  <label for="clave">Clave de administración</label>
-  <input id="clave" type="password" autocomplete="off" spellcheck="false">
-  <button id="btn-conectar" type="button">Conectar</button>
+  <p class="aviso">La sesión llega desde el panel. Si caducó, vuelve a entrar en el panel.</p>
+  <button id="btn-conectar" type="button">Volver a conectar</button>
   <p id="estado-conexion" class="aviso"></p>
 </section>
 
@@ -132,11 +130,11 @@
   import * as L from './agregador-canales-logica.js';
 
   const $ = (id) => document.getElementById(id);
-  const BASE = document.querySelector('meta[name="vga-base"]').content;
+  let ROUTER = '';         // dirección del Apps Script del panel; la envía el panel al abrir esta página
   // Fecha local (AAAA-MM-DD). toISOString daría la fecha UTC: después de las 18:00 en México sería el día siguiente.
   const hoy = (() => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); })();
 
-  let api = null;          // cliente del Worker; la clave vive solo aquí, en memoria
+  let api = null;          // cliente del catálogo, a través del panel; la sesión vive solo aquí, en memoria
   let catalogo = [];       // registros del catálogo (con URLs; nunca se muestran)
   let señales = [];        // señales del probador (con URLs; nunca se muestran)
   let seleccion = null;    // señal elegida para un canal nuevo
@@ -191,17 +189,50 @@
     $('f-categoria').appendChild(o);
   }
 
-  // ---- 1. Conexión ----
-  $('btn-conectar').addEventListener('click', async () => {
-    const clave = $('clave').value.trim();
-    $('clave').value = '';
-    if (clave.length < 32) { estadoConexion('La clave debe tener al menos 32 caracteres.'); return; }
-    const cliente = L.crearApi(BASE, clave);
+  // ---- 1. Conexión: la sesión llega del panel por mensaje; aquí no se escribe ninguna clave ----
+  let sesionPanel = '';    // token de sesión del panel, solo en memoria
+  // Mismas cuatro operaciones que L.crearApi, pero pasando por el Apps Script del panel (que guarda las claves del Worker).
+  function crearApiPorRouter(router, sesion) {
+    async function llamar(metodo, ruta, cuerpo) {
+      let r;
+      try {
+        r = await fetch(router, {
+          method: 'POST', cache: 'no-store', redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ sesion, accion: 'catalogo', metodo, ruta, cuerpo }),
+        });
+      } catch {
+        return { ok: false, codigo: 'SIN_RESPUESTA', mensaje: 'No hubo respuesta del panel de VGA.', errores: [] };
+      }
+      let json = null;
+      try { json = await r.json(); } catch { json = null; }
+      if (json && json.auth) return { ok: false, codigo: 'SESION_CADUCADA', mensaje: '', errores: [] };
+      if (json && json.ok === true) return { ok: true, datos: json.datos };
+      return {
+        ok: false,
+        codigo: json?.codigo ?? `HTTP_${r.status}`,
+        mensaje: json?.mensaje ?? '',
+        errores: Array.isArray(json?.errores) ? json.errores : [],
+      };
+    }
+    return {
+      exportar: () => llamar('GET', '/admin/catalogo'),
+      proponer: (canal) => llamar('POST', '/admin/catalogo/proponer', { canal }),
+      eliminar: (id) => llamar('POST', '/admin/catalogo/eliminar', { id }),
+      aplicar: (token) => llamar('POST', '/admin/catalogo/aplicar', { token }),
+    };
+  }
+
+  async function conectar() {
+    if (!ROUTER || !sesionPanel) { estadoConexion('Abre esta página desde el panel de administración.'); return; }
+    const cliente = crearApiPorRouter(ROUTER, sesionPanel);
     const r = await cliente.exportar();
     if (!r.ok) {
       api = null;
       $('btn-actualizar').disabled = true;
-      estadoConexion(`No conectó: ${r.codigo}. Revisa la clave.`);
+      estadoConexion(r.codigo === 'SESION_CADUCADA'
+        ? 'La sesión caducó. Vuelve a entrar en el panel.'
+        : `No conectó: ${r.codigo}.`);
       mostrar(`Conexión rechazada: ${r.codigo}`);
       return;
     }
@@ -213,6 +244,26 @@
     renderCatalogo();
     renderSeñales();
     renderFuentesEdicion();
+  }
+  $('btn-conectar').addEventListener('click', conectar);
+
+  // Solo acepta mensajes de la página que la abrió (el panel). Si el panel cierra la sesión, se borra todo de memoria.
+  window.addEventListener('message', (evento) => {
+    if (evento.source !== window.parent) return;
+    const datos = evento.data;
+    if (!datos || datos.tipo !== 'vga-sesion') return;
+    if (!datos.sesion) {
+      sesionPanel = ''; api = null; catalogo = []; señales = [];
+      $('btn-actualizar').disabled = true;
+      renderCatalogo();
+      renderSeñales();
+      estadoConexion('La sesión se cerró en el panel.');
+      return;
+    }
+    if (typeof datos.router !== 'string' || !/^https:\/\//.test(datos.router)) return;
+    ROUTER = datos.router;
+    sesionPanel = String(datos.sesion);
+    conectar();
   });
 
   async function refrescarCatalogo() {
