@@ -1,30 +1,31 @@
-import copy, gzip, json, sys, urllib.request, xml.etree.ElementTree as ET
+import copy,gzip,json,sys,urllib.request,xml.etree.ElementTree as ET
 from pathlib import Path
 base=Path(__file__).resolve().parent
+urls={'mexico':'https://epgshare01.online/epgshare01/epg_ripper_MX1.xml.gz','teleonline':'https://teleonline.github.io/epg/epg.xml.gz'}
 mapping=json.loads((base/'mapa.json').read_text())
-url='https://teleonline.github.io/epg/epg.xml.gz'
-if len(sys.argv)>1:
-    raw=Path(sys.argv[1]).read_bytes()
-else:
-    with urllib.request.urlopen(url,timeout=120) as r: raw=r.read(100_000_001)
+feeds={}
+for i,(key,url) in enumerate(urls.items()):
+    if len(sys.argv)>i+1: raw=Path(sys.argv[i+1]).read_bytes()
+    else:
+        with urllib.request.urlopen(url,timeout=120) as r: raw=r.read(100_000_001)
     if len(raw)>100_000_000: raise ValueError('Fuente demasiado grande')
-root=ET.fromstring(gzip.decompress(raw))
-channels={c.get('id'):c for c in root.findall('channel')}
-programs={}
-for p in root.findall('programme'): programs.setdefault(p.get('channel'),[]).append(p)
-out=ET.Element('tv',{'generator-info-name':'VGA EPG','source-info-url':url})
-valid=[]
-for target,source in mapping.items():
-    if source not in channels or not programs.get(source):
-        print('Sin programación:',target,source); continue
-    c=copy.deepcopy(channels[source]); c.set('id',target); out.append(c); valid.append((target,source))
-if not valid: raise ValueError('No hay coincidencias con programación')
+    root=ET.fromstring(gzip.decompress(raw)); channels={c.get('id'):c for c in root.findall('channel')}; programs={}
+    for p in root.findall('programme'): programs.setdefault(p.get('channel'),[]).append(p)
+    feeds[key]=(channels,programs)
+out=ET.Element('tv',{'generator-info-name':'VGA EPG 1.1','source-info-name':'EPGShare01 México + Teleonline'})
+selected=[]
+for target,choices in mapping.items():
+    for key in urls:
+        source=choices.get(key); channels,programs=feeds[key]
+        if source in channels and programs.get(source):
+            c=copy.deepcopy(channels[source]); c.set('id',target); out.append(c); selected.append((target,key,source,programs[source])); break
+    else: print('Sin programación:',target)
+if not selected: raise ValueError('Sin coincidencias')
 count=0
-for target,source in valid:
-    for p in programs[source]:
+for target,key,source,programs in selected:
+    for p in programs:
         q=copy.deepcopy(p); q.set('channel',target); out.append(q); count+=1
-payload=ET.tostring(out,encoding='utf-8',xml_declaration=True)
-folder=base/'public'; folder.mkdir(exist_ok=True)
-(folder/'guia.xml.gz').write_bytes(gzip.compress(payload,mtime=0))
-(folder/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>VGA EPG</title><h1>VGA EPG</h1><a href="guia.xml.gz">Guía XMLTV</a><p>Fuente: Teleonline EPG</p>',encoding='utf-8')
-print(f'{len(valid)} canales, {count} programas')
+    print(target,key,len(programs))
+raw=gzip.compress(ET.tostring(out,encoding='utf-8',xml_declaration=True),mtime=0)
+tmp=base/'guia.xml.gz.tmp'; tmp.write_bytes(raw); tmp.replace(base/'guia.xml.gz')
+print(len(selected),'canales',count,'programas')

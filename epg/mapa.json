@@ -1,1 +1,172 @@
-{"bbc-earth":"BBC Earth","bbc-series":"BBC Series","cgtn-espanol":"CGTN Español","cnn-espanol":"CNN en Español","disney-channel":"Disney Channel","discovery-channel":"Discovery","la-1-espana":"La 1 HD","102-la-2":"La 2","tudn":"TUDN (México)","sony-one-hits-accion":"Sony One Hits Acción","sony-one-hits-comedia":"Sony One Hits Comedia","sony-one-series-comedia":"Sony One Series Comedia","sony-one-exitos":"Sony One Éxitos","fifa":"FIFA+","nature-time":"NatureTime","745-runtime-comedia":"Runtime Comedia","telesur":"Telesur HD","las-estrellas-1":"Canal de las Estrellas","las-estrellas-2":"Canal de las Estrellas","las-estrellas-3":"Canal de las Estrellas","las-estrellas-4":"Canal de las Estrellas"}
+{
+  "bbc-earth": {
+    "teleonline": "BBC Earth"
+  },
+  "bbc-series": {
+    "teleonline": "BBC Series"
+  },
+  "cgtn-espanol": {
+    "teleonline": "CGTN Español"
+  },
+  "cnn-espanol": {
+    "teleonline": "CNN en Español",
+    "mexico": "Canal.CNN.en.Español.mx"
+  },
+  "disney-channel": {
+    "teleonline": "Disney Channel",
+    "mexico": "Canal.Disney.Channel.(México).mx"
+  },
+  "discovery-channel": {
+    "teleonline": "Discovery",
+    "mexico": "Canal.Discovery.Channel.(México).mx"
+  },
+  "la-1-espana": {
+    "teleonline": "La 1 HD"
+  },
+  "102-la-2": {
+    "teleonline": "La 2"
+  },
+  "tudn": {
+    "teleonline": "TUDN (México)",
+    "mexico": "Canal.TUDN.(México).mx"
+  },
+  "sony-one-hits-accion": {
+    "teleonline": "Sony One Hits Acción"
+  },
+  "sony-one-hits-comedia": {
+    "teleonline": "Sony One Hits Comedia"
+  },
+  "sony-one-series-comedia": {
+    "teleonline": "Sony One Series Comedia"
+  },
+  "sony-one-exitos": {
+    "teleonline": "Sony One Éxitos"
+  },
+  "fifa": {
+    "teleonline": "FIFA+"
+  },
+  "nature-time": {
+    "teleonline": "NatureTime"
+  },
+  "745-runtime-comedia": {
+    "teleonline": "Runtime Comedia"
+  },
+  "telesur": {
+    "teleonline": "Telesur HD"
+  },
+  "las-estrellas-1": {
+    "teleonline": "Canal de las Estrellas",
+    "mexico": "Canal.2.de.México.(Canal.Las.Estrellas.-.XEW).mx"
+  },
+  "las-estrellas-2": {
+    "teleonline": "Canal de las Estrellas",
+    "mexico": "Canal.2.de.México.(Canal.Las.Estrellas.-.XEW).mx"
+  },
+  "las-estrellas-3": {
+    "teleonline": "Canal de las Estrellas",
+    "mexico": "Canal.2.de.México.(Canal.Las.Estrellas.-.XEW).mx"
+  },
+  "las-estrellas-4": {
+    "teleonline": "Canal de las Estrellas",
+    "mexico": "Canal.2.de.México.(Canal.Las.Estrellas.-.XEW).mx"
+  },
+  "adn-40-720p": {
+    "mexico": "ADN.Noticia.mx"
+  },
+  "amc-latinoamerica": {
+    "mexico": "Canal.AMC.(México).mx"
+  },
+  "axn-espanol": {
+    "mexico": "Canal.AXN.(México).mx"
+  },
+  "aym-deportes": {
+    "mexico": "Canal.AYM.Sports.mx"
+  },
+  "azteca-7": {
+    "mexico": "Azteca.7.(XHLAT).Nuevo.Laredo.MX.mx"
+  },
+  "403-azteca-deportes-network": {
+    "mexico": "AZTECA.DEPORTES.mx"
+  },
+  "cartoonito": {
+    "mexico": "Canal.Cartoonito.(México).mx"
+  },
+  "canal-5": {
+    "mexico": "Canal.5.de.México.(XHGC).mx"
+  },
+  "cinecanal": {
+    "mexico": "Canal.Cinecanal.(México).mx"
+  },
+  "comedy-central": {
+    "mexico": "Canal.Comedy.Central.(México).mx"
+  },
+  "de-pelicula": {
+    "mexico": "Canal.De.Película.mx"
+  },
+  "dw-espanol": {
+    "mexico": "Canal.DW.(Latinoamérica).mx"
+  },
+  "discovery-science-latinoamerica": {
+    "mexico": "Canal.Discovery.Science.(Latinoamérica).mx"
+  },
+  "disney-channel-jr-hd": {
+    "mexico": "Canal.Disney.Junior.(México).mx"
+  },
+  "canal-e": {
+    "mexico": "Canal.E!.Entertainment.Television.(México).mx"
+  },
+  "canal-fx": {
+    "mexico": "Canal.FX.(México).mx"
+  },
+  "golden": {
+    "mexico": "Canal.Golden.(México).mx"
+  },
+  "hbo-2": {
+    "mexico": "Canal.HBO.2.Latinoamérica.mx"
+  },
+  "hbo-family": {
+    "mexico": "Canal.HBO.Family.Latinoamérica.mx"
+  },
+  "hbo-pop": {
+    "mexico": "Canal.HBO.Pop.mx"
+  },
+  "hbo": {
+    "mexico": "Canal.HBO.Plus.mx"
+  },
+  "history": {
+    "mexico": "Canal.History.(México).mx"
+  },
+  "lifetime-latin-america-mexico": {
+    "mexico": "Canal.Lifetime.(México).mx"
+  },
+  "mtv-latinoamerica": {
+    "mexico": "Canal.MTV.(México).mx"
+  },
+  "mvstv": {
+    "mexico": "MVS.TV.mx"
+  },
+  "101-milenio-television": {
+    "mexico": "Canal.Milenio.TV.mx"
+  },
+  "natgeo": {
+    "mexico": "Canal.National.Geographic.(México).mx"
+  },
+  "sony-channel": {
+    "mexico": "Canal.Sony.(México).mx"
+  },
+  "star-channel": {
+    "mexico": "Canal.Star.Channel.(México).mx"
+  },
+  "studio-universal": {
+    "mexico": "Canal.Studio.Universal.(México).mx"
+  },
+  "tlc-latinoamerica": {
+    "mexico": "Canal.TLC.(México).mx"
+  },
+  "tv-unam": {
+    "mexico": "Canal.TVUNAM.mx"
+  },
+  "television-mexiquese": {
+    "mexico": "Canal.Mexiquense.TV.mx"
+  }
+}
